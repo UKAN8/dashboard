@@ -211,9 +211,15 @@ svg.spark{display:block;margin-top:8px}
 .hw .grid button.s2,.hw .pal i.k2{background:rgba(126,224,163,.12);border-color:rgba(126,224,163,.70);border-style:dashed;color:#c8f0da}
 .hw .grid button.s3,.hw .pal i.k3{background:rgba(232,197,106,.30);border-color:rgba(232,197,106,.60);color:#fff3d6}
 .hw .grid button.s4,.hw .pal i.k4{background:rgba(120,180,255,.30);border-color:rgba(120,180,255,.60);color:#e3ecff}
-.hw .grid button.s5,.hw .pal i.k5{background:rgba(255,92,138,.40);border-color:rgba(255,92,138,.75);color:#fff0f4}
-.hw .grid button.s6,.hw .pal i.k6{background:rgba(255,255,255,.02);border-color:var(--bd);color:var(--dim)}
-.hw .grid button.s6{text-decoration:line-through}
+.hw .grid button.s5,.hw .pal i.k5{background:rgba(255,166,92,.32);border-color:rgba(255,166,92,.70);color:#fff0e3}   /* (1129 유강) ⑤ 주황 — 빨강은 ⑥(미이행) 전용 */
+.hw .grid button.s6,.hw .pal i.k6{background:transparent;border-color:var(--bad);color:var(--bad)}   /* (1129 유강) ⑥ = 미이행 → 빨간 테두리 */
+.hw .pal button.p6{border-color:rgba(255,92,138,.45);color:#ff9fbb}.hw .pal button.p6.on{background:rgba(255,92,138,.12);border-color:var(--bad);color:#ffd0dc}
+.hw .pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.07);margin-top:8px}.hw .pbar i{display:block;height:100%}
+.hw .rate{font-size:12px;color:var(--dim);margin-top:4px}.hw .rate b{color:var(--tx)}.hw .rate .bad{color:var(--bad)}
+.hw .warn6{display:none;margin-top:8px;background:rgba(255,92,138,.1);border:1px solid rgba(255,92,138,.45);border-radius:10px;padding:9px 12px;font-size:12.5px;color:#ffc4d3;line-height:1.6}.hw .warn6.on{display:block}.hw .warn6 b{color:#ffe1e8}
+.hw .selbox{border:1px dashed rgba(237,237,237,.18);border-radius:12px;padding:10px;margin-top:8px}.hw .selbox .tip{font-size:12px;color:var(--good);line-height:1.6}
+.hw .selbox .grid button.s6{border-color:var(--bd);color:var(--dim);text-decoration:line-through}
+.hw .sumsub{margin-top:8px;background:rgba(255,255,255,.04);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--tx2);line-height:1.7}.hw .sumsub b{color:var(--tx)}
 .hw .grid button.s7,.hw .pal i.k7{background:rgba(180,140,255,.30);border-color:rgba(180,140,255,.70);color:#efe6ff}   /* (1029) ⑦ 문항 오류 */
 .hw .sub2{color:var(--dim);font-size:12px;margin-top:1px}
 .hw .pal button i{border:1px solid transparent}
@@ -1445,7 +1451,7 @@ var WR = (function () {
       '.wr .s1,.wr i.k1{background:rgba(126,224,163,.32)!important;border-color:rgba(126,224,163,.6)!important;color:#e6fff0!important}',
       '.wr .s2,.wr i.k2{background:rgba(126,224,163,.12)!important;border-color:rgba(126,224,163,.7)!important;border-style:dashed!important;color:#c8f0da!important}',
       '.wr .s3,.wr i.k3{background:rgba(232,197,106,.3)!important;border-color:rgba(232,197,106,.6)!important;color:#fff3d6!important}',
-      '.wr .s5,.wr i.k5{background:rgba(255,92,138,.4)!important;border-color:rgba(255,92,138,.75)!important;color:#fff0f4!important}',
+      '.wr .s5,.wr i.k5{background:rgba(255,166,92,.32)!important;border-color:rgba(255,166,92,.7)!important;color:#fff0e3!important}',
       '.wr .s7,.wr i.k7{background:rgba(180,140,255,.3)!important;border-color:rgba(180,140,255,.7)!important;color:#efe6ff!important}',
       '.wr .wr-bar{display:grid;grid-template-columns:7em 1fr 3.4em;gap:8px;align-items:center;font-size:13px;margin:6px 0}',
       '.wr .wr-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,92,138,.55)}.wr .wr-bar i.g{background:rgba(126,224,163,.55)}',
@@ -2401,7 +2407,7 @@ function drawLib(host,opt){
  * 위 팔레트에서 상태를 고르고 번호를 누르면 칠해진다. 같은 상태로 한 번 더 누르면 지워진다.
  * ⑤ '해설 봐도 모름' = 조교 질문 대기열에 자동 등록. 조교가 풀어 주면 ④로 바뀐다.
  * DB = hw_open / hw_mark (schema_v41). 함수가 아직 없으면(미적용) 카드를 그리지 않는다. */
-const HW_ST=[null,['①','한 번에 맞음'],['②','고쳐서 맞음','해설 없이'],['③','해설 보고 해결'],['④','질문해서 해결'],['⑤','해설 봐도 모름','질문 등록'],['⑥','안 풀었음'],['⑦','문항 오류','오류 신고']];   // (1029 유강) ⑦ = 문제가 이상함 → 오류신고 자동 접수, 이행률에서 뺀다
+const HW_ST=[null,['①','한 번에 맞음'],['②','고쳐서 맞음','해설 없이'],['③','해설 보고 해결'],['④','질문해서 해결'],['⑤','해설 봐도 모름','질문 등록'],['⑥','안 풀었음 (미이행)'],['⑦','문항 오류','오류 신고']];   // (1029 유강) ⑦ = 문제가 이상함 → 오류신고 자동 접수, 이행률에서 뺀다
 const HW={tok:'',list:[],pen:1};
 // (1024) 조교 답 — portal_hw_answers 가 v46 은 [{url}], v46b 부터 {풀이:[{url}], 답변자} 를 준다. 둘 다 받는다.
 const hwAns=id=>(HW.ans||{})[id];
@@ -2541,32 +2547,40 @@ function wirePref(host,onSaved){
 function drawHW(){
   const host=$('hw-host'); if(!host) return;
   const cards=HW.list.map((a,ai)=>{
-    const c=a.체크||{}, nAll=a.문항.length, doneAll=a.문항.filter(x=>c[x.n]).length;
-    const cnt=[0,0,0,0,0,0,0,0]; a.문항.forEach(x=>{ if(c[x.n]) cnt[c[x.n]]++; });
+    const c=a.체크||{};
+    // (1129 유강) 필수 / 선택 — 선택(x.o)은 이행률·마감 알림에서 뺀다. 화면 숫자는 '체크 개수'가 아니라 '이행(①~⑤)' 기준.
+    const reqQ=a.문항.filter(x=>!x.o), optQ=a.문항.filter(x=>x.o);
+    const nAll=reqQ.length, doneAll=reqQ.filter(x=>c[x.n]).length;
+    const cnt=[0,0,0,0,0,0,0,0]; reqQ.forEach(x=>{ if(c[x.n]) cnt[c[x.n]]++; });
     const n=nAll-cnt[7], done=doneAll-cnt[7];   // (1029) ⑦ 문항 오류는 셈에서 뺀다
+    const ok=cnt[1]+cnt[2]+cnt[3]+cnt[4]+cnt[5], n6=cnt[6], rate=n?Math.round(100*ok/n):0;
+    const l6=reqQ.filter(x=>c[x.n]===6).map(x=>x.n), unQ=reqQ.filter(x=>!c[x.n]).map(x=>x.n);
     const errs=a.문항.filter(x=>c[x.n]===7);
     const due=a.마감?new Date(a.마감):null;
     const dueT=due?` · 마감 ${due.getMonth()+1}/${due.getDate()} ${String(due.getHours()).padStart(2,'0')}:${String(due.getMinutes()).padStart(2,'0')}`:'';
-    const o=a.문항.filter(x=>!x.v), v=a.문항.filter(x=>x.v);
+    const o=reqQ.filter(x=>!x.v), v=reqQ.filter(x=>x.v);
     const lock=!!a.지남;   // (1021) 마감(학생별·연장 반영)이 지나면 체크 잠금 — 서버 hw_mark 도 막는다(v42b)
     const btn=x=>`<button type="button" data-a="${ai}" data-n="${x.n}" class="${c[x.n]?'s'+c[x.n]:''}" aria-label="${x.n}번"${lock?' disabled':''}>${x.n}</button>`;
     const qs=Object.entries(a.질문||{}).filter(([k,q])=>['대기','답변','해결'].includes(q.상태));
     // (1027 v48) 개별과제 = 판(PDF 한 부) 단위. 종이 머리 No. 와 같은 번호를 보여 주고, 다르면 학생이 고른다(hw_ind_pick)
     const name=hwName(a);
     const pans=(a.개별&&!lock&&(a.다른판||[]).length)?a.다른판:[];
-    const all=done===n&&n>0;
+    const all=ok===n&&n>0, allChk=done===n&&n>0;   // (1129) 초록 '완료'는 필수 전부 ①~⑤일 때만
     return `<div class="card hw" style="border-color:rgba(245,160,160,.5);background:rgba(245,160,160,.06)">`
       +`<div class="row" data-open="${ai}"><span class="t"><b>${E(name)}</b>${a.이월?'<span class="dim"> (이월)</span>':''}`
-      +`<span class="dim"> ${a.개별?'':E(hwRange(a))+' · '}${done}/${n}</span></span>`
-      +`<a class="n ${all?'good':lock?'dim':'mid'}" href="#" style="text-decoration:none;font-weight:600">${all?'완료':lock?'마감':done?'이어서 →':'체크 →'}</a></div>`
+      +`<span class="dim"> ${a.개별?'':E(hwRange(a))+' · '}이행 ${ok}/${n}</span>${n6?`<span class="bad" style="font-size:12px"> · ⑥ ${n6}</span>`:''}</span>`
+      +`<a class="n ${all?'good':lock?'dim':'mid'}" href="#" style="text-decoration:none;font-weight:600">${all?'완료':lock?'마감':allChk?'⑥ 있음':done?'이어서 →':'체크 →'}</a></div>`
       +`<div class="sub2">${E([a.제목,dueT.replace(/^ · /,'')+(lock?' (지남)':'')+(a.연장&&!lock?' (연장)':'')].filter(Boolean).join(' · '))}</div>`
       +(a.개별&&a.판?`<div class="sub2">받은 종이 맨 위의 No. 번호가 같은지 먼저 확인하세요${pans.length?` · <a href="#" data-pans="${ai}" style="text-decoration:underline">번호가 달라요</a>`:''}</div>`+(pans.length?`<div class="fold" id="hw-p${ai}"><div class="hint">내 종이에 찍힌 번호를 고르세요.</div><div class="acts">${pans.map(x=>`<button type="button" data-pick="${x.id}">No.${x.판}${x.체크?` (체크 ${x.체크})`:''}</button>`).join('')}</div></div>`:''):'')
-      +`<div class="bar"><i style="width:${n?Math.round(100*done/n):0}%"></i></div>`
+      +`<div class="pbar"><i style="width:${n?100*ok/n:0}%;background:var(--good)"></i><i style="width:${n?100*n6/n:0}%;background:var(--bad)"></i></div>`
+      +`<div class="rate">이행률 <b>${rate}%</b>${n6?` · <span class="bad">⑥ 안 풀었음 ${n6}문항은 이행률에서 빠져요</span>`:''}${optQ.length?` · 선택 ${optQ.length}문항은 이행률과 무관`:''}</div>`
       +`<div class="fold" id="hw-f${ai}">`
-      +(lock?`<div class="hint">마감이 지나서 체크가 잠겼어요. 개별과제는 마감 때까지의 체크로 만들어져요.</div>`:`<div class="pal">${HW_ST.slice(1).map((t,i)=>`<button type="button" data-pen="${i+1}" class="${HW.pen===i+1?'on':''}"><i class="k${i+1}"></i>${t[0]} ${t[1]}</button>`).join('')}</div>`
+      +(lock?`<div class="hint">마감이 지나서 체크가 잠겼어요. 개별과제는 마감 때까지의 체크로 만들어져요.</div>`:`<div class="pal">${HW_ST.slice(1).map((t,i)=>`<button type="button" data-pen="${i+1}" class="${HW.pen===i+1?'on':''}${i+1===6?' p6':''}"><i class="k${i+1}"></i>${t[0]} ${t[1]}</button>`).join('')}</div>`
+      +`<div class="warn6${HW.pen===6?' on':''}"><b>⑥은 '안 했음'이에요.</b> 필수 문항에 ⑥을 누르면 이행률이 내려가고 마감 알림 대상이 돼요. 풀었는데 틀렸으면 ③ 해설 보고 해결이나 ⑤ 해설 봐도 모름을 고르세요.${optQ.length?' (맨 아래 선택 문항은 ⑥이어도 괜찮아요)':''}</div>`
       +`<div class="hint">해설까지 보고 공부를 마친 뒤, 위에서 고르고 번호를 누르세요. 같은 걸 한 번 더 누르면 지워져요. ② = 해설 없이 다시 풀어 맞음 · ⑤ = 클리닉에서 물어보기 또는 온라인 질문(막힌 곳을 적어야 해요) · ⑦ = 문제가 이상해요(오류 신고 · 이행률에서 빠져요)</div>`)
       +(v.length?`<div class="sub">원본</div>`:'')+`<div class="grid">${o.map(btn).join('')}</div>`
       +(v.length?`<div class="sub">변형</div><div class="grid">${v.map(btn).join('')}</div>`:'')
+      +(optQ.length?`<div class="sub">선택 · 이행률에 안 들어가요</div><div class="selbox"><div class="tip">✓ 선택은 안 풀어도 괜찮아요. ⑥을 눌러도 이행률은 그대로예요. 풀었으면 체크해 두면 다음 과제에 반영돼요.</div><div class="grid">${optQ.map(btn).join('')}</div></div>`:'')
       +(done?`<div class="sum">${HW_ST.slice(1).map((t,i)=>cnt[i+1]?`<span class="chip">${t[0]} ${t[1]} ${cnt[i+1]}</span>`:'').join('')}</div>`:'')
       +(errs.length?`<div class="sub">문항 오류 신고</div>${errs.map(x=>`<div class="q"><b>${x.n}번</b> · <span class="mid">접수됐어요 — 다시 검증해서 고쳐 드릴게요</span>`
         +(!lock?`<input data-err="${ai}:${x.n}" maxlength="300" placeholder="어디가 이상한지 한 줄 (선택)">`:'')+`</div>`).join('')}`:'')
@@ -2583,10 +2597,14 @@ function drawHW(){
         +`</div>`).join('')}`:'')
       +(!lock&&doneAll&&!a.제출?`<div class="hwfix"><span class="dim">다른 과제에 체크했나요?</span><a href="#" data-hwmv="${ai}">다른 과제로 옮기기</a><a href="#" data-hwclr="${ai}">전부 지우기</a></div>`:'')
       +`<div class="done">`+(lock
-        ?`<div class="dim">${a.제출?'<b class="good">제출 완료</b> · ':''}마감 지남${n-done?` · 체크 안 한 ${n-done}문항은 '안 풀었음'으로 셌어요`:''}</div>`
+        ?`<div class="dim">${a.제출?'<b class="good">제출 완료</b> · ':''}마감 지남 · 이행률 ${n?Math.round(100*ok/n):0}%${n-done?` · 체크 안 한 ${n-done}문항은 '안 풀었음'(미이행)으로 셌어요`:''}</div>`
         :a.제출
         ?`<div class="row" style="border-bottom:none;padding:0"><span class="t"><b class="good">제출 완료</b><span class="dim"> 개별과제를 준비하고 있어요</span></span><a class="n dim" href="#" data-unsub="${ai}" style="text-decoration:none">제출 취소</a></div>`
-        :`<div class="dim">다 했으면 제출하세요. 제출하면 개별과제를 바로 만들기 시작해요.${n-done?` 체크 안 한 ${n-done}문항은 '안 풀었음'으로 세요.`:''}</div>`
+        :`<div class="sumsub"><b>지금 제출하면</b> 필수 ${n}문항 중 이행 ${ok} → <b>이행률 ${rate}%</b>`
+          +(n6?`<br><span class="bad">⑥ 안 풀었음 ${n6}문항: ${l6.slice(0,12).join('·')}${l6.length>12?'…':''}</span>`:'')
+          +(unQ.length?`<br>체크 안 한 ${unQ.length}문항(${unQ.slice(0,10).join('·')}${unQ.length>10?'…':''})은 ⑥ 미이행으로 세요`:'')
+          +(optQ.length?`<br><span class="good">선택 ${optQ.filter(x=>c[x.n]>=1&&c[x.n]<=5).length}/${optQ.length} 풀었음 · 이행률과 무관</span>`:'')
+          +`</div><div class="dim" style="margin-top:6px">다 했으면 제출하세요. 제출하면 개별과제를 바로 만들기 시작해요.</div>`
          +`<div class="acts"><button type="button" class="go" data-sub="${ai}">다 했어요 · 제출</button></div>`)
       +`</div></div></div>`;
   });  // (1102 유강 "예전 과제 숨기기") 마감 지난 과제는 아래 '지난 과제' 묶음으로 — 기본 숨김, 펼침 상태는 이 폰에 기억.
@@ -2614,7 +2632,7 @@ function drawHW(){
     try{ const r=await sb.rpc('hw_ind_pick',{tok:HW.tok,aid:+b.dataset.pick}); if(r.error||!r.data||r.data.오류){ alertHW((r.data&&r.data.오류)||'바꾸지 못했어요.'); b.disabled=false; return; } }catch(e){ alertHW(); b.disabled=false; return; }
     await mountHW(HW.tok);
   });
-  host.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{ HW.pen=+b.dataset.pen; host.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('on',+x.dataset.pen===HW.pen)); });
+  host.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{ HW.pen=+b.dataset.pen; host.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('on',+x.dataset.pen===HW.pen)); host.querySelectorAll('.warn6').forEach(w=>w.classList.toggle('on',HW.pen===6)); });
   host.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>hwTap(b));
   host.querySelectorAll('[data-ack]').forEach(b=>b.onclick=async()=>{
     const qid=+b.dataset.ack, ok=b.dataset.ok==='1', ki=host.querySelector(`[data-key="${qid}"]`), key=(ki&&ki.value||'').trim();
