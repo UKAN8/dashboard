@@ -456,6 +456,9 @@ h2 small{font-size:13px;font-weight:400;color:var(--dim);margin-left:8px}
 .fx-hero .hk b{display:block;font-size:18px;font-weight:600;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:'Paperlogy','Pretendard Variable','Pretendard',sans-serif}
 .fx-hero .hk b small{font-size:12px;font-weight:500;margin-left:1px}
 .fx-hero .hk em{display:block;font-style:normal;font-size:11.5px;color:var(--tx2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* (1130) 루프 완성 칸 · 기말 예상 등급 칸 */
+.hk .ok{box-shadow:inset 0 0 0 1px rgba(126,224,163,.45)}.hk .ok b{color:#a8e8c2}
+.gsh-r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.gsh-r b{font-variant-numeric:tabular-nums}
 .fx-hero .hk .warn{box-shadow:inset 0 0 0 1px var(--bad)}.fx-hero .hk .warn b,.fx-hero .hk .warn em{color:var(--bad)}
 .qk a{background:var(--card);border-color:var(--bd);border-radius:12px;padding:12px 16px;font-weight:600}
 .cgo,.tdh,.rpl1{background:var(--card)!important;border-color:var(--bd)!important;border-radius:16px}
@@ -512,6 +515,18 @@ a.bc:active .bt{box-shadow:inset 0 0 0 1px var(--acc)}
 .ad i{width:14px;height:14px;border-radius:50%}
 .ad.ok i{background:rgba(126,224,163,.75)}.ad.late i{background:#f0d58a}.ad.abs i{background:var(--bad)}
 .ad small{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* (1130 유강 "저 지표 포털에 녹여보자") 기록 탭 난이도별 실력 — portal_ability(v100) */
+.abk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.abk>div{background:var(--raised);border:1px solid var(--bd);border-radius:11px;padding:10px 12px}
+.abk small{display:block;font-size:12px;color:var(--dim)}
+.abk b{display:block;font-family:'Paperlogy','Pretendard Variable','Pretendard',sans-serif;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.abk b small{display:inline;font-size:12px;color:var(--tx2);font-weight:500;margin-left:1px}
+.abk .mt{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.abk .mt i{display:block;height:100%;border-radius:3px}
+.abs-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--tx2)}
+.abs-l em{font-style:normal;color:var(--tx);font-weight:600}
+.abs-l .tg{font-style:normal;font-size:11px;padding:2px 7px;border-radius:7px;margin-left:4px;background:rgba(126,224,163,.14);color:#a8e8c2}.abs-l .tg.x{background:rgba(240,213,138,.14);color:#f0d58a}
+.card.tr .trf .ln{word-break:keep-all}
+.abc{font-size:12px;color:var(--dim);margin:14px 0 6px}.abc:first-of-type{margin-top:0}
 /* (1118) 기록 탭 모의테스트 — 회차 줄 + 문항별 상세 */
 .mkrs{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .mkr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:var(--raised);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;color:var(--tx);font:inherit;font-size:14px;cursor:pointer;text-align:left}
@@ -1830,7 +1845,7 @@ function partsOf(d){
       ttCard=`<a class="ttc" href="${E(tu)}"><span class="ttc-k">기말 대비 · NEW</span><b>대표유형 트레이닝</b>`
         +`<span class="ttc-s">${g==='고1'?'공통수학2 · 명제~무리함수':'미적분Ⅰ · 도함수의 활용~정적분의 활용'}</span>`
         +`<span class="ttc-f"><i>유형 판별</i><i>개념 고르기</i><i>풀이 단계</i><i>최종 답</i></span><em>시작 →</em></a>`; } }
-  P.qk=`<div class="qk">${qa(qk[0])}<a href="#" id="qk-pref" style="display:none">내 개별과제 설정<small id="qk-pref-s">불러오는 중…</small></a></div>`
+  P.qk=`<div class="qk">${qa(qk[0])}</div>`
     +qkBasic+ttCard+(coreOn(d)?`<div id="supp-card"></div>`:'')+`<div class="qk qk-rv" id="qk-rv" style="display:none"></div>`+(qk[1]?`<div class="qk">${qa(qk[1])}</div>`:'');
   // (1110 유강 "데일리리포트 데이터도 포털에") 수업 리포트 — portal_view '리포트'(report_link, 최근 30개).
   //   밤 렌더 뒤 portal_links.py 가 v5 링크(상세 페이지)를 담는다. v5 가 없는 옛 날짜는 v4 이미지(7일 서명) 그대로.
@@ -2010,7 +2025,7 @@ function render(d){
  * 설정 = _portal/final_mode.json, CORE 키 = _core/bank_core.json — 둘 다 build_portal.py 가 끼워 넣는다.
  * 미리보기: 주소에 &final=1 (시작 전에도 기말 모드), &final=0 (강제로 끔), &today=YYYY-MM-DD.
  */
-const FINAL={"학기": "2학기 기말", "추정등급_최소회차": 3, "반": {"고1T": {"시작": "2026-10-17", "과목": "공통수학2", "core": "core_m2", "진도": [{"단원": "07 명제", "core": "07", "날짜": ["2026-10-17", "2026-10-18"]}, {"단원": "08 함수", "core": "08", "날짜": ["2026-10-24", "2026-10-25", "2026-10-31"], "메모": {"2026-10-31": "역함수·합성함수"}}, {"단원": "09 유리함수", "core": "09", "날짜": ["2026-11-01", "2026-11-07", "2026-11-08"]}, {"단원": "10 무리함수", "core": "10", "날짜": ["2026-11-14", "2026-11-15"]}], "모의": ["2026-11-21", "2026-11-22", "2026-11-28", "2026-11-29", "2026-12-05", "2026-12-06"]}, "고1A": {"같음": "고1S"}, "고1S": {"시작": "2026-10-19", "과목": "공통수학2", "core": "core_m2", "진도": [{"단원": "07 명제", "core": "07", "날짜": ["2026-10-19", "2026-10-21", "2026-10-23"]}, {"단원": "08 함수", "core": "08", "날짜": ["2026-10-26", "2026-10-28", "2026-10-30", "2026-11-02"]}, {"단원": "09 유리함수", "core": "09", "날짜": ["2026-11-04", "2026-11-06", "2026-11-09"]}, {"단원": "10 무리함수", "core": "10", "날짜": ["2026-11-11", "2026-11-13"]}], "모의": ["2026-11-16", "2026-11-18", "2026-11-20", "2026-11-23", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-02", "2026-12-04", "2026-12-07"]}, "고2A": {"시작": "2026-10-20", "과목": "미적분Ⅰ", "core": "core_c1", "진도": [{"단원": "05 도함수의 활용(2)", "core": "m05", "날짜": ["2026-10-20", "2026-10-22"]}, {"단원": "06 도함수의 활용(3)", "core": "m06", "날짜": ["2026-10-24", "2026-10-27", "2026-10-29"]}, {"단원": "07 부정적분", "core": "m07", "날짜": ["2026-10-31"]}, {"단원": "08 정적분", "core": "m08", "날짜": ["2026-11-03", "2026-11-05"]}, {"단원": "09 정적분의 활용", "core": "m09", "날짜": ["2026-11-07", "2026-11-10"]}], "모의": ["2026-11-12", "2026-11-14", "2026-11-17", "2026-11-19", "2026-11-21", "2026-11-24", "2026-11-26", "2026-11-28", "2026-12-01", "2026-12-03", "2026-12-05", "2026-12-08"]}}, "학교": {"태성고": {"기말시작": "2026-12-09", "기말끝": "2026-12-16", "수학": "2026-12-15", "학년": {"1": {"수학": "2026-12-15"}}}, "용인고": {"기말시작": "2026-12-10", "기말끝": "2026-12-16", "수학": "2026-12-10", "학년": {"1": {"수학": "2026-12-10"}, "2": {"수학": "2026-12-10"}}}, "진덕고": {"기말시작": "2026-12-10", "기말끝": "2026-12-15", "수학": "2026-12-11", "학년": {"1": {"수학": "2026-12-11"}}}, "삼계고": {"기말시작": "2026-12-10", "기말끝": "2026-12-16", "수학": "2026-12-16", "학년": {"1": {"수학": "2026-12-16"}}}, "고림고": {"기말시작": "2026-12-14", "기말끝": "2026-12-18", "수학": null}, "효양고": {"기말시작": null, "기말끝": null, "수학": null}, "포곡고": {"기말시작": "2026-12-10", "기말끝": null, "수학": "2026-12-10", "학년": {"1": {"수학": "2026-12-10"}}}}, "고1모의": [{"시험지명": "초당고_고1_2025_2_기말", "학교": "초당고", "회차": 1, "날짜": {"고1S": "2026-11-16", "고1A": "2026-11-16", "고1T": "2026-11-21"}}, {"시험지명": "신갈고_고1_2025_2_기말", "학교": "신갈고", "회차": 2, "날짜": {"고1S": "2026-11-18", "고1A": "2026-11-18"}}, {"시험지명": "상현고_고1_2025_2_기말", "학교": "상현고", "회차": 3, "날짜": {"고1S": "2026-11-20", "고1A": "2026-11-20", "고1T": "2026-11-22"}}, {"시험지명": "흥덕고_고1_2025_2_기말", "학교": "흥덕고", "회차": 4, "날짜": {"고1S": "2026-11-23", "고1A": "2026-11-23", "고1T": "2026-11-23"}}, {"시험지명": "용인백현고_고1_2025_2_기말", "학교": "용인백현고", "회차": 5, "날짜": {"고1S": "2026-11-25", "고1A": "2026-11-25", "고1T": "2026-11-28"}}, {"시험지명": "청덕고_고1_2025_2_기말", "학교": "청덕고", "회차": 6, "날짜": {"고1S": "2026-11-27", "고1A": "2026-11-27", "고1T": "2026-11-29"}}]};
+const FINAL={"학기": "2학기 기말", "추정등급_최소회차": 3, "반": {"고1T": {"시작": "2026-10-17", "과목": "공통수학2", "core": "core_m2", "진도": [{"단원": "07 명제", "core": "07", "날짜": ["2026-10-17", "2026-10-18"]}, {"단원": "08 함수", "core": "08", "날짜": ["2026-10-24", "2026-10-25", "2026-10-31"], "메모": {"2026-10-31": "역함수·합성함수"}}, {"단원": "09 유리함수", "core": "09", "날짜": ["2026-11-01", "2026-11-07", "2026-11-08"]}, {"단원": "10 무리함수", "core": "10", "날짜": ["2026-11-14", "2026-11-15"]}], "모의": ["2026-11-21", "2026-11-22", "2026-11-28", "2026-11-29", "2026-12-05", "2026-12-06"]}, "고1A": {"같음": "고1S"}, "고1S": {"시작": "2026-10-19", "과목": "공통수학2", "core": "core_m2", "진도": [{"단원": "07 명제", "core": "07", "날짜": ["2026-10-19", "2026-10-21", "2026-10-23"]}, {"단원": "08 함수", "core": "08", "날짜": ["2026-10-26", "2026-10-28", "2026-10-30", "2026-11-02"]}, {"단원": "09 유리함수", "core": "09", "날짜": ["2026-11-04", "2026-11-06", "2026-11-09"]}, {"단원": "10 무리함수", "core": "10", "날짜": ["2026-11-11", "2026-11-13"]}], "모의": ["2026-11-16", "2026-11-18", "2026-11-20", "2026-11-23", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-02", "2026-12-04", "2026-12-07"]}, "고2A": {"시작": "2026-10-20", "과목": "미적분Ⅰ", "core": "core_c1", "진도": [{"단원": "05 도함수의 활용(2)", "core": "m05", "날짜": ["2026-10-20", "2026-10-22"]}, {"단원": "06 도함수의 활용(3)", "core": "m06", "날짜": ["2026-10-24", "2026-10-27", "2026-10-29"]}, {"단원": "07 부정적분", "core": "m07", "날짜": ["2026-10-31"]}, {"단원": "08 정적분", "core": "m08", "날짜": ["2026-11-03", "2026-11-05"]}, {"단원": "09 정적분의 활용", "core": "m09", "날짜": ["2026-11-07", "2026-11-10"]}], "모의": ["2026-11-12", "2026-11-14", "2026-11-17", "2026-11-19", "2026-11-21", "2026-11-24", "2026-11-26", "2026-11-28", "2026-12-01", "2026-12-03", "2026-12-05", "2026-12-08"]}}, "학교": {"태성고": {"기말시작": "2026-12-09", "기말끝": "2026-12-16", "수학": "2026-12-15", "학년": {"1": {"수학": "2026-12-15"}}}, "용인고": {"기말시작": "2026-12-10", "기말끝": "2026-12-16", "수학": "2026-12-10", "학년": {"1": {"수학": "2026-12-10"}, "2": {"수학": "2026-12-10"}}}, "진덕고": {"기말시작": "2026-12-10", "기말끝": "2026-12-15", "수학": "2026-12-11", "학년": {"1": {"수학": "2026-12-11"}}}, "삼계고": {"기말시작": "2026-12-10", "기말끝": "2026-12-16", "수학": "2026-12-16", "학년": {"1": {"수학": "2026-12-16"}}}, "고림고": {"기말시작": "2026-12-14", "기말끝": "2026-12-18", "수학": null}, "효양고": {"기말시작": null, "기말끝": null, "수학": null}, "포곡고": {"기말시작": "2026-12-10", "기말끝": "2026-12-16", "수학": "2026-12-10", "학년": {"1": {"수학": "2026-12-10"}}}}, "고1모의": [{"시험지명": "초당고_고1_2025_2_기말", "학교": "초당고", "회차": 1, "날짜": {"고1S": "2026-11-16", "고1A": "2026-11-16", "고1T": "2026-11-21"}}, {"시험지명": "신갈고_고1_2025_2_기말", "학교": "신갈고", "회차": 2, "날짜": {"고1S": "2026-11-18", "고1A": "2026-11-18"}}, {"시험지명": "상현고_고1_2025_2_기말", "학교": "상현고", "회차": 3, "날짜": {"고1S": "2026-11-20", "고1A": "2026-11-20", "고1T": "2026-11-22"}}, {"시험지명": "흥덕고_고1_2025_2_기말", "학교": "흥덕고", "회차": 4, "날짜": {"고1S": "2026-11-23", "고1A": "2026-11-23", "고1T": "2026-11-23"}}, {"시험지명": "용인백현고_고1_2025_2_기말", "학교": "용인백현고", "회차": 5, "날짜": {"고1S": "2026-11-25", "고1A": "2026-11-25", "고1T": "2026-11-28"}}, {"시험지명": "청덕고_고1_2025_2_기말", "학교": "청덕고", "회차": 6, "날짜": {"고1S": "2026-11-27", "고1A": "2026-11-27", "고1T": "2026-11-29"}}, {"시험지명": "구성고_고1_2025_2_기말", "학교": "구성고", "회차": 7, "날짜": {"고1S": "2026-11-30", "고1A": "2026-11-30"}}, {"시험지명": "풍덕고_고1_2025_2_기말", "학교": "풍덕고", "회차": 8, "날짜": {"고1S": "2026-12-02", "고1A": "2026-12-02"}}, {"시험지명": "현암고_고1_2025_2_기말", "학교": "현암고", "회차": 9, "날짜": {"고1S": "2026-12-04", "고1A": "2026-12-04"}}]};
 const CORE_KEYS={"_need": {"C": 2, "T": 1}, "_gap": 2, "core_m2": {"units": [{"code": "07", "keys": [{"k": "C07-01", "t": "명제와 조건"}, {"k": "T07-01", "t": "명제와 조건의 부정"}, {"k": "T07-02", "t": "진리집합과 명제의 참·거짓"}, {"k": "T07-03", "t": "거짓인 명제의 반례"}, {"k": "C07-02", "t": "명제의 참·거짓과 역·대우"}, {"k": "T07-04", "t": "참이 되도록 하는 미지수"}, {"k": "T07-05", "t": "'모든'과 '어떤'이 있는 명제"}, {"k": "T07-06", "t": "명제의 역과 대우"}, {"k": "T07-07", "t": "대우가 참이 되게 하는 미지수"}, {"k": "T07-08", "t": "삼단논법과 명제의 추론"}, {"k": "C07-03", "t": "충분조건과 필요조건"}, {"k": "T07-09", "t": "충분·필요·필요충분조건"}, {"k": "T07-10", "t": "조건이 되게 하는 미지수와 연산"}, {"k": "C07-04", "t": "명제의 증명과 절대부등식"}, {"k": "T07-11", "t": "대우법과 귀류법"}, {"k": "T07-12", "t": "절대부등식의 증명"}, {"k": "T07-13", "t": "산술·기하평균 : 전개와 변형"}, {"k": "T07-14", "t": "산술·기하평균 : 합·곱이 일정"}, {"k": "T07-15", "t": "코시-슈바르츠 부등식"}]}, {"code": "08", "keys": [{"k": "C08-01", "t": "함수의 뜻"}, {"k": "T08-01", "t": "함수의 뜻과 정의역·치역"}, {"k": "T08-02", "t": "함숫값 구하기"}, {"k": "T08-03", "t": "서로 같은 함수"}, {"k": "C08-02", "t": "여러 가지 함수"}, {"k": "T08-04", "t": "일대일함수와 일대일대응"}, {"k": "T08-05", "t": "항등함수와 상수함수"}, {"k": "T08-06", "t": "함수의 개수"}, {"k": "C08-03", "t": "합성함수"}, {"k": "T08-07", "t": "합성함수 구하기"}, {"k": "T08-08", "t": "합성함수의 규칙성과 미정계수"}, {"k": "T08-09", "t": "그래프를 이용한 합성함수"}, {"k": "C08-04", "t": "역함수"}, {"k": "T08-10", "t": "역함수의 함숫값과 존재 조건"}, {"k": "T08-11", "t": "역함수 구하기"}, {"k": "C08-05", "t": "역함수의 성질과 그래프"}, {"k": "T08-12", "t": "합성함수와 역함수"}, {"k": "T08-13", "t": "역함수의 성질"}, {"k": "T08-14", "t": "역함수 그래프의 성질"}, {"k": "T08-15", "t": "절댓값 기호를 포함한 그래프"}]}, {"code": "09", "keys": [{"k": "C09-01", "t": "유리식"}, {"k": "T09-01", "t": "유리식의 사칙연산"}, {"k": "T09-02", "t": "부분분수"}, {"k": "T09-03", "t": "유리식의 값 구하기"}, {"k": "C09-02", "t": "유리함수의 그래프"}, {"k": "T09-04", "t": "정의역과 치역"}, {"k": "T09-05", "t": "그래프의 평행이동·대칭이동"}, {"k": "T09-06", "t": "점근선과 그래프의 대칭성"}, {"k": "C09-03", "t": "유리함수의 그래프의 해석"}, {"k": "T09-07", "t": "그래프가 지나는 사분면"}, {"k": "T09-08", "t": "개형에 따른 미정계수"}, {"k": "T09-09", "t": "그래프의 성질"}, {"k": "T09-10", "t": "최댓값과 최솟값"}, {"k": "C09-04", "t": "유리함수의 그래프의 활용"}, {"k": "T09-11", "t": "그래프와 직선의 위치 관계"}, {"k": "T09-12", "t": "그래프의 활용"}, {"k": "T09-13", "t": "합성함수의 규칙성"}, {"k": "T09-14", "t": "역함수"}]}, {"code": "10", "keys": [{"k": "C10-01", "t": "무리식"}, {"k": "T10-01", "t": "무리식이 실수가 되는 조건"}, {"k": "T10-02", "t": "무리식의 사칙연산"}, {"k": "T10-03", "t": "분모의 유리화"}, {"k": "C10-02", "t": "무리함수의 그래프"}, {"k": "T10-04", "t": "정의역과 치역"}, {"k": "T10-05", "t": "그래프의 평행이동·대칭이동"}, {"k": "T10-06", "t": "그래프가 지나는 사분면"}, {"k": "T10-07", "t": "개형에 따른 미정계수"}, {"k": "T10-08", "t": "그래프의 성질"}, {"k": "T10-09", "t": "최댓값과 최솟값"}, {"k": "C10-03", "t": "무리함수의 그래프의 활용"}, {"k": "T10-10", "t": "그래프와 직선의 위치 관계"}, {"k": "T10-11", "t": "역함수"}, {"k": "T10-12", "t": "그래프의 활용"}]}]}, "core_c1": {"units": [{"code": "m05", "keys": [{"k": "Cm05-01", "t": "함수의 증가와 감소"}, {"k": "Tm05-01", "t": "함수의 증가와 감소"}, {"k": "Tm05-02", "t": "실수 전체에서 증가 또는 감소할 조건"}, {"k": "Tm05-03", "t": "주어진 구간에서 증가 또는 감소할 조건"}, {"k": "Cm05-02", "t": "함수의 극대와 극소"}, {"k": "Tm05-04", "t": "함수의 극대와 극소"}, {"k": "Tm05-05", "t": "극대와 극소를 이용한 미정계수의 결정"}, {"k": "Tm05-06", "t": "극대와 극소의 활용"}, {"k": "Tm05-07", "t": "극대와 극소를 이용한 계수의 부호 결정"}, {"k": "Cm05-03", "t": "도함수의 그래프와 함수의 그래프"}, {"k": "Tm05-08", "t": "도함수의 그래프를 이용한 극대와 극소"}, {"k": "Tm05-09", "t": "도함수의 그래프와 함수의 그래프 해석"}, {"k": "Tm05-10", "t": "도함수의 그래프로 함수의 그래프 그리기"}, {"k": "Cm05-04", "t": "극값을 가질 조건"}, {"k": "Tm05-11", "t": "삼차함수가 극값을 가질 조건"}, {"k": "Tm05-12", "t": "삼차함수가 극값을 갖지 않을 조건"}, {"k": "Tm05-13", "t": "삼차함수가 주어진 구간에서 극값을 가질 조건"}, {"k": "Tm05-14", "t": "사차함수의 극값의 조건"}, {"k": "Cm05-05", "t": "함수의 최대와 최소"}, {"k": "Tm05-15", "t": "함수의 최대와 최소"}, {"k": "Tm05-16", "t": "최대와 최소를 이용한 미정계수의 결정"}, {"k": "Tm05-17", "t": "최대와 최소의 활용"}]}, {"code": "m06", "keys": [{"k": "Cm06-01", "t": "방정식에의 활용"}, {"k": "Tm06-01", "t": "방정식의 실근의 개수"}, {"k": "Tm06-02", "t": "방정식의 실근의 부호"}, {"k": "Tm06-03", "t": "방정식 <eq>f(x)=k</eq>의 실근과 미정계수"}, {"k": "Tm06-04", "t": "두 그래프의 교점의 개수"}, {"k": "Tm06-05", "t": "곡선에 그은 접선의 개수"}, {"k": "Cm06-02", "t": "부등식에의 활용"}, {"k": "Tm06-06", "t": "부등식이 성립할 조건"}, {"k": "Tm06-07", "t": "주어진 구간에서 부등식이 성립할 조건"}, {"k": "Tm06-08", "t": "두 함수의 대소 관계와 부등식"}, {"k": "Cm06-03", "t": "속도와 가속도"}, {"k": "Tm06-09", "t": "속도와 가속도"}, {"k": "Tm06-10", "t": "두 점의 속도가 같아지는 시각"}, {"k": "Tm06-11", "t": "운동 방향을 바꿀 조건"}, {"k": "Tm06-12", "t": "제동 거리와 연직 운동"}, {"k": "Tm06-13", "t": "속도 그래프의 해석"}, {"k": "Tm06-14", "t": "위치 그래프의 해석"}, {"k": "Cm06-04", "t": "시각에 대한 변화율"}, {"k": "Tm06-15", "t": "길이와 넓이의 변화율"}, {"k": "Tm06-16", "t": "부피의 변화율"}]}, {"code": "m07", "keys": [{"k": "Cm07-01", "t": "부정적분의 뜻"}, {"k": "Tm07-01", "t": "부정적분의 정의"}, {"k": "Tm07-02", "t": "부정적분과 미분의 관계"}, {"k": "Tm07-03", "t": "관계식을 미분하여 함수 구하기"}, {"k": "Cm07-02", "t": "부정적분의 계산과 활용"}, {"k": "Tm07-04", "t": "부정적분의 계산"}, {"k": "Tm07-05", "t": "도함수가 주어질 때 함수 구하기"}, {"k": "Tm07-06", "t": "함수와 그 부정적분의 관계식"}, {"k": "Tm07-07", "t": "접선의 기울기와 부정적분"}, {"k": "Tm07-08", "t": "함수의 연속과 부정적분"}, {"k": "Tm07-09", "t": "미분계수와 부정적분"}, {"k": "Tm07-10", "t": "항등식이 주어질 때 함수 구하기"}, {"k": "Tm07-11", "t": "극값과 부정적분"}]}, {"code": "m08", "keys": [{"k": "Cm08-01", "t": "정적분의 뜻"}, {"k": "Tm08-01", "t": "미적분의 기본 정리"}, {"k": "Cm08-02", "t": "정적분의 성질"}, {"k": "Tm08-02", "t": "적분 구간·피적분함수가 같은 경우"}, {"k": "Tm08-03", "t": "구간에 따라 다르게 정의된 함수"}, {"k": "Tm08-04", "t": "절댓값 기호를 포함한 함수"}, {"k": "Tm08-05", "t": "우함수·기함수의 정적분"}, {"k": "Tm08-06", "t": "주기함수의 정적분"}, {"k": "Cm08-03", "t": "정적분으로 정의된 함수"}, {"k": "Tm08-07", "t": "적분 구간이 상수인 등식"}, {"k": "Tm08-08", "t": "적분 구간에 변수가 있는 등식"}, {"k": "Tm08-09", "t": "극대·극소"}, {"k": "Tm08-10", "t": "최대·최소"}, {"k": "Tm08-11", "t": "그래프"}, {"k": "Tm08-12", "t": "극한"}]}, {"code": "m09", "keys": [{"k": "Cm09-01", "t": "넓이"}, {"k": "Tm09-01", "t": "곡선과 <eq>x</eq>축 사이의 넓이"}, {"k": "Tm09-02", "t": "곡선과 직선 사이의 넓이"}, {"k": "Tm09-03", "t": "두 곡선 사이의 넓이"}, {"k": "Tm09-04", "t": "절댓값 기호를 포함한 함수와 넓이"}, {"k": "Tm09-05", "t": "곡선과 접선으로 둘러싸인 넓이"}, {"k": "Cm09-02", "t": "넓이의 활용"}, {"k": "Tm09-06", "t": "두 도형의 넓이가 같을 조건"}, {"k": "Tm09-07", "t": "넓이의 최솟값"}, {"k": "Tm09-08", "t": "역함수와 넓이"}, {"k": "Cm09-03", "t": "속도와 거리"}, {"k": "Tm09-09", "t": "위치의 변화량과 움직인 거리"}, {"k": "Tm09-10", "t": "그래프에서의 위치와 움직인 거리"}]}]}};
 const QP=new URLSearchParams(location.search);
 const dn=s=>{const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);};
@@ -2104,11 +2119,19 @@ function heroCard(d,c,today){
  * 요약을 20초 안에 못 받으면 예전 [CORE 루프 열기] 카드로 대신한다. */
 const CAL_W={계산:'계산 실수',읽기:'잘못 읽음',조건:'조건 놓침',떠올림:'떠올리지 못함',헷갈림:'헷갈림',모름:'몰랐음',오터치:'잘못 누름'};
 const CORE={m:null,err:null,tok:'',url:'/dashboard/core/',fallback:'',final:null,openU:{}};
+/* (1130) portal_ability(v100) — 기록 탭 '난이도별 실력' 카드 + D-day 칸 '기말 예상 등급'. 한 번만 부르고 둘이 같이 쓴다 */
+let AB_DATA=[], AB_LOADED=false, AB_P=null;
+function abLoad(tok){
+  if(!AB_P) AB_P=Promise.resolve(sb.rpc('portal_ability',{tok})).then(r=>{ if(r&&!r.error&&Array.isArray(r.data)) AB_DATA=r.data; },()=>{}).then(()=>{ AB_LOADED=true; abRefresh(); });
+  return AB_P;
+}
+function abRefresh(){ if(!CORE.m) return; const hk=$('hero-core')||$('core-hk'); if(hk){ hk.innerHTML=coreTiles(CORE.m); wireTiles(hk,CORE.m); } }
 const coreOn=d=>/^고[12]/.test(String(d.학생.반||'').trim());
 const REVIEW_CARD_ON=false;   // (1118 유강 "오늘 할 일에 리뷰테스트는 빼 · 리뷰테스트 카드 꺼놔") 모의 기간 — 다시 켜려면 true
 const CORE_TODAY=`<div id="core-today">${REVIEW_CARD_ON?'<div class="cgo s"><b>리뷰테스트</b><span>불러오는 중…</span></div>':''}<div class="cgo s"><b>루프 과제</b><span>불러오는 중…</span></div></div>`;
 function mountCore(tok,fallback,finalCfg){
   CORE.tok=tok; CORE.fallback=fallback||''; CORE.final=finalCfg||null;
+  try{ abLoad(tok); }catch(e){}
   const f=document.createElement('iframe');
   f.src=CORE.url+'?t='+encodeURIComponent(tok)+'&embed=1';
   f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.title='CORE';
@@ -2127,7 +2150,7 @@ function drawCore(){
     :`<div class="cgo ${b.cls==='done'?'done':'s'}"><b>${b.title}</b><span>${b.sub}</span>${b.tap?`<em>${b.tap}</em>`:''}</div>`;
   // (1110 유강) 루프 전체 완성 예상 + 기말을 넘기면 '보충이 필요해요' · 보충 루프 버튼(core homeModel.eta·supp)
   const md=x=>{ const d=new Date(String(x).slice(0,10)+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
-  const eta=m.eta, etaH=!eta?'':eta.behind
+  const eta=m.eta, etaH=(!eta||m.full)?'':eta.behind
     ?`<div class="bad" style="font-size:13px;line-height:1.6;margin:-4px 4px 12px">${eta.mid?`루프 전체 완성 예상 ${md(eta.mid)} — 기말(${md(eta.exam)})보다 늦어요.`:`지금 속도로는 기말(${md(eta.exam)}) 전 완성이 어려워요.`} <b>보충이 필요해요</b></div>`
     :(eta.mid?`<div style="font-size:13px;line-height:1.6;color:var(--dim);margin:-4px 4px 12px">루프 전체 완성 예상 <b>${md(eta.mid)}</b>${eta.exam?` · 기말 ${Math.round((Date.parse(eta.exam)-Date.parse(eta.mid))/864e5)}일 전`:''}</div>`:'');
   const hk=$('hero-core');
@@ -2152,10 +2175,10 @@ function drawCore(){
 function drawSupp(m,go,md){
   const box=$('supp-card'); if(!box) return;
   const s=m.supp; if(!s){ box.innerHTML=''; return; }
-  const e=m.eta||{}, w=!!s.behind;
+  const e=m.eta||{}, w=!!s.behind&&!s.re;
   const goal=w&&(e.b2||e.b3)?`<div class="sup-g"><span>지금 속도<b>${e.mid?md(e.mid):'기말 뒤'}</b></span><i>→</i><span>보충 주 2회<b>${e.b2?md(e.b2):'—'}</b></span>${e.b3?`<span>주 3회<b>${md(e.b3)}</b></span>`:''}${e.exam?`<small>기말 ${md(e.exam)}</small>`:''}</div>`:'';
-  const head=s.clinic?'클리닉 보완':w?'기말 전에 완성하려면':'졸업을 앞당기려면';
-  const body=`<span class="sup-k">${head}</span><b>보충 루프${s.can&&s.n?` · ${s.n}문항`:s.cls==='done'?' · 오늘 완료':''}</b><span class="sup-s">${s.sub}</span>${goal}`;
+  const head=s.re?'기말 범위 루프 완성 · 감 유지하기':s.clinic?'클리닉 보완':w?'기말 전에 완성하려면':'졸업을 앞당기려면';   // (1130) s.re = 다 졸업 → 취약 루프 다시 풀기
+  const body=`<span class="sup-k">${head}</span><b>${s.re?'취약 루프 다시 풀기':'보충 루프'}${s.can&&s.n?` · ${s.n}문항`:s.cls==='done'?' · 오늘 완료':''}</b><span class="sup-s">${s.sub}</span>${goal}`;
   box.innerHTML=s.can?`<a class="sup act${w?' warn':''}" href="${E(go('보충'))}">${body}<em>${s.tap||'보충 시작 →'}</em></a>`
     :`<div class="sup ${s.cls==='done'?'done':'s'}${w?' warn':''}">${body}${s.cls==='done'?'<em>✓</em>':''}</div>`;
 }
@@ -2167,13 +2190,31 @@ function coreTiles(m){
   const a=eta&&eta.behind?`<div class="warn"><i>루프 완성 · 기말보다 늦어요</i><b>${eta.mid?md(eta.mid):'예측 어려움'}</b><em>보충이 필요해요</em></div>`
     :eta&&eta.mid?`<div><i>루프 완성 예상</i><b>${md(eta.mid)}</b><em>완성 ${m.grad}/${m.tot} · ${pct}%</em></div>`
     :`<div><i>루프 완성</i><b>${pct}<small>%</small></b><em>완성 ${m.grad}/${m.tot}</em></div>`;
-  const b=c.n>=10?`<div><i>확신 정확도</i><b>${c.pct}<small>%</small></b><em>${c.prev==null?'최근 7일':`지난주보다 ${c.pct>=c.prev?'▲':'▼'} ${Math.abs(c.pct-c.prev)}`}</em></div>`
-    :`<div><i>확신 정확도</i><b>—</b><em>'확실해요' 10개부터</em></div>`;
-  return a+b;
+  // (1130 유강 "루프완성 된 친구들은 완성되었다고 카드 바꿔주고 옆에 확신도는 … 기말 추정등급") 확신 정확도 칸 → 기말 예상 등급
+  const full=m.full||(m.tot>0&&m.grad>=m.tot);
+  return (full?`<div class="ok"><i>루프 완성</i><b>완성했어요</b><em>기말 범위 ${m.tot}칸 전부 졸업</em></div>`:a)+gradeTile();
+}
+function gradeRow(){ return (AB_DATA||[]).find(r=>r&&r.등급&&r.등급.추정!=null)||null; }
+function gradeTxt(v){ v=Number(v); const lo=Math.max(1,Math.floor(v+.25)), hi=Math.min(5,Math.ceil(v-.25)); return lo>=hi?String(Math.min(lo,hi)):lo+'~'+hi; }
+function gradeTile(){
+  const r=gradeRow();
+  if(!r) return `<div><i>기말 예상 등급</i><b>—</b><em>${AB_LOADED?'모의·중간 등급이 쌓이면 보여요':'불러오는 중…'}</em></div>`;
+  const g=r.등급;
+  return `<div><i>기말 예상 등급</i><b>${gradeTxt(g.추정)}<small>등급</small></b><em>${g.중간!=null&&g.모의!=null?`중간 ${g.중간}등급 + 모의 실력`:g.중간!=null?`중간 ${g.중간}등급 기준`:'모의 실력 기준'}</em></div>`;
+}
+function gradeSheetHTML(){
+  const r=gradeRow();
+  if(!r) return `<h2>기말 예상 등급</h2><div class="dim" style="font-size:13px;line-height:1.7">이번 학기 중간 등급과 모의테스트 결과가 들어오면 계산해요.</div>`;
+  const g=r.등급, f=v=>v==null?'—':(Math.round(Number(v)*10)/10)+'등급';
+  return `<h2>기말 예상 등급<small>예상이에요</small></h2>`
+    +`<div class="gsh-r"><span>이번 학기 중간</span><b>${g.중간!=null?g.중간+'등급':'아직 없음'}</b></div>`
+    +`<div class="gsh-r"><span>모의테스트 실력으로 본 등급</span><b>${f(g.모의)}</b></div>`
+    +`<div class="gsh-r"><span>기말 예상</span><b>${gradeTxt(g.추정)}등급</b></div>`
+    +`<div class="dim" style="font-size:12.5px;line-height:1.75;margin-top:10px">${g.중간!=null&&g.모의!=null?'중간 등급과 모의 실력이 말하는 등급을 반씩 섞었어요.':g.중간!=null?'모의 결과가 더 쌓이면 모의 실력도 함께 반영해요.':'중간 등급이 들어오면 함께 반영해요.'} 모의 실력은 확실하게 맞힌 문제를 크게 쳐요 — 찍어서 맞힌 건 거의 안 쳐요. 학교 시험 난이도에 따라 달라질 수 있고, 모의를 볼 때마다 다시 계산해요.</div>`;
 }
 function wireTiles(box,m){
   if(!box) return;
-  const ks=box.children.length===2?['map','cal']:['cal'];
+  const ks=box.children.length===2?['map','grade']:['grade'];
   [...box.children].forEach((x,i)=>{ const k=ks[i]; if(!k) return;
     x.setAttribute('role','button'); x.tabIndex=0; x.classList.add('tap');
     const go=()=>coreSheet(m,k); x.onclick=go; x.onkeydown=ev=>{ if(ev.key==='Enter') go(); }; });
@@ -2181,7 +2222,7 @@ function wireTiles(box,m){
 function coreSheet(m,k){
   const old=document.getElementById('asksheet'); if(old) old.remove();
   const d=document.createElement('div'); d.id='asksheet';
-  d.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${coreRecHTML(m,k)}<div class="acts" style="margin-top:12px"><button type="button" id="cs-x">닫기</button></div></div>`;
+  d.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${k==='grade'?gradeSheetHTML():coreRecHTML(m,k)}<div class="acts" style="margin-top:12px"><button type="button" id="cs-x">닫기</button></div></div>`;
   document.body.appendChild(d); document.body.classList.add('noscroll');
   const close=()=>{ d.remove(); document.body.classList.remove('noscroll'); };
   d.querySelector('#cs-x').onclick=close; d.addEventListener('click',ev=>{ if(ev.target===d) close(); });
@@ -3303,6 +3344,29 @@ function wireMock(cfg){
   box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ms; if(!k){ MKS.sort=[]; } else { const i=MKS.sort.findIndex(x=>x[0]===k);
       if(i<0) MKS.sort.push([k,k==='결과'||k==='번호'?1:-1]); else if(MKS.sort[i][1]===(k==='결과'||k==='번호'?1:-1)) MKS.sort[i][1]*=-1; else MKS.sort.splice(i,1); } redrawMock(cfg); });
 }
+/* ── (1130 유강) 기록 탭 「난이도별 실력」 — portal_ability(v100) ──────────────────────
+ * 대시보드 '실력·과제 옵션'과 같은 값(ability_cache): 모의 전체의 정오 × 자평(확실1·애매.5·실수 오답.4·찍음.15·모름0)으로 맞춘 부분점수 IRT.
+ * 모의 답 입력 3단계 '과제 옵션'에서 보는 확률과 같다. θ(실력 점수)는 줄 세우기 값이라 학생·학부모 화면엔 안 낸다.
+ * 과제 체크(①~⑥)는 아직 안 들어간다 — 모의만. */
+const AB_NM={중:'중 집중훈련',중상:'중상 집중훈련',상:'상 집중훈련',추천:'추천'};
+function abCard(rows,card,md){
+  rows=(rows||[]).filter(r=>r&&r.확률); if(!rows.length) return '';
+  const col=v=>v>=70?'rgba(126,224,163,.75)':v>=40?'#f0d58a':'rgba(245,160,160,.6)';
+  const one=r=>{
+    const p=d=>{ const v=(r.확률||{})[String(d)]; return v==null?null:Math.round(100*v); };
+    const k=[[2,'중'],[3,'중상'],[4,'상']].map(([d,l])=>{ const v=p(d);
+      return `<div><small>${l} 문제</small><b>${v==null?'—':v}<small>${v==null?'':'%'}</small></b><div class="mt"><i style="width:${v||0}%;background:${col(v||0)}"></i></div></div>`; }).join('');
+    const t=r.템플릿, same=t&&(t==='추천'||t===r.추천);
+    const L=[];
+    if(r.추천) L.push(`<span>추천 과제 <em>${E(AB_NM[r.추천]||r.추천)}</em></span>`);
+    if(t) L.push(`<span>최근에 고른 과제 <em>${E(AB_NM[t]||t)}</em>${r.추천?`<i class="tg${same?'':' x'}">${same?'추천과 같아요':'추천과 달라요'}</i>`:''}</span>`);
+    return `<div class="abk">${k}</div>${L.length?`<div class="abs-l">${L.join('')}</div>`:''}`; };
+  const multi=rows.length>1, last=rows.map(r=>r.갱신).filter(Boolean).sort().pop();
+  const body=rows.map(r=>(multi?`<div class="abc">${E(r.과목||'')}</div>`:'')+one(r)).join('');
+  return card('난이도별 실력','모의테스트로 본 · 이 난이도 문제를 확실히 풀 확률',null,'',body,
+    `<span class="ln">70% 넘으면 그 난이도는 거의 안정권이에요. 찍어서 맞힌 건 거의 안 치고 애매하게 맞힌 건 절반만 쳐요 — 자평을 솔직하게 할수록 정확해져요.</span>`
+    +(last?`<span class="ln">${md(new Date(Date.parse(last)+9*36e5).toISOString())} 갱신 · 모의 개별과제가 만들어질 때마다 다시 계산해요</span>`:''));
+}
 function redrawMock(cfg){
   const box=$('mk-rows'); if(!box) return;
   const m=MK_DATA.find(x=>mkKey(x)===MKS.open);
@@ -3317,6 +3381,7 @@ async function mountTrend(tok,RP,CFG,BAN){
   try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error&&r.data) T=r.data; }catch(e){}
   try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
   try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=mkMerge(r.data,BAN); }catch(e){}   // (1118 v87) 함수가 없으면 조용히 넘어간다
+  try{ await abLoad(tok); }catch(e){}   // (1130 v100) 함수가 없으면 카드만 빠진다
   const rp={}; (RP||[]).forEach(x=>{ rp[String(x.날짜).slice(0,10)]=x.url; });
   const md=x=>{ const [y,m,d]=String(x).slice(0,10).split('-').map(Number); return `${m}/${d}`; };
   const wd=x=>{ const [y,m,d]=String(x).slice(0,10).split('-').map(Number); return '일월화수목금토'[new Date(y,m-1,d).getDay()]; };
@@ -3335,6 +3400,7 @@ async function mountTrend(tok,RP,CFG,BAN){
   const rt=(T&&T.rt)||[], ht=(T&&T.ht)||[], att=(T&&T.att)||[];
   // (1118 유강 "모의테스트 → 과제이행 → 리뷰테스트 순") 모의테스트 카드가 맨 위
   { const c=mkCard(MK_DATA,CFG,md,bars,card,mean); if(c) H.push(c); }
+  { const c=abCard(AB_DATA,card,md); if(c) H.push(c); }   // (1130) 모의테스트 바로 아래
   if(ht.length){ const L=ht[ht.length-1][1];
     H.push(card('과제 이행률','써킷 + 개별과제 + 루프'+mean(ht,T.ht_avg,v=>Math.round(v)+'%'),Math.round(L),'%',bars(ht,100,v=>Math.round(v),T.ht_avg,d=>rp[d]),T.ht_avg?'<i class="ba-l"></i>회색 막대 = 반 평균':'')); }
   if(rt.length){ const L=rt[rt.length-1][1];
