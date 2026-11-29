@@ -315,6 +315,9 @@ body.noscroll{overflow:hidden}
 /* 1024 조교 손풀이 */
 .qimg{margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .qimg img{width:100%;max-width:520px;border-radius:10px;border:1px solid rgba(127,127,127,.25);display:block}
+/* (1129 동현T "손풀이 볼 때 어떤 문제였는지도") 조교가 보낸 문제 그림 — 손풀이 위 */
+.qprob{margin-top:8px} .qprob img{width:100%;max-width:520px;border-radius:10px;border:1px solid rgba(127,127,127,.25);display:block;background:#fff;margin-top:4px}
+.qmore textarea{width:100%;box-sizing:border-box;min-height:64px;margin-top:8px;font:inherit} .qmore .re{white-space:pre-line}
 
 /* 1024 쌤 답에 댓글 */
 .hw .q .rpl{margin-top:8px}
@@ -906,7 +909,8 @@ function drawMyQ(){
       +`<div class="body">`
       +(q.메모?`<div class="dim" style="font-size:13px;margin-top:4px">내 메모 · ${E(q.메모)}</div>`:'')
       +(q.조교메모?`<div class="re">${E(q.조교메모)}</div>`:(q.대면&&q.상태!=='해결'?`<div class="re">수업 때 직접 설명해 줄게요.</div>`:''))
-      +((q.풀이||[]).length?`<div class="qimg">${q.풀이.map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener"><img src="${E(f.url)}" alt="손풀이" loading="lazy"></a>`).join('')}</div>`:'')
+      +hwProbHtml((q.풀이||[]).filter(hwIsProb))
+      +((q.풀이||[]).filter(f=>!hwIsProb(f)).length?`<div class="qimg">${q.풀이.filter(f=>!hwIsProb(f)).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener"><img src="${E(f.url)}" alt="손풀이" loading="lazy"></a>`).join('')}</div>`:'')
       +((q.댓글||[]).length?`<div class="rpl">${q.댓글.map(c=>`<div class="rc"><span class="dim">나</span> ${E(c.내용)}</div>`).join('')}</div>`:'')
       +(pdf.length?`<div class="pdf">${pdf.map(x=>`<a href="${E(x.url)}" target="_blank" rel="noopener">${x.k} PDF${x.p?' · '+x.p+'쪽':''}</a>`).join('')}</div>`:'')
       +`</div></div>`;
@@ -2418,6 +2422,10 @@ const hwAns=id=>(HW.ans||{})[id];
 const hwFiles=id=>{ const a=hwAns(id); return Array.isArray(a)?a:((a&&a.풀이)||[]); };
 // 학생에게는 성 빼고 'T' — 김동현 → 동현T (1024 유강). 두 글자 이름은 그대로 + T
 const hwWho=id=>{ const a=hwAns(id); let n=a&&!Array.isArray(a)&&a.답변자?String(a.답변자).trim():''; if(!n||n==='조교') return ''; if(/T$/.test(n)) return n; if(n.length>=3) n=n.slice(1); return n+'T'; };
+// (1129 v98) 조교가 보낸 사진 중 '문제' 그림(k='문제', 옛 함수면 주소의 __prob)과 손풀이를 나눈다
+const hwIsProb=f=>!!f&&(f.k==='문제'||/__prob/.test(String(f.url||'')));
+const hwProb=id=>hwFiles(id).filter(hwIsProb), hwSol=id=>hwFiles(id).filter(f=>!hwIsProb(f));
+const hwProbHtml=fs=>fs&&fs.length?`<div class="qprob"><div class="dim" style="font-size:12px">문제</div>${fs.map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener"><img src="${E(f.url)}" alt="문제" loading="lazy"></a>`).join('')}</div>`:'';
 async function mountHW(tok){
   const host=$('hw-host'); if(!host||!tok) return;
   HW.tok=tok;
@@ -2590,10 +2598,12 @@ function drawHW(){
         +(!lock?`<input data-err="${ai}:${x.n}" maxlength="300" placeholder="어디가 이상한지 한 줄 (선택)">`:'')+`</div>`).join('')}`:'')
       +(qs.length?`<div class="sub">질문</div>${qs.map(([k,q])=>`<div class="q"><b>${E(k)}번</b> · `
         +(q.방식==='방문'&&q.상태==='대기'?`<span class="mid">클리닉에서 물어볼 문항 — 클리닉 예약할 때 맨 위에 미리 골라져 있어요</span>`
-          :q.상태==='해결'?`<span class="good">해결됨${q.방식==='방문'?' · 클리닉':hwWho(q.id)?' · '+E(hwWho(q.id))+' 답변':''}</span>`:q.상태==='답변'?`<span class="good">${E(hwWho(q.id)||'조교쌤')} 답이 왔어요</span>`:q.대면?'<span class="mid">수업 때 직접 설명해 줄게요</span>':'<span class="mid">조교쌤 확인 대기</span>')
-        +(q.상태==='대기'&&!q.대면&&!lock&&q.방식!=='방문'?`<input data-memo="${ai}:${k}" placeholder="어디서 막혔는지 더 적기 (선택)">`:'')
+          :q.상태==='해결'?`<span class="good">해결됨${q.방식==='방문'?' · 클리닉':hwWho(q.id)?' · '+E(hwWho(q.id))+' 답변':''}</span>`:q.상태==='답변'?`<span class="good">${E(hwWho(q.id)||'조교쌤')} 답이 왔어요</span>`:q.대면?'<span class="mid">수업 때 직접 설명해 줄게요</span>':q.보충요청?'<span class="bad">조교쌤이 더 알려 달래요 — 맨 위 \'조교쌤 답 확인\'에서 보내 주세요</span>':'<span class="mid">조교쌤 확인 대기</span>')
+        +(q.방식==='방문'&&q.상태==='대기'&&q.안내?`<div class="re">${E(q.안내)}</div>`:'')
+        +(q.상태==='대기'&&!q.대면&&!lock&&q.방식!=='방문'&&!q.보충요청?`<input data-memo="${ai}:${k}" placeholder="어디서 막혔는지 더 적기 (선택)">`:'')
         +(q.조교메모?`<div class="re">${E(q.조교메모)}</div>`:'')
-        +(hwFiles(q.id).length?`<div class="qimg"><div class="dim" style="font-size:12px">${E(hwWho(q.id)||'조교쌤')} 손풀이 · 누르면 크게 보여요</div>${hwFiles(q.id).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener"><img src="${E(f.url)}" alt="손풀이" loading="lazy"></a>`).join('')}</div>`:'')
+        +hwProbHtml(hwProb(q.id))
+        +(hwSol(q.id).length?`<div class="qimg"><div class="dim" style="font-size:12px">${E(hwWho(q.id)||'조교쌤')} 손풀이 · 누르면 크게 보여요</div>${hwSol(q.id).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener"><img src="${E(f.url)}" alt="손풀이" loading="lazy"></a>`).join('')}</div>`:'')
         +(q.상태==='답변'&&q.대면&&!q.조교메모?`<div class="re">수업 때 직접 설명해 줄게요.</div>`:'')
         +(q.상태==='답변'?`<div class="dim" style="font-size:13px;margin-top:8px">맨 위 <b>'조교쌤 답 확인'</b>에서 보고 [이해했어요]를 눌러 주세요.</div>`:'')
         +(hwAns(q.id)&&!Array.isArray(hwAns(q.id))?`<div class="rpl">${(hwAns(q.id).댓글||[]).map(c=>`<div class="rc"><span class="dim">나</span> ${E(c.내용)}</div>`).join('')}`
@@ -2614,7 +2624,7 @@ function drawHW(){
   });  // (1102 유강 "예전 과제 숨기기") 마감 지난 과제는 아래 '지난 과제' 묶음으로 — 기본 숨김, 펼침 상태는 이 폰에 기억.
   //   단, 답이 와서 [이해했어요]를 눌러야 하는 질문이 있으면 지나도 위에 둔다.
   //   몇 개 보이나(1102): 마감 안 지난 과제 전부 + 마감 지난 지 48시간 안 된 것(방금 끝난 묶음 결과·제출 확인용). 나머지는 접힘.
-  const OLD_H=48, isOld=a=>a.지남&&!(a.마감&&Date.now()-new Date(a.마감)<OLD_H*36e5)&&!Object.values(a.질문||{}).some(q=>q.상태==='답변');
+  const OLD_H=48, isOld=a=>a.지남&&!(a.마감&&Date.now()-new Date(a.마감)<OLD_H*36e5)&&!Object.values(a.질문||{}).some(q=>q.상태==='답변'||(q.상태==='대기'&&q.보충요청));
   const now=[], old=[]; HW.list.forEach((a,ai)=>(isOld(a)?old:now).push(cards[ai]));
   if(HW.showOld==null){ try{ HW.showOld=localStorage.getItem('hwShowOld')==='1'; }catch(e){ HW.showOld=false; } }
   // (1108 황세원 "체크 누르면 화면이 내려가요") 탭마다 통째로 다시 그리면 위쪽 '조교쌤 답' 손풀이 사진이
@@ -2647,6 +2657,19 @@ function drawHW(){
     await mountHW(HW.tok);
   });
   host.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>ansGate(+i.dataset.key));
+  // (1129 v98) 조교쌤 보충 요청 → 사진(hw_ask_photo) 먼저, 그다음 글(hw_more). 보내면 조교 '답할 것'에 원래 순위로 돌아간다.
+  host.querySelectorAll('[data-mf]').forEach(i=>i.onchange=()=>{ const fs=[...i.files].slice(0,3), pv=host.querySelector(`[data-mp="${i.dataset.mf}"]`);
+    if(pv) pv.innerHTML=fs.map(f=>`<img src="${URL.createObjectURL(f)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0">`).join(''); });
+  host.querySelectorAll('[data-mgo]').forEach(b=>b.onclick=async()=>{
+    const qid=+b.dataset.mgo, ta=host.querySelector(`[data-mm="${qid}"]`), fi=host.querySelector(`[data-mf="${qid}"]`), memo=(ta&&ta.value||'').trim(), fs=fi?[...fi.files].slice(0,3):[];
+    if(memo.replace(/\s/g,'').length<5&&!fs.length){ alertHW('어디서 막혔는지 5자 이상 적거나 내 풀이 사진을 올려 주세요.'); if(ta) ta.focus(); return; }
+    b.disabled=true; b.textContent='보내는 중…'; let bad=0;
+    for(const f of fs){ try{ const b64=await shrinkImg(f); const p=await sb.rpc('hw_ask_photo',{tok:HW.tok,qid,b64,p_mime:'image/jpeg'}); if(p.error||!p.data||p.data.오류) bad++; }catch(e){ bad++; } }
+    let r; try{ r=await sb.rpc('hw_more',{tok:HW.tok,qid,memo:memo||null}); }catch(e){ r={error:e}; }
+    if(r.error||!r.data||r.data.오류){ b.disabled=false; b.textContent='보내기'; alertHW((r.data&&r.data.오류)||'보내지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+    HW.ansOpen=null; await mountHW(HW.tok);
+    if(bad) alertHW('보냈는데 사진 '+bad+'장을 못 올렸어요. 사진이 너무 크면 다시 찍어 주세요.');
+  });
   ansOpenApply(host); ansWatch(host);
   // (1024) 쌤 답에 댓글 — hw_reply(schema_v46c)
   host.querySelectorAll('[data-rplgo]').forEach(b=>b.onclick=async()=>{
@@ -3054,24 +3077,31 @@ HW.seen=HW.seen||{};
 const ansSeen=qid=>!!HW.seen[qid];
 function ansList(){
   const out=[];
-  HW.list.forEach(a=>Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); }));
+  HW.list.forEach(a=>Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); else if(q.상태==='대기'&&q.보충요청&&q.방식!=='방문') out.push({a,k,q,more:1}); }));   // (1129 v98) 조교쌤 보충 요청도 여기
   return out;
 }
 function ansCard(){
   const L=ansList(); if(!L.length) return '';
-  L.forEach(({q})=>{ if(q.열람||!hwFiles(q.id).length) HW.seen[q.id]=true; });
+  L.forEach(({q,more})=>{ if(more||q.열람||!hwSol(q.id).length) HW.seen[q.id]=true; });
   const name=a=>a.개별&&a.판?`개별과제 No.${a.판}`:a.개별?(a.제목||'과제'):`써킷 ${a.단원명||a.단원코드} ${a.DAY?a.DAY:a.라운드+'라운드'}`;
   // (1109 유강 "너무 크게 펼쳐져 있다") 8개가 사진째 다 펼쳐져 과제 카드가 한참 밑으로 밀렸다.
   //   → 한 줄 목록 + 하나만 펼침. 펼친 상태는 HTML 에 넣지 않는다(넣으면 접고 펴기마다 통째 다시 그려 사진이 재로딩·출렁임) — ansOpenApply 가 붙인다.
   return `<div class="card hw" id="ans-card" style="border-color:rgba(120,170,255,.6);background:rgba(120,170,255,.07)">`
     +`<div class="row" style="border-bottom:none;cursor:default"><span class="t"><b>${IC.mail} 조교쌤 답 확인 ${L.length}개</b></span></div>`
     +`<div class="hint">하나씩 눌러서 손풀이를 끝까지 보고, 핵심을 한 줄 적으면 [이해했어요]가 눌려요. 그래도 모르겠으면 클리닉에서 직접 물어봐요.</div>`
-    +L.map(({a,k,q})=>`<div class="q ansq" data-ansq="${q.id}">`
+    +L.map(({a,k,q,more})=>more?`<div class="q ansq qmore" data-ansq="${q.id}">`
+      +`<button type="button" class="ah" data-ansopen="${q.id}"><span class="tt"><b>${E(name(a))} · ${E(k)}번</b><small>조교쌤이 더 알려 달래요</small></span>`
+      +`<span class="bd">보충 요청</span><span class="cv">⌄</span></button>`
+      +`<div class="ab"><div class="re">${E(q.보충요청)}</div>`
+      +`<textarea data-mm="${q.id}" maxlength="300" placeholder="예: 둘째 줄 (x-1)²으로 바꾸는 데서 막혔어요"></textarea>`
+      +`<label class="dim" style="display:block;font-size:13px;margin-top:6px">📷 내 풀이 사진 (3장까지) <input type="file" accept="image/*" multiple data-mf="${q.id}"></label><div data-mp="${q.id}"></div>`
+      +`<div class="acts"><button type="button" class="go" data-mgo="${q.id}">보내기</button></div></div></div>`
+      :`<div class="q ansq" data-ansq="${q.id}">`
       +`<button type="button" class="ah" data-ansopen="${q.id}"><span class="tt"><b>${E(name(a))} · ${E(k)}번</b><small>${E(hwWho(q.id)||'조교쌤')} 답</small></span>`
       +`<span class="bd${ansSeen(q.id)?' ok':''}" data-badge="${q.id}">${ansSeen(q.id)?'봤음':'새 답'}</span><span class="cv">⌄</span></button>`
-      +`<div class="ab">`
+      +`<div class="ab">`+hwProbHtml(hwProb(q.id))
       +(q.조교메모?`<div class="re">${E(q.조교메모)}</div>`:(q.대면?`<div class="re">수업 때 직접 설명해 줄게요.</div>`:''))
-      +(hwFiles(q.id).length?`<div class="qimg">${hwFiles(q.id).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener" data-seenq="${q.id}"><img src="${E(f.url)}" alt="손풀이" loading="lazy" data-seenq="${q.id}"></a>`).join('')}</div>`:'')
+      +(hwSol(q.id).length?`<div class="qimg">${hwProb(q.id).length?'<div class="dim" style="font-size:12px">손풀이</div>':''}${hwSol(q.id).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener" data-seenq="${q.id}"><img src="${E(f.url)}" alt="손풀이" loading="lazy" data-seenq="${q.id}"></a>`).join('')}</div>`:'')
       +`<input data-key="${q.id}" maxlength="200" placeholder="이 문제의 핵심은? 예: 판별식이 아니라 근과 계수의 관계로 봐야 함" style="width:100%;box-sizing:border-box;margin-top:8px">`
       +`<div class="acts"><button type="button" class="go" data-ack="${q.id}" data-ok="1" ${ansSeen(q.id)?'':'disabled'}>이해했어요</button>`
       +`<button type="button" data-ack="${q.id}" data-ok="0">아직 모르겠어요 · 클리닉에서</button></div>`
