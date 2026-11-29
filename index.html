@@ -1915,7 +1915,7 @@ function qaDefaultMemo(qs) {
 }
 
 /* (1129 동현T "학생들이 손풀이를 볼 때 어떤 문제였는지도 뜨면") 문제 PDF 에서 그 번호 칸을 잘라 손풀이 앞에 붙인다.
-   써킷 문제지는 'NN [유형 · 난이도]' 로 문항이 시작한다 → 그 표시가 있는 단(왼/오른)에서 다음 번호 전까지(마지막이면 쪽 아래 꼬리말 전까지),
+   써킷 문제지는 'NN [유형 · 난이도]', 새 조판(개별과제)은 단 왼쪽 끝 굵은 번호로 문항이 시작한다 → 그 단(왼/오른)에서 다음 번호 전까지(마지막이면 쪽 아래 꼬리말 전까지),
    아래쪽 빈 줄은 잘라 낸다. 표시를 못 찾으면(다른 양식 PDF) null — 조교가 문제 캡처를 올리면 된다. 시험: _v2/_qa_crop_test */
 let PDFJS = null;
 async function pdfLib() {
@@ -1924,7 +1924,9 @@ async function pdfLib() {
   return PDFJS;
 }
 function qaFindBox(items, W, H, no) {
-  const marks = [];
+  const mid = W / 2;
+  // ① 써킷: 'NN [유형 · 난이도]' 가 한 줄
+  let marks = [];
   items.forEach((it, i) => {
     const m = /^\s*(\d{1,3})\s*(\[.*)?$/.exec(it.s); if (!m) return;
     let ok = !!m[2];
@@ -1934,10 +1936,21 @@ function qaFindBox(items, W, H, no) {
     }
     if (ok) marks.push({ n: +m[1], x: it.x, y: it.y, h: it.h });
   });
+  // ② 새 조판(개별과제 등): 단 왼쪽 끝 굵은 번호 + 유형 라벨은 번호 위 줄 — 그 번호와 같은 글꼴·크기의 번호들만 표시로 본다
+  if (!marks.some(k => k.n === no)) {
+    const edge = it => (it.x > 30 && it.x < 75) || (it.x > mid + 5 && it.x < mid + 45);
+    const cand = items.filter(it => edge(it) && /^\s*\d{1,3}\s*$/.test(it.s)), t = cand.find(it => +it.s === no);
+    marks = t ? cand.filter(it => it.f === t.f && Math.abs(it.h - t.h) < 0.5).map(it => ({ n: +it.s, x: it.x, y: it.y, h: it.h })) : [];
+  }
   const me = marks.find(k => k.n === no); if (!me) return null;
-  const mid = W / 2, left = me.x < mid, inCol = x => left ? x < mid : x >= mid;
-  const nxt = marks.filter(k => inCol(k.x) && k.y < me.y - 1).sort((a, b) => b.y - a.y)[0];
-  return { x0: Math.max(0, me.x - 10), x1: left ? mid - 2 : W - 30, y0: nxt ? nxt.y + nxt.h + 6 : 62, y1: Math.min(H, me.y + me.h + 8) };
+  const left = me.x < mid, inC = it => (it.x < mid) === left;
+  const nxt = marks.filter(k => inC(k) && k.y < me.y - 1).sort((a, b) => b.y - a.y)[0];
+  // 번호 바로 위(26pt 안)의 작은 글자 = 유형 라벨 — 내 것은 넣고, 다음 문항 것은 뺀다
+  const lab = y => items.filter(it => inC(it) && it.s.trim() && it.y > y + 1 && it.y <= y + 26 && it.h < me.h - 0.3);
+  const lt = lab(me.y), ln = nxt ? lab(nxt.y) : [];
+  return { x0: Math.max(0, me.x - 10), x1: left ? mid - 2 : W - 30,
+    y0: nxt ? (ln.length ? Math.max(...ln.map(it => it.y + it.h)) + 3 : nxt.y + nxt.h + 6) : 62,
+    y1: Math.min(H, lt.length ? Math.max(...lt.map(it => it.y + it.h)) + 5 : me.y + me.h + 8) };
 }
 async function qaProbCrop(g) {
   if (g.k in QA.probCache) return QA.probCache[g.k];
@@ -1948,7 +1961,7 @@ async function qaProbCrop(g) {
     const order = [...new Set([hint, hint + 1, hint - 1].filter(p => p >= 1 && p <= N).concat(Array.from({ length: N }, (_, i) => i + 1)))];
     for (const pg of order) {
       const p = await doc.getPage(pg), v1 = p.getViewport({ scale: 1 }), tc = await p.getTextContent();
-      const items = tc.items.filter(it => typeof it.str === 'string').map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || 10 }));
+      const items = tc.items.filter(it => typeof it.str === 'string').map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || 10, f: it.fontName }));
       const b = qaFindBox(items, v1.width, v1.height, +g.no); if (!b) continue;
       const vp = p.getViewport({ scale: 3 }), cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
       const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
