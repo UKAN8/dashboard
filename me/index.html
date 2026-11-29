@@ -1756,8 +1756,12 @@ function partsOf(d){
     const murl=`https://ukan.kr/dashboard/mock/?t=${encodeURIComponent(d.토큰||'')}`;
     if(MK.제출 && (MK.제출.복기||[]).length)   // (v80) 답은 냈고 틀린 문항 확인이 남았다 — 끝내야 개별과제가 만들어진다
       P.mock=`<div class="card" style="border-color:rgba(255,213,154,.5);background:rgba(255,213,154,.07)">`
-        +`<div class="row"><span class="t"><b>${E(MK.제목||'모의테스트')} 틀린 문항 확인</b><span class="dim"> ${MK.제출.복기.length}문항 · 끝내면 개별과제가 만들어져요</span></span>`
+        +`<div class="row"><span class="t"><b>${E(MK.제목||'모의테스트')} 틀린 문항 확인</b><span class="dim"> ${MK.제출.복기.length}문항 · 끝내고 과제 옵션을 고르면 개별과제가 만들어져요</span></span>`
         +`<a class="n mid" href="${E(murl)}" style="text-decoration:none;font-weight:600">이어서 →</a></div></div>`;
+    else if(MK.제출 && MK.제출.옵션)   // (1129 유강 P18) 마지막 단계 — 과제 옵션을 골라야 개별과제가 만들어진다
+      P.mock=`<div class="card" style="border-color:rgba(245,160,160,.5);background:rgba(245,160,160,.08)">`
+        +`<div class="row"><span class="t"><b>${E(MK.제목||'모의테스트')} 과제 옵션 고르기</b><span class="dim"> 마지막 단계 · 고르면 개별과제가 만들어져요</span></span>`
+        +`<a class="n mid" href="${E(murl)}" style="text-decoration:none;font-weight:600">고르기 →</a></div></div>`;
     else if(MK.제출)
       P.mock=`<div class="card" style="border-color:rgba(126,224,163,.35)"><div class="row"><span class="t">${E(MK.제목||'모의테스트')} <b class="good">제출 완료</b>`
         +`<span class="dim"> ${E(MK.제출.점수)} / ${E(MK.제출.만점)}점</span></span>`
