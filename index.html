@@ -852,8 +852,11 @@ async function initCtx() {
 }
 async function daysOf(ban) {
   if (DAYS[ban]) return DAYS[ban];
-  const d = await soft(sb.from('class_log').select('날짜').eq('반', ban).order('날짜', { ascending: false }).limit(40));
-  const set = new Set((d || []).map(r => r.날짜)); set.add(today());
+  /* (1129) class_log 만 보면 마감 안 한 날(학생 행만 daily_log 에 있음)이 목록에서 빠진다 — 11/28 고1T. daily_log 날짜도 합친다 */
+  const [d, dl] = await Promise.all([
+    soft(sb.from('class_log').select('날짜').eq('반', ban).order('날짜', { ascending: false }).limit(40)),
+    soft(sb.from('daily_log').select('날짜').eq('반', ban).order('날짜', { ascending: false }).limit(600))]);
+  const set = new Set([...(d || []), ...(dl || [])].map(r => r.날짜)); set.add(today());
   return (DAYS[ban] = [...set].filter(x => x <= today()).sort().reverse());
 }
 async function drawCtx() {
@@ -2966,6 +2969,7 @@ let CHW='';   // 지금 반 전체에 걸려 있는 공통 과제 (개별과제 
    같이 올라가 남의 수정을 되돌렸다. → 기준값(마지막으로 읽거나 저장한 값)과 **같은 칸은 보내지 않는다.**
    upsert 페이로드에 키가 없으면 ON CONFLICT UPDATE 가 그 칸을 안 건드린다 — 남의 값이 산다.
    실제로 바뀐 칸끼리 겹치면(같은 학생·같은 칸) 그땐 나중 저장이 이긴다. */
+let CLHAS=false;   // (1129) 이 반·날짜 class_log 행이 있나
 let CLPREV={};   // 오늘 class_log 의 진도원문·이번과제·테스트유형 기준값
 let HDR0={진도:'',과제:''};   // 반을 열 때 머리칸(진도·공통과제)에 그려진 값 — '내가 머리를 고쳤나' 판정
 let CPROG='';    // 지금 반 전체에 걸린 진도 (CHW 의 진도판) — 진도 고칠 때 학생 행도 옮긴다
@@ -3109,6 +3113,7 @@ async function selectClass(cls){
     if(v&&![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o);}
     sel.value=v||'';TESTPREV=sel.value;   // (1101) 미시행 켜고 끄기 비교 기준
   };
+  CLHAS=!!(cl&&cl[0]);
   CLPREV=(cl&&cl[0])?{'진도원문':cl[0]['진도원문']||'','이번과제':cl[0]['이번과제']||'','테스트유형':cl[0]['테스트유형']||''}:{};
   if(cl&&cl[0]){
     $('c_progress').value=cl[0]['진도원문']||'';$('c_hw').value=cl[0]['이번과제']||'';setTest(cl[0]['테스트유형']);
@@ -3819,6 +3824,9 @@ async function save(id,card){
     const {error}=await sb.from('daily_log').upsert(row,{onConflict:'학생ID,날짜'});
     if(error){rowState(card,'failed');updateAvgs();toast('저장 실패: '+error.message);saveFail('daily',(s?s['이름']+' — ':'')+error.message);return;}
     saveOk('daily');rowState(card,'saved');
+    /* (1129) 학생 행이 저장됐는데 이 반·날짜 class_log 가 없으면 지금 만든다 — 진도계획 자동 채움은 class_log 에 안 남아
+       마감을 안 누른 날이 날짜 목록에서 통째로 사라졌다(11/28 고1T). */
+    if(!CLHAS){CLHAS=true;saveClassLog();}
     /* LOGMAP 을 방금 보낸 값으로 맞춘다. 안 맞추면 '이번 세션에 넣었다가 지운 값'이
        prev 에 없어서 지우기가 먹지 않는다(null 로 나가 옛 값이 살아남는다). */
     {
