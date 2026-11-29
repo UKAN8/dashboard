@@ -1446,7 +1446,7 @@ async function viewMock(id, keep) {
   } else if (MK.tab === 's') {
     const L = { 실수: '실수', 모름: '몰랐음', 시간: '시간 부족', 못댐: '손 못 댐' };
     const job = x => { if (!x.제출시각) return dash; if (!x.잡 && pend(x)) return tag('', '확인 중', '틀린 문항 확인을 끝내면 만들어져요'); if (optWait(x)) return tag('', '옵션 고르는 중', '학생이 과제 옵션을 고르면 만들어져요 · 안 고르면 입력을 닫을 때 추천으로'); if (!x.잡) return tag('bad', '없음');
-      if (x.잡.상태 === '완료' && x.잡.문항수) return tag('ok', `No.${x.잡.id} · ${x.잡.문항수}문항`, x.잡.메시지 || ''); if (x.잡.상태 === '완료') return tag('warn', '건너뜀', x.잡.메시지 || '');
+      if (x.잡.상태 === '완료' && x.잡.문항수) return tag('ok', `No.${x.잡.id} · ${x.잡.문항수}문항`, x.잡.메시지 || '') + ` <span class="mini u-muted" data-mktpl="${x.잡.id}"></span>`; if (x.잡.상태 === '완료') return tag('warn', '건너뜀', x.잡.메시지 || '');
       if (x.잡.상태 === '실패') return tag('bad', '실패', x.잡.메시지 || ''); return tag('', x.잡.상태 === '처리중' ? '만드는 중' : '대기'); };
     // (1121 유강) 맞힌 것 중 찍음·애매도 번호로 — 틀림(빨강) · 찍어서 맞힘(주황) · 애매하게 맞힘(노랑) 세 칸, 칸마다 개수로 정렬
     const cOf = (x, k) => (((x.답 || {})[k] || {}).c) || '';
@@ -1492,12 +1492,35 @@ async function viewMock(id, keep) {
     toast(open ? `${m.반} ${m.회차}회 학생 입력을 열었어요` : `${m.반} ${m.회차}회 학생 입력을 닫았어요${data.자동제작 ? ` — 개별과제 ${data.자동제작}명 자동 제작` : ''}`);
     viewMock(RENDER_ID);
   });
+  /* (1129 유강 P18) 개별과제 옵션 — 판마다 무슨 옵션으로 나갔는지(job_queue 파라미터.템플릿 · 결과.개별.추천) + [다시 만들기]에서 옵션 골라 제작 */
+  const TPLN = { 중: '중 집중', 중상: '중상 집중', 상: '상 집중', 추천: '추천' };
+  const tplTxt = t => !t || !t.tpl ? '' : t.tpl === '추천' ? (t.rec ? `추천(${TPLN[t.rec] || t.rec})` : '추천') : (TPLN[t.tpl] || t.tpl);
+  MK.tpl = MK.tpl || {};
+  const jids = st.filter(x => x.잡 && x.잡.id).map(x => x.잡.id);
+  const fillTpl = () => $('view').querySelectorAll('[data-mktpl]').forEach(e => { e.textContent = tplTxt(MK.tpl[e.dataset.mktpl]); });
+  const need = jids;   // 매번 읽는다 — 만드는 중이던 판은 끝나야 추천 값이 생긴다
+  if (need.length) soft(sb.from('job_queue').select('id,tpl:파라미터->>템플릿,rec:결과->개별->>추천').in('id', need)).then(d => {
+    need.forEach(id => { MK.tpl[id] = null; }); (d || []).forEach(r => { MK.tpl[r.id] = { tpl: r.tpl, rec: r.rec }; }); fillTpl(); });
+  else fillTpl();
   $('view').querySelectorAll('[data-mkr]').forEach(b => {
     const x = st.find(y => y.학생ID === b.dataset.mkr);
-    const run = async () => { b.disabled = true; const { data, error } = await sb.rpc('staff_mock_remake', { p_sid: x.학생ID, p_ban: x._ban || m.반, p_day: x._day || m.날짜 });
-      if (error || !data || data.오류) { b.disabled = false; toast(x.이름 + ' — ' + (error ? error.message : (data && data.오류) || '실패')); return; }
-      toast(`${x.이름} — 개별과제 잡 #${data.잡} 넣음 (몇 분 뒤 새로고침)`); setTimeout(() => viewMock(RENDER_ID), 1500); };
-    if (x.잡 && x.잡.상태 === '완료' && x.잡.문항수) sure(b, '정말? 한 번 더', run); else b.onclick = run;   // 이미 나간 판을 갈아엎는 경우만 두 번
+    b.onclick = () => {
+      const cur = x.잡 && MK.tpl[x.잡.id], rec = cur && cur.rec, pick0 = (cur && cur.tpl) || '추천';
+      const opt = k => `<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--u-line,rgba(127,127,127,.25));border-radius:10px;margin-bottom:6px;cursor:pointer">`
+        + `<input type="radio" name="mkrt" value="${k}"${k === pick0 ? ' checked' : ''}> <b>${k === '추천' ? '추천' : TPLN[k] + '훈련'}</b>`
+        + `<span class="mini u-muted" style="margin-left:auto">${k === '추천' ? (rec ? '실력 추천 = ' + TPLN[rec] : '실력으로 정함') : k === '중' ? '70문항' : k === '중상' ? '50문항' : '36문항'}${/고1T/.test(x._ban || m.반) ? ' · 고1T 2배' : ''}</span></label>`;
+      modal({ title: `${x.이름} — 개별과제 다시 만들기`, ok: '이 옵션으로 만들기',
+        body: (x.잡 && x.잡.id ? `<div class="u-hint" style="margin:0 0 10px">지금 판 No.${x.잡.id}${cur && cur.tpl ? ' · ' + E(tplTxt(cur)) : ''} — 새로 만들면 학생이 체크 안 한 옛 판은 닫혀요</div>` : '')
+          + ['추천', '중', '중상', '상'].map(opt).join(''),
+        hint: '학생이 바꿔 달라고 한 옵션으로 고르면 리포트·실력 표의 \'고른 옵션\'도 바뀌어요.',
+        onOk: async ($m, err) => {
+          const t = (document.querySelector('input[name="mkrt"]:checked') || {}).value;
+          if (!t) { err('옵션을 골라 주세요'); return false; }
+          const { data, error } = await sb.rpc('staff_mock_remake', { p_sid: x.학생ID, p_ban: x._ban || m.반, p_day: x._day || m.날짜, p_tpl: t });
+          if (error || !data || data.오류) { err(error ? error.message : (data && data.오류) || '실패'); return false; }
+          toast(`${x.이름} — ${TPLN[t] || t} · 개별과제 잡 #${data.잡} 넣음 (몇 분 뒤 새로고침)`); setTimeout(() => viewMock(RENDER_ID), 1500); return true;
+        } });
+    };
   });
 }
 
