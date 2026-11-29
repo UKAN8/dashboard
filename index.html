@@ -902,7 +902,7 @@ async function viewHome(id) {
   const since14 = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
   const [stu, qw, qe, sw, hc, tt, v5, mk] = await Promise.all([
     students(),
-    soft(sb.from('hw_question').select('id,assign_id,"학생ID",반,번호,"문항ID",방식,막힌단계,메모,답변시각,시각,재질문').eq('상태', '대기').neq('방식', '방문')),
+    soft(sb.from('hw_question').select('*').eq('상태', '대기').neq('방식', '방문')),   // (1129) '*' — 보충 요청 중(v98 보충요청)인 건 아래서 뺀다. 칸 이름을 적으면 SQL 전엔 통째로 실패
     ROLE === 'admin' ? soft(sb.from('hw_question').select('id,assign_id,"학생ID",반,번호,"문항ID",오류사유,답변자,답변시각,시각').eq('오류', true).is('오류판정', null)) : Promise.resolve([]),
     soft(sb.from('sw_sub').select('id,item_id,"학생ID",회차,제출시각,ai').eq('상태', '확인대기').order('제출시각')),
     soft(sb.from('hw_clinic_check').select('*')),
@@ -918,7 +918,7 @@ async function viewHome(id) {
   ]);
   const sets = (si || []).length ? await soft(sb.from('sw_set').select('id,제목').in('id', [...new Set(si.map(x => x.set_id))])) : [];
   if (id && !alive(id)) return;
-  H = { T, stu: stu || [], qw: qw || [], qe: qe || [], sw: sw || [], hc: hc || [], tt: tt || [], v5: v5 || [], mk: Array.isArray(mk) ? mk : [], ha: ha || [], si: si || [], sets: sets || [], at: Date.now() };
+  H = { T, stu: stu || [], qw: (qw || []).filter(q => !q.보충요청), qe: qe || [], sw: sw || [], hc: hc || [], tt: tt || [], v5: v5 || [], mk: Array.isArray(mk) ? mk : [], ha: ha || [], si: si || [], sets: sets || [], at: Date.now() };
   drawHome();
   HTIMER = setTimeout(() => { if (CUR.m === 'home' && document.visibilityState === 'visible') viewHome(RENDER_ID); }, 60000);
 }
@@ -1747,16 +1747,25 @@ async function swOpen(r) {
    우선순위 = 물은 학생 수×10 + 다시 모름×6 + 대기 시간(시간/6, 최대 12) + 수업 때 2 — 옛 화면과 같은 규칙.
    답 = 손풀이 사진(1600px JPEG 로 줄여 Storage qa, 1년 서명 URL) · 한 줄 답 · 수업 때 직접 설명 → hw_answer_many 로 묶음 전원에게.
    같은 문항에 예전에 보낸 답이 있으면 [이 답 그대로 n명에게]. 문제 자체가 틀렸으면 [문항 오류] → hw_qa_error(과제 이행에서 빠지고 오류신고로).
-   옛 화면과 달라진 점: 탭 4개(답할 것·답 보냄·해결됨·문항 오류)는 그대로, 카드를 단순하게 — 답 입력은 [답하기] 버튼 → 팝업. */
-let QA = { show: 'wait', ban: '*', rows: [], done: [], err: [], sets: {}, items: {}, pan: {}, lib: null, photos: {}, replies: {} };
+   옛 화면과 달라진 점: 탭 4개(답할 것·답 보냄·해결됨·문항 오류)는 그대로, 카드를 단순하게 — 답 입력은 [답하기] 버튼 → 팝업.
+   (1129 유강 · 동현T "온라인 질문에서 곤란한 것들 버튼으로") 카드 버튼 4개 — schema_v98, SQL 전엔 가운데 둘이 숨는다.
+     [📷 손풀이로 답]  문제 PDF 에서 그 번호 칸을 잘라 손풀이 앞에 같이 보낸다(학생이 손풀이 볼 때 어떤 문제인지 보이게).
+                      한 줄 답은 학생이 고른 막힌 단계에 맞춘 기본 문구가 채워져 있다. 해설만 틀렸으면 '해설 오류' 체크 → 오류신고만.
+     [🏫 클리닉에서]   사진으로 설명이 어려운 문제 → 방문 질문(hw_qa_to_clinic). 조교 목록에서 빠지고 클리닉 예약 맨 위에.
+     [❓ 다시 물어보기] 질문이 불명확할 때 학생에게 보충 요청(hw_qa_ask_more). 보충이 오면 원래 순위로 '답할 것'에 돌아온다.
+     [⚠ 문항 오류]    문제 자체가 틀렸을 때 — 사유 칩. 넘김·요청·해설 오류 기록은 hw_qa_act(답변 수에는 안 들어감). */
+let QA = { show: 'wait', ban: '*', rows: [], done: [], err: [], sets: {}, items: {}, pan: {}, lib: null, photos: {}, replies: {}, v98: false, acts: [], probCache: {} };
 const QSEL = '*, hw_assign(세트키,과목,단원코드,라운드,날짜,반,판)';
 
 async function qaFetch() {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
-  const [w, d, e] = await Promise.all([
+  const [w, d, e, v98] = await Promise.all([
     soft(sb.from('hw_question').select(QSEL).in('상태', ['대기', '답변']).order('시각').limit(2000)),
     soft(sb.from('hw_question').select(QSEL).eq('상태', '해결').gte('해결시각', since).order('해결시각', { ascending: false }).limit(1000)),
-    soft(sb.from('hw_question').select(QSEL).not('오류사유', 'is', null).order('답변시각', { ascending: false }).limit(500))]);
+    soft(sb.from('hw_question').select(QSEL).not('오류사유', 'is', null).order('답변시각', { ascending: false }).limit(500)),
+    soft(sb.from('hw_question').select('보충요청').limit(1))]);   // schema_v98 칸이 있나
+  QA.v98 = Array.isArray(v98);
+  QA.acts = QA.v98 && ROLE === 'admin' ? (await soft(sb.from('hw_qa_act').select('조교,답변자,종류,시각').gte('시각', since).limit(3000))) || [] : [];
   QA.visit = (w || []).filter(r => r.방식 === '방문').length;
   QA.rows = (w || []).filter(r => r.방식 !== '방문'); QA.done = d || []; QA.err = e || [];
   const [ph, rp] = await Promise.all([
@@ -1794,7 +1803,7 @@ function qaGroups(rows) {
       g.no = r.번호; g.typ = (it && it.유형) || ''; g.qid = r['문항ID'] || (it && it['문항ID']) || ''; g.pdf = qaPdf(r); } });
   const pool = QA.rows.concat(QA.done);
   return Object.values(G).map(g => {
-    g.wait = g.qs.filter(q => q.상태 === '대기'); g.re = g.qs.reduce((s, q) => s + (q.재질문 || 0), 0); g.face = g.qs.some(q => q.대면);
+    g.wait = g.qs.filter(q => q.상태 === '대기' && !q.보충요청); g.more = g.qs.filter(q => q.상태 === '대기' && q.보충요청); g.re = g.qs.reduce((s, q) => s + (q.재질문 || 0), 0); g.face = g.qs.some(q => q.대면);
     g.hours = Math.round((now - Math.min(...g.wait.map(q => Date.parse(q.시각)).concat([now]))) / 36e5);
     g.score = g.wait.length ? new Set(g.wait.map(q => q.학생ID)).size * 10 + g.re * 6 + Math.min(12, g.hours / 6) + (g.face ? 2 : 0) : -1;
     g.bans = [...new Set(g.qs.map(q => stuOf(q.학생ID).ban || q.반).filter(Boolean))];
@@ -1821,6 +1830,8 @@ async function viewQa(id, keep) {
     const rows = QA.done.filter(r => QA.ban === '*' || (stuOf(r.학생ID).ban || r.반) === QA.ban), cnt = {};
     rows.concat(QA.rows.filter(r => r.상태 === '답변')).forEach(r => { const w = r.답변자 || ''; if (w) cnt[w] = (cnt[w] || 0) + 1; });
     h += `<div class="u-kpis">${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([w, n]) => kpi(n, w + ' 답변')).join('') || ''}</div><div class="mini" style="margin:-4px 0 8px">최근 30일 · 학생이 포털에서 [이해했어요]를 누른 질문</div>`;
+    if (QA.acts.length) { const ac = {}; QA.acts.filter(a => a.종류 !== '보충').forEach(a => { const w = a.답변자 || String(a.조교).split('@')[0], o = ac[w] = ac[w] || { 클리닉: 0, 보충요청: 0, 해설오류: 0 }; o[a.종류] = (o[a.종류] || 0) + 1; });
+      h += `<div class="u-card" style="margin-bottom:10px"><div class="mini" style="margin-bottom:6px">조교별 빠른 처리 · 최근 30일 (유강쌤만 보여요)</div>${Object.entries(ac).sort((a, b) => b[1].클리닉 - a[1].클리닉).map(([w, o]) => `<div style="font-size:13.5px;padding:2px 0"><b>${E(w)}</b> <span class="mini">클리닉 넘김</span> ${o.클리닉} · <span class="mini">다시 물어봄</span> ${o.보충요청} · <span class="mini">해설 오류</span> ${o.해설오류}</div>`).join('')}</div>`; }
     h += table('qadone', [
       { h: '문항', l: 1, v: r => qaKey(r), f: r => { const g = qaGroups([r])[0]; return `<b>${E(g.label)} · ${g.no}번</b>`; } },
       { h: '학생', l: 1, v: r => stuOf(r.학생ID).이름, f: r => stuLink(r.학생ID) }, { h: '반', v: r => stuOf(r.학생ID).ban || r.반 },
@@ -1851,6 +1862,8 @@ async function viewQa(id, keep) {
     sure(b, `${g.fresh.length}명에게 보낼까요?`, async () => { const { data, error } = await sb.rpc('hw_answer_many', { qids: g.fresh.map(q => q.id), p_memo: g.prev.memo || null, p_face: g.prev.face, p_files: g.prev.files.length ? g.prev.files : null });
       if (error || !data || data.오류) { toast((error && error.message) || (data && data.오류) || '보내지 못함'); return; } toast(`${data.n}명에게 보냈어요`); viewQa(RENDER_ID); }); });
   $('view').querySelectorAll('[data-qerr]').forEach(b => b.onclick = () => qaErr(qaGroups(QA.rows).find(g => g.k === b.dataset.qerr)));
+  $('view').querySelectorAll('[data-qcl]').forEach(b => b.onclick = () => qaClinic(qaGroups(QA.rows).find(g => g.k === b.dataset.qcl)));
+  $('view').querySelectorAll('[data-qmore]').forEach(b => b.onclick = () => qaMore(qaGroups(QA.rows).find(g => g.k === b.dataset.qmore)));
   $('view').querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
     const ok = b.dataset.ok === '1'; let memo = null;
     if (!ok) { memo = prompt('학생에게 갈 말 (비우면: 확인해 보니 문항에는 이상이 없어요. 조교쌤이 다시 답해 줄게요.)', ''); if (memo === null) return; }
@@ -1867,12 +1880,15 @@ function qaCard(g, i) {
     + `<div class="qstu">${qs.map(q => `<div><b>${E(stuOf(q.학생ID).이름)}</b> <span class="mini">${E(stuOf(q.학생ID).ban || q.반 || '')}</span>`
       + (q.막힌단계 ? ' ' + tag('', q.막힌단계) : '') + (q.재질문 ? ' ' + tag('warn', '다시 모름') : '')
       + (q.상태 === '답변' ? ' ' + (q.열람시각 ? tag('', '학생 봄 · 확인 대기') : tag('warn', '학생 아직 안 봄')) : '')
+      + (q.보충요청 ? ' ' + tag('warn', '보충 요청함 · 학생 답 기다림', q.보충요청) : q.상태 === '대기' && q.보충시각 ? ' ' + tag('accent', '보충 받음') : '')
       + (q.메모 ? ` <span class="qm">“${E(q.메모)}”</span>` : '') + qaThumbs(QA.photos[q.id])
       + ((QA.replies[q.id] || []).map(r => `<div class="mini">💬 ${E(r.내용)} · ${E(U.fmt(r.시각))}</div>`).join('')) + '</div>').join('')}</div>`
     + (!wait && g.prev ? `<div class="qprev"><span class="mini">보낸 답 · ${E(g.prev.who)} · ${E(U.fmt(g.prev.at))}</span> ${E(g.prev.memo)}${qaThumbs(g.prev.files)}</div>` : '')
     + (wait && g.prev ? `<div class="qprev"><span class="mini">이전 답 · ${E(g.prev.who)} · ${E(U.fmt(g.prev.at))} · ${E(stuOf(g.prev.sid).이름)}에게 보낸 것</span> ${E(g.prev.memo)}${qaThumbs(g.prev.files)}`
       + (g.fresh.length ? ` <button class="u-btn sm" data-qreuse="${E(g.k)}">이 답 그대로 ${g.fresh.length}명에게</button>` : '<div class="mini">남은 학생은 이 답을 받고도 \'아직 모름\' — 새로 답해 주세요</div>') + '</div>' : '')
-    + `<div class="u-acts" style="margin:8px 0 0"><button class="u-btn sm pri" data-qans="${E(g.k)}">${wait ? `답하기 (${n}명)` : '답 고쳐 다시 보내기'}</button>`
+    + `<div class="u-acts" style="margin:8px 0 0"><button class="u-btn sm pri" data-qans="${E(g.k)}">${wait ? `📷 손풀이로 답 (${n}명)` : '답 고쳐 다시 보내기'}</button>`
+    + (wait && QA.v98 ? `<button class="u-btn sm ghost" data-qcl="${E(g.k)}" title="사진으로 설명하기 어려운 문제 — 클리닉 방문 질문으로 넘긴다">🏫 클리닉에서</button>`
+      + `<button class="u-btn sm ghost" data-qmore="${E(g.k)}" title="질문만 봐서는 어디서 막혔는지 모를 때 — 학생에게 더 알려 달라고 한다">❓ 다시 물어보기</button>` : '')
     + `<button class="u-btn sm ghost danger" data-qerr="${E(g.k)}" title="문제 자체가 틀렸을 때 — 과제 이행에서 빼고 오류신고로">⚠ 문항 오류</button></div></div>`;
 }
 async function shrink(file) {
@@ -1881,38 +1897,169 @@ async function shrink(file) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return { blob: await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)), prev: c.toDataURL('image/jpeg', 0.5) };
 }
+/* ── 답 보내기 공용 ── */
+const qaIsProb = f => !!f && (f.k === '문제' || /__prob/.test(String(f.path || f.url || '')));
+async function qaPut(blob, key, tagName) {
+  const path = `${today()}/${key.replace(/[^A-Za-z0-9_-]/g, '_')}_${Date.now()}_${tagName}.jpg`;
+  const u = await sb.storage.from('qa').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (u.error) throw new Error('사진 업로드 실패: ' + u.error.message);
+  const s = await sb.storage.from('qa').createSignedUrl(path, 3600 * 24 * 365); if (s.error) throw new Error('링크 만들기 실패: ' + s.error.message);
+  return { url: s.data.signedUrl, path };
+}
+/* 학생이 고른 막힌 단계에 맞춘 기본 한 줄 답 — 조교가 고쳐 쓸 수 있다 */
+const QA_STEP = { '조건 해석': '조건을 읽는 법을', '식 세우기': '식을 세우는 부분을', '계산': '계산 과정을', '개념': '여기 쓰이는 개념을', '해설의 한 줄': '해설에서 건너뛴 줄을' };
+function qaDefaultMemo(qs) {
+  const st = [...new Set(qs.map(q => q.막힌단계).filter(Boolean))];
+  return st.length === 1 && QA_STEP[st[0]]
+    ? `${QA_STEP[st[0]]} 손풀이에 표시해 뒀어요. 거기서부터 다시 풀어 보고, 핵심 한 줄 적고 [이해했어요] 눌러 줘요.`
+    : '손풀이에 핵심 줄을 표시해 뒀어요. 그 줄을 보고 다시 풀어 본 다음, 핵심 한 줄 적고 [이해했어요] 눌러 줘요.';
+}
+
+/* (1129 동현T "학생들이 손풀이를 볼 때 어떤 문제였는지도 뜨면") 문제 PDF 에서 그 번호 칸을 잘라 손풀이 앞에 붙인다.
+   써킷 문제지는 'NN [유형 · 난이도]' 로 문항이 시작한다 → 그 표시가 있는 단(왼/오른)에서 다음 번호 전까지(마지막이면 쪽 아래 꼬리말 전까지),
+   아래쪽 빈 줄은 잘라 낸다. 표시를 못 찾으면(다른 양식 PDF) null — 조교가 문제 캡처를 올리면 된다. 시험: _v2/_qa_crop_test */
+let PDFJS = null;
+async function pdfLib() {
+  if (!PDFJS) { PDFJS = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+    PDFJS.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
+  return PDFJS;
+}
+function qaFindBox(items, W, H, no) {
+  const marks = [];
+  items.forEach((it, i) => {
+    const m = /^\s*(\d{1,3})\s*(\[.*)?$/.exec(it.s); if (!m) return;
+    let ok = !!m[2];
+    for (let j = i + 1; !ok && j < Math.min(items.length, i + 4); j++) {
+      const n = items[j]; if (!n.s.trim()) continue;
+      ok = n.s.trim().startsWith('[') && Math.abs(n.y - it.y) < 2 && n.x > it.x && n.x - it.x < 40; break;
+    }
+    if (ok) marks.push({ n: +m[1], x: it.x, y: it.y, h: it.h });
+  });
+  const me = marks.find(k => k.n === no); if (!me) return null;
+  const mid = W / 2, left = me.x < mid, inCol = x => left ? x < mid : x >= mid;
+  const nxt = marks.filter(k => inCol(k.x) && k.y < me.y - 1).sort((a, b) => b.y - a.y)[0];
+  return { x0: Math.max(0, me.x - 10), x1: left ? mid - 2 : W - 30, y0: nxt ? nxt.y + nxt.h + 6 : 62, y1: Math.min(H, me.y + me.h + 8) };
+}
+async function qaProbCrop(g) {
+  if (g.k in QA.probCache) return QA.probCache[g.k];
+  const src = (g.pdf || []).find(x => x.k === '문제'); let out = null;
+  if (src) try {
+    const url = String(src.url).split('#')[0], hint = +((String(src.url).match(/#page=(\d+)/) || [])[1] || src.p || 0);
+    const lib = await pdfLib(), doc = await lib.getDocument({ url }).promise, N = doc.numPages;
+    const order = [...new Set([hint, hint + 1, hint - 1].filter(p => p >= 1 && p <= N).concat(Array.from({ length: N }, (_, i) => i + 1)))];
+    for (const pg of order) {
+      const p = await doc.getPage(pg), v1 = p.getViewport({ scale: 1 }), tc = await p.getTextContent();
+      const items = tc.items.filter(it => typeof it.str === 'string').map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || 10 }));
+      const b = qaFindBox(items, v1.width, v1.height, +g.no); if (!b) continue;
+      const vp = p.getViewport({ scale: 3 }), cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      await p.render({ canvasContext: cx, viewport: vp }).promise;
+      const r = vp.convertToViewportRectangle([b.x0, b.y0, b.x1, b.y1]);
+      const X = Math.max(0, Math.floor(Math.min(r[0], r[2]))), Y = Math.max(0, Math.floor(Math.min(r[1], r[3])));
+      const Wd = Math.min(Math.ceil(Math.abs(r[2] - r[0])), cv.width - X); let Ht = Math.min(Math.ceil(Math.abs(r[3] - r[1])), cv.height - Y);
+      const px = cx.getImageData(X, Y, Wd, Ht).data; let last = -1;
+      for (let y = Ht - 1; y >= 0 && last < 0; y--) for (let x = 0; x < Wd; x += 2) { const i = (y * Wd + x) * 4; if (px[i] + px[i + 1] + px[i + 2] < 600) { last = y; break; } }
+      if (last >= 0) Ht = Math.min(Ht, last + 24);
+      const k = Math.min(1, 1100 / Wd), oc = document.createElement('canvas'); oc.width = Math.round(Wd * k); oc.height = Math.round(Ht * k);
+      oc.getContext('2d').drawImage(cv, X, Y, Wd, Ht, 0, 0, oc.width, oc.height);
+      out = { blob: await new Promise(res => oc.toBlob(res, 'image/jpeg', 0.88)), prev: oc.toDataURL('image/jpeg', 0.7) };
+      break;
+    }
+  } catch (e) { console.warn('문제 자르기 실패', e); }
+  QA.probCache[g.k] = out; return out;
+}
+
 function qaAnswer(g) {
-  const wait = QA.show === 'wait', qs = wait ? g.wait : g.qs, files = [];
+  const wait = QA.show === 'wait', qs = wait ? g.wait : g.qs, files = [], memo0 = qaDefaultMemo(qs);
+  const oldProb = g.prev && (g.prev.files || []).find(qaIsProb);
+  let prob = oldProb ? { reuse: oldProb, prev: oldProb.url } : null;
   const M = modal({ title: `${g.label} · ${g.no}번 — ${new Set(qs.map(q => q.학생ID)).size}명에게`, ok: '보내기',
-    body: `<div class="u-form"><label class="f wide"><span>손풀이 사진 (여러 장)</span><input type="file" accept="image/*" multiple id="qaf"></label><div class="qth" id="qapv"></div>`
-      + U.field('한 줄 답 (선택)', '<input type="text" id="qam">', 1) + `<label class="f wide"><span><input type="checkbox" id="qaface"${g.face ? ' checked' : ''}> 수업 때 직접 설명</span></label></div>`,
-    hint: wait ? '학생이 포털에서 [이해했어요]를 누르면 해결로 넘어가요' : '사진을 새로 안 올리면 예전 사진이 그대로 남아요',
+    body: `<div class="u-form"><div class="f wide"><span>문제 <span class="mini">학생이 손풀이 볼 때 맨 위에 같이 보여요</span></span><div id="qapb" class="mini">${prob ? '' : '문제 PDF 에서 찾는 중…'}</div></div>`
+      + `<label class="f wide"><span>손풀이 사진 (여러 장)</span><input type="file" accept="image/*" multiple id="qaf"></label><div class="qth" id="qapv"></div>`
+      + U.field('한 줄 답 <span class="mini">기본 문구대로면 손풀이에 그 부분을 표시해 주세요</span>', `<textarea id="qam" rows="2" style="width:100%">${E(memo0)}</textarea>`, 1)
+      + (QA.v98 ? `<label class="f wide"><span><input type="checkbox" id="qase"> 해설이 틀렸어요 <span class="mini">(오류신고만 · 학생 과제 체크는 그대로)</span></span></label>`
+        + `<div id="qaser" style="display:none">${U.field('해설 어디가 틀렸나요?', '<input type="text" id="qasr" placeholder="예: 해설 셋째 줄 부호 반대">', 1)}</div>`
+        : `<label class="f wide"><span><input type="checkbox" id="qaface"${g.face ? ' checked' : ''}> 수업 때 직접 설명</span></label>`) + '</div>',
+    hint: wait ? '학생이 포털에서 [이해했어요]를 누르면 해결로 넘어가요' : '손풀이를 새로 안 올리면 예전 손풀이가 그대로 남아요',
     onOk: async ($, err) => {
-      const memo = $('qam').value.trim(), face = $('qaface').checked;
-      if (!files.length && !memo && !face && wait) { err('사진·한 줄 답·수업 때 설명 중 하나는 있어야 해요'); return false; }
+      let memo = $('qam').value.trim(); const face = !!($('qaface') && $('qaface').checked), se = !!($('qase') && $('qase').checked), sr = se ? $('qasr').value.trim() : '';
+      if (wait && !files.length && !face && (!memo || memo === memo0)) { err('손풀이 사진을 올리거나 한 줄 답을 직접 적어 주세요'); return false; }
+      if (se && !sr) { err('해설 어디가 틀렸는지 한 줄 적어 주세요'); return false; }
       let up = null;
-      if (files.length) { up = []; const day = today(), safe = g.k.replace(/[^A-Za-z0-9_-]/g, '_');
-        for (let j = 0; j < files.length; j++) { const path = `${day}/${safe}_${Date.now()}_${j}.jpg`;
-          const u = await sb.storage.from('qa').upload(path, files[j].blob, { contentType: 'image/jpeg', upsert: false }); if (u.error) { err('사진 업로드 실패: ' + u.error.message); return false; }
-          const s = await sb.storage.from('qa').createSignedUrl(path, 3600 * 24 * 365); if (s.error) { err('링크 만들기 실패: ' + s.error.message); return false; }
-          up.push({ url: s.data.signedUrl, path }); } }
+      try {
+        const sol = []; for (let j = 0; j < files.length; j++) sol.push(await qaPut(files[j].blob, g.k, j));
+        const pf = !prob ? null : prob.reuse ? prob.reuse : { ...(await qaPut(prob.blob, g.k, '_prob')), k: '문제' };
+        if (sol.length) up = (pf ? [pf] : []).concat(sol);
+        else if (wait) up = pf ? [pf] : null;
+        else if (pf && !prob.reuse) up = [pf].concat(((g.prev && g.prev.files) || []).filter(f => !qaIsProb(f)));
+      } catch (e) { err(e.message); return false; }
       const { data, error } = await sb.rpc('hw_answer_many', { qids: qs.map(q => q.id), p_memo: memo || null, p_face: face, p_files: up });
       if (error || !data || data.오류) { err((error && error.message) || (data && data.오류) || '보내지 못함'); return false; }
-      toast(`${data.n}명에게 보냈어요`); viewQa(RENDER_ID); return true;
+      let extra = '';
+      if (se) { const r = await sb.rpc('hw_qa_sol_report', { qids: qs.map(q => q.id), p_reason: sr }); extra = r.error || !r.data || r.data.오류 ? ' · 해설 오류 신고는 실패했어요' : ' · 해설 오류도 신고했어요'; }
+      toast(`${data.n}명에게 보냈어요${extra}`); viewQa(RENDER_ID); return true;
     } });
+  const drawProb = () => { const b = M.$('qapb'); if (!b) return;
+    b.innerHTML = prob ? `<div class="qth"><img src="${prob.prev}" alt="" style="height:auto;max-height:220px;max-width:100%"></div><div class="u-acts" style="margin:4px 0 0"><button type="button" class="u-btn sm ghost" id="qapx">빼기</button><label class="u-btn sm ghost">다른 캡처로<input type="file" accept="image/*" id="qapf" hidden></label></div>`
+      : `<span>${b.dataset.fail ? 'PDF 에서 이 번호를 못 찾았어요 — 문제 캡처를 올려 주세요' : '문제 그림 없이 보내요'}</span> <label class="u-btn sm ghost">문제 캡처 올리기<input type="file" accept="image/*" id="qapf" hidden></label>${!b.dataset.fail && (g.pdf || []).some(x => x.k === '문제') ? ' <button type="button" class="u-btn sm ghost" id="qapr">다시 찾기</button>' : ''}`;
+    const x = M.$('qapx'); if (x) x.onclick = () => { prob = null; drawProb(); };
+    const r = M.$('qapr'); if (r) r.onclick = async () => { b.textContent = '찾는 중…'; delete QA.probCache[g.k]; prob = await qaProbCrop(g); if (!prob) b.dataset.fail = '1'; drawProb(); };
+    const f = M.$('qapf'); if (f) f.onchange = async ev => { const fl = ev.target.files[0]; if (!fl) return; try { prob = await shrink(fl); delete b.dataset.fail; } catch (e) {} drawProb(); };
+  };
+  if (prob) drawProb();
+  else qaProbCrop(g).then(r => { prob = r; if (!r && M.$('qapb')) M.$('qapb').dataset.fail = '1'; drawProb(); });
   M.$('qaf').onchange = async ev => { for (const f of [...ev.target.files]) { try { files.push(await shrink(f)); } catch (e) {} }
     M.$('qapv').innerHTML = files.map(f => `<img src="${f.prev}" alt="">`).join(''); };
+  const se = M.$('qase'); if (se) se.onchange = () => { M.$('qaser').style.display = se.checked ? '' : 'none'; if (se.checked) M.$('qasr').focus(); };
+}
+
+/* [🏫 클리닉에서] — 사진으로 설명하기 어려운 문제. 방문 질문으로 넘기면 조교 목록에서 빠지고 클리닉 예약 맨 위에 골라져 있다. */
+const QA_CLINIC = '사진으로 설명하면 너무 길어지는 문제라 클리닉에서 직접 봐 줄게요. 클리닉 예약하면 이 문제가 질문 맨 위에 골라져 있어요.';
+function qaClinic(g) {
+  const qs = g.wait, n = new Set(qs.map(q => q.학생ID)).size;
+  modal({ title: `클리닉에서 설명 — ${g.label} · ${g.no}번`, ok: `${n}명 클리닉 질문으로 넘기기`,
+    body: '<div class="u-form">' + U.field('학생에게 갈 말', `<textarea id="qcm" rows="3" style="width:100%">${E(QA_CLINIC)}</textarea>`, 1)
+      + U.field('그 전에 해 볼 것 (선택)', '<input type="text" id="qch" placeholder="예: 먼저 x=1 을 넣어 보고 와요">', 1) + '</div>',
+    hint: '조교 목록에서 빠지고 학생 클리닉 예약 화면 맨 위에 이 문항이 골라져 있어요. 넘긴 기록은 남아요 — 사진 한 장으로 될 문제는 손풀이로 답해 주세요.',
+    onOk: async ($, err) => {
+      const m = $('qcm').value.trim() || QA_CLINIC, h = $('qch').value.trim();
+      const { data, error } = await sb.rpc('hw_qa_to_clinic', { qids: qs.map(q => q.id), p_memo: m + (h ? ` 그 전에 해 볼 것: ${h}` : '') });
+      if (error || !data || data.오류) { err((error && error.message) || (data && data.오류) || '넘기지 못함'); return false; }
+      toast(`${data.n}명 클리닉 질문으로 넘겼어요`); viewQa(RENDER_ID); return true;
+    } });
+}
+
+/* [❓ 다시 물어보기] — 무엇을 더 보내 달라고 할지 콕 집어 준다. 학생이 보충하면 원래 순위로 '답할 것'에 돌아온다. */
+const QA_NEED = ['내가 푼 데까지 사진', '해설 몇째 줄부터 모르는지', '어디까지 구했는지 (식이나 값)'];
+function qaMore(g) {
+  const qs = g.wait, n = new Set(qs.map(q => q.학생ID)).size;
+  const msg = $ => { const pick = QA_NEED.filter((_, i) => $('qn' + i).checked), etc = $('qne').value.trim(); if (etc) pick.push(etc);
+    return pick.length ? '어디서 막혔는지 조금만 더 알려 줘요. 아래 것만 보내 주면 바로 답할게요.\n' + pick.map(x => '· ' + x).join('\n') : ''; };
+  const M = modal({ title: `다시 물어보기 — ${g.label} · ${g.no}번`, ok: `${n}명에게 요청`,
+    body: '<div class="u-form"><div class="f wide"><span>학생에게 더 받을 것</span>'
+      + QA_NEED.map((t, i) => `<label style="display:block;font-size:13.5px;margin:3px 0"><input type="checkbox" id="qn${i}"${i === 0 ? ' checked' : ''}> ${t}</label>`).join('') + '</div>'
+      + U.field('직접 적기 (선택)', '<input type="text" id="qne" placeholder="예: 그래프를 어떻게 그렸는지">', 1)
+      + '<div class="f wide"><span>학생 화면에 이렇게 가요</span><div id="qnp" class="qprev" style="white-space:pre-line;margin:0"></div></div></div>',
+    hint: '학생 포털 맨 위 \'조교쌤 답 확인\'에 입력칸이 열려요. 보충이 오면 원래 순위 그대로 \'답할 것\'에 다시 올라와요.',
+    onOk: async ($, err) => { const m = msg($); if (!m) { err('하나는 골라 주세요'); return false; }
+      const { data, error } = await sb.rpc('hw_qa_ask_more', { qids: qs.map(q => q.id), p_need: m });
+      if (error || !data || data.오류) { err((error && error.message) || (data && data.오류) || '보내지 못함'); return false; }
+      toast(`${data.n}명에게 보충을 요청했어요`); viewQa(RENDER_ID); return true; } });
+  const upd = () => { M.$('qnp').textContent = msg(M.$) || '(하나는 골라 주세요)'; };
+  M.sheet.querySelectorAll('input').forEach(x => x.addEventListener('input', upd)); upd();
 }
 function qaErr(g) {
   const qs = QA.show === 'wait' ? g.wait : g.qs;
-  modal({ title: `문항 오류 — ${g.label} · ${g.no}번`, ok: `${new Set(qs.map(q => q.학생ID)).size}명 문항 오류로 처리`, danger: null,
-    body: '<div class="u-form">' + U.field('어디가 틀렸나요? (필수)', '<input type="text" id="er" placeholder="예: 보기 ③ 오타, 정답 없음, 조건 빠짐">', 1)
+  const M = modal({ title: `문항 오류 — ${g.label} · ${g.no}번`, ok: `${new Set(qs.map(q => q.학생ID)).size}명 문항 오류로 처리`, danger: null,
+    body: `<div class="u-acts" style="margin:0 0 6px">${['정답 오류', '조건 빠짐', '오타', '보기 오류', '그림 오류'].map(t => `<button type="button" class="u-btn sm ghost" data-erc="${t}">${t}</button>`).join('')}</div>`
+      + (QA.v98 ? '<div class="mini" style="margin:0 0 8px">해설만 틀렸으면 여기 말고 [📷 손풀이로 답]에서 \'해설 오류\'를 체크해요 — 학생 과제 체크는 그대로 둬요</div>' : '')
+      + '<div class="u-form">' + U.field('어디가 틀렸나요? (필수)', '<input type="text" id="er" placeholder="칩을 누르고 자세히: 예) 정답 오류 — ③이 아니라 ④">', 1)
       + U.field('학생에게 갈 말 (선택)', '<input type="text" id="ea" placeholder="비우면: 문제에 오류가 있어 수정 중, 과제 이행에서 빼 둘게요">', 1) + '</div>',
     hint: '그 학생들 과제 체크는 ⑦(이행률에서 빠짐)이 되고 오류신고로 접수돼 밤 운영 배치가 검증해요',
     onOk: async ($, err) => { const reason = $('er').value.trim(); if (!reason) { err('어디가 틀렸는지 한 줄 적어 주세요'); return false; }
       const { data, error } = await sb.rpc('hw_qa_error', { qids: qs.map(q => q.id), p_reason: reason, p_answer: $('ea').value.trim() || null });
       if (error || !data || data.오류) { err((error && error.message) || (data && data.오류) || '처리하지 못함'); return false; }
       toast(`${data.n}명 문항 오류로 처리했어요`); viewQa(RENDER_ID); return true; } });
+  M.sheet.querySelectorAll('[data-erc]').forEach(b => b.onclick = () => { const i = M.$('er'), v = i.value.trim(); i.value = v ? (v.includes(b.dataset.erc) ? v : b.dataset.erc + ' · ' + v) : b.dataset.erc + ' — '; i.focus(); });
 }
 
 /* ═══ src/46_qame.js ═══ */
