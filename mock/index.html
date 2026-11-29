@@ -171,7 +171,7 @@ app.addEventListener('input',ev=>{
   (A[m[1]]=A[m[1]]||{}).a=v; store(); sure=false; count();
 });
 go.addEventListener('click',async()=>{
-  if(!M||busy||RR) return;   // (v80) 틀린 문항 확인 화면에선 submitReview 가 맡는다
+  if(!M||busy||RR||OPT) return;   // (v80) 틀린 문항 확인 화면에선 submitReview 가 맡는다 · (1129 핫픽스) 과제 옵션 화면에선 submitTpl 이 맡는다 — 안 막으면 답을 다시 제출(이미)→load→옵션 화면으로 돌아와 '눌러도 그대로'
   const miss=M.문항.filter(q=>!filled(q));
   document.querySelectorAll('.q.miss').forEach(e=>e.classList.remove('miss'));
   if(miss.length){ miss.forEach(q=>document.getElementById('q'+q.번호).classList.add('miss')); document.getElementById('q'+miss[0].번호).scrollIntoView({behavior:'smooth'}); return; }
