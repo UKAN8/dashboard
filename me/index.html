@@ -2200,17 +2200,17 @@ function gradeTile(){
   const r=gradeRow();
   if(!r) return `<div><i>기말 예상 등급</i><b>—</b><em>${AB_LOADED?'모의·중간 등급이 쌓이면 보여요':'불러오는 중…'}</em></div>`;
   const g=r.등급;
-  return `<div><i>기말 예상 등급</i><b>${gradeTxt(g.추정)}<small>등급</small></b><em>${g.중간!=null&&g.모의!=null?`중간 ${g.중간}등급 + 모의 실력`:g.중간!=null?`중간 ${g.중간}등급 기준`:'모의 실력 기준'}</em></div>`;
+  return `<div><i>기말 예상 등급</i><b>${gradeTxt(g.추정)}<small>등급</small></b><em>${g.중간!=null&&g.모의!=null?`중간 ${g.중간}등급${g.컷?'(컷)':''} + 모의 실력`:g.중간!=null?`중간 ${g.중간}등급 기준`:'모의 실력 기준'}</em></div>`;
 }
 function gradeSheetHTML(){
   const r=gradeRow();
   if(!r) return `<h2>기말 예상 등급</h2><div class="dim" style="font-size:13px;line-height:1.7">이번 학기 중간 등급과 모의테스트 결과가 들어오면 계산해요.</div>`;
   const g=r.등급, f=v=>v==null?'—':(Math.round(Number(v)*10)/10)+'등급';
   return `<h2>기말 예상 등급<small>예상이에요</small></h2>`
-    +`<div class="gsh-r"><span>이번 학기 중간</span><b>${g.중간!=null?g.중간+'등급':'아직 없음'}</b></div>`
+    +`<div class="gsh-r"><span>이번 학기 중간${g.컷?' <small class="dim">(1등급컷 기준)</small>':''}</span><b>${g.중간!=null?g.중간+'등급':'아직 없음'}</b></div>`
     +`<div class="gsh-r"><span>모의테스트 실력으로 본 등급</span><b>${f(g.모의)}</b></div>`
     +`<div class="gsh-r"><span>기말 예상</span><b>${gradeTxt(g.추정)}등급</b></div>`
-    +`<div class="dim" style="font-size:12.5px;line-height:1.75;margin-top:10px">${g.중간!=null&&g.모의!=null?'중간 등급과 모의 실력이 말하는 등급을 반씩 섞었어요.':g.중간!=null?'모의 결과가 더 쌓이면 모의 실력도 함께 반영해요.':'중간 등급이 들어오면 함께 반영해요.'} 모의 실력은 확실하게 맞힌 문제를 크게 쳐요 — 찍어서 맞힌 건 거의 안 쳐요. 학교 시험 난이도에 따라 달라질 수 있고, 모의를 볼 때마다 다시 계산해요.</div>`;
+    +`<div class="dim" style="font-size:12.5px;line-height:1.75;margin-top:10px">${g.컷?'학교 등급이 아직 없어서 중간 점수를 학교 1등급컷과 비교해 정했어요. ':''}${g.중간!=null&&g.모의!=null?'중간 등급과 모의 실력이 말하는 등급을 반씩 섞었어요.':g.중간!=null?'모의 결과가 더 쌓이면 모의 실력도 함께 반영해요.':'중간 등급이 들어오면 함께 반영해요.'} 모의 실력은 확실하게 맞힌 문제를 크게 쳐요 — 찍어서 맞힌 건 거의 안 쳐요. 학교 시험 난이도에 따라 달라질 수 있고, 모의를 볼 때마다 다시 계산해요.</div>`;
 }
 function wireTiles(box,m){
   if(!box) return;
