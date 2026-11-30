@@ -5255,8 +5255,13 @@ async function mockFill(cls,today){
     return {진도,과제:'',mock:true};
   }catch(e){return null;}
 }
+/* (1201 유강 "진도계획에 맞춰서 적어주고") 예비고1 = 공통수학1 한 주 한 단원(화 DAY1·목 DAY2·토 DAY3) — hw_assign 공통 세트(써킷 책자)가 없어
+   여기 계획표로 채운다. 단원 이름 = _core/map_g1_db2.json. 12/21 고1A 전환 때 다시 볼 것. 첫날(DAY1)은 리뷰가 없어 커스텀 트레이닝 줄을 안 넣는다. */
+const PLAN_PRE={'예비고1A':{"2026-12-01": ["01", "다항식의 연산", "DAY1"], "2026-12-03": ["01", "다항식의 연산", "DAY2"], "2026-12-05": ["01", "다항식의 연산", "DAY3"], "2026-12-08": ["02", "항등식과 나머지정리", "DAY1"], "2026-12-10": ["02", "항등식과 나머지정리", "DAY2"], "2026-12-12": ["02", "항등식과 나머지정리", "DAY3"], "2026-12-15": ["03", "인수분해", "DAY1"], "2026-12-17": ["03", "인수분해", "DAY2"], "2026-12-19": ["03", "인수분해", "DAY3"]}};
 async function planFill(cls,today){
   try{
+    if(/^예비/.test(cls)){ const p=(PLAN_PRE[cls]||{})[today]; if(!p)return null; const nm=p[1]+' '+p[2];
+      return {진도:'CORE TRAINING_공통수학1 '+p[0]+' '+nm, 과제:'[포털] 코어 루프 '+nm+(p[0]==='01'&&p[2]==='DAY1'?'':'\n[프린트] 커스텀 트레이닝')}; }
     const isT=cls==='고1T', dow=new Date(today+'T00:00:00Z').getUTCDay();
     let from=today;
     if(isT&&dow===0)from=new Date(Date.parse(today+'T00:00:00Z')-864e5).toISOString().slice(0,10);
