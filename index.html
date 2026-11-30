@@ -706,7 +706,7 @@ let STU = null;
 async function students() {
   if (STU) return STU;
   const d = await soft(sb.from('students').select('"학생ID",이름,학년,반,학교,상태').eq('상태', '재원'));
-  STU = (d || []).map(s => { const b = String(s.반 || ''); return { ...s, ban: /^고/.test(b) ? b : (/^고/.test(String(s.학년 || '')) ? s.학년 : '고' + (s.학년 || '')) + b }; })
+  STU = (d || []).map(s => { const b = String(s.반 || ''); return { ...s, ban: /^고/.test(b) ? b : (/고/.test(String(s.학년 || '')) ? s.학년 : '고' + (s.학년 || ''))   /* (1201) 예비고1 → '예비고1A' 그대로 */ + b }; })
     .sort((a, b) => (a.ban + a.이름).localeCompare(b.ban + b.이름, 'ko'));
   return STU;
 }
@@ -1023,7 +1023,7 @@ function drawHome() {
    필터 = 학년 · 반 · 학교 버튼 · 이름 검색(표만 다시 그려 한글 입력이 안 끊긴다). 기간 = 위 시즌 선택.
    이름 → 학생 포털(새 탭, 유강 계정만 토큰이 읽힘 — 없으면 학생 페이지) · [상세] → 학생 › 개인. */
 const RO = { gr: (() => { try { return localStorage.getItem('ro_gr') || ''; } catch (e) { return ''; } })(), ban: '*', sch: '*', q: '', d: null };
-const roGr = r => String(r.s.ban || '').slice(0, 2);   // 학년 = 반 이름 앞 두 글자(고1A → 고1)
+const roGr = r => { const b = String(r.s.ban || ''); return (b.match(/^(예비고\d|고\d)/) || [, b.slice(0, 2)])[1]; };   // (1201) 예비고1A → 예비고1   // 학년 = 반 이름 앞 두 글자(고1A → 고1)
 async function viewRoster(id) {
   if (ROLE === 'admin') try { localStorage.setItem('mt_skip', '1'); localStorage.setItem('skipgc', 't'); } catch (e) {}   // 여기서 연 포털이 학생 방문으로 잡히지 않게(포털 화면과 같은 방식)
   if (!RO.d) {
@@ -1173,7 +1173,7 @@ const mkWrongTxt = x => { const ng = Object.entries(x.정오 || {}).filter(([, v
   return ng.length ? ` <span class="mini" title="틀린 번호">✗ ${ng.join(',')}</span>` : ''; };
 
 async function viewClassCore(id) {
-  const { ban, day } = CTX, set = /^고2/.test(ban) ? 'core_c1' : 'core_m2';
+  const { ban, day } = CTX, set = /^예비/.test(ban) ? 'core_g1' : /^고2/.test(ban) ? 'core_c1' : 'core_m2';   // (1201) 예비고1A = CORE 공수1
   // (고른 날짜 기준) 그날 · 그날까지 7일 · 14일
   const end = new Date(day + 'T23:59:59+09:00').getTime(), since = new Date(end - 14 * 864e5).toISOString();
   const [stu, ml, bank] = await Promise.all([
@@ -1197,7 +1197,7 @@ async function viewClassCore(id) {
   const weak = Object.values(keyAgg).filter(a => a.n >= 3).sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n).slice(0, 15);
   const tdN = per.filter(p => p.td).length, noW = per.filter(p => !p.w);
   const dl = day === today() ? '오늘' : md(day);
-  let h = head(`${E(ban)} · CORE 루프`, `${md(day)}까지 14일 · ${set === 'core_c1' ? '미적분Ⅰ' : '공통수학2'} · 학생 이름을 누르면 학생 페이지`);
+  let h = head(`${E(ban)} · CORE 루프`, `${md(day)}까지 14일 · ${({ core_c1: '미적분Ⅰ', core_g1: '공통수학1' })[set] || '공통수학2'} · 학생 이름을 누르면 학생 페이지`);
   h += '<div class="u-kpis">'
     + kpi(`${tdN}/${roster.length}`, dl + ' 푼 학생') + kpi(ml.filter(r => dayOf(r.시각) === T).length, dl + ' 푼 문항')
     + kpi(ml.length ? U.pct(ml.filter(r => r.정오).length, ml.length) + '%' : null, '14일 정답률')
