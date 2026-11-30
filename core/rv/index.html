@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리뷰테스트 집계 · 대시보드</title><meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0f;--card:rgba(255,255,255,.03);--bd:rgba(255,255,255,.09);--tx:#f5f5fa;--tx2:#b8b8c5;--dim:#8a8a98;--acc:#f5a0a0;--ok:#7ee0a3;--gold:#e8c56a;--no:#ff8fa8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 'Pretendard Variable',Pretendard,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--dim);font-size:12.5px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+select,input{background:#16161d;color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:7px 10px;font:inherit}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}.k b{display:block;font-size:24px}.k span{color:var(--dim);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.it .h{display:flex;justify-content:space-between;color:var(--dim);font-size:12px}.it .q{margin:6px 0 8px;font-size:13.5px}
+.meter{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}.meter i{display:block;height:100%}
+.it .n{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin-top:6px}.it .n b{color:var(--tx)}
+.it .wa{font-size:12px;color:var(--dim);margin-top:4px}
+.low{border-color:rgba(255,143,168,.55);background:rgba(255,143,168,.06)}
+h2{font-size:15px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{color:var(--dim);font-weight:600;cursor:pointer;user-select:none}th .ar{color:var(--acc)}td.c{text-align:center}
+.o{color:var(--ok)}.x{color:var(--no)}.g{color:var(--gold)}.d{color:var(--dim)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;font-size:12px}
+.msg{padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+</style></head><body><div class="wrap" id="app"><div class="msg">불러오는 중…</div></div>
+<script>
+const SETS={"예비고1A": {"2026-12-03": {"범위": "DAY1 · 다항식의 덧셈과 뺄셈, 곱셈", "세트": "g01-1203", "개념": [{"id": "rg01-1203-c1", "key": "Cg01-01", "k": "ox", "q": "$A=x^{2}-x$, $B=x+3$일 때 $A-(B-A)=2x^{2}-3x-3$이다.", "a": "O", "w": "$A-(B-A)=2A-B=2x^{2}-2x-x-3=2x^{2}-3x-3$이다."}, {"id": "rg01-1203-c2", "key": "Cg01-01", "k": "c4", "q": "$x^{2}y+3xy-2y^{2}+x$를 $y$에 대하여 내림차순으로 정리하면 $y$의 계수는 ____이다.", "a": "$x^{2}+3x$", "c": ["$x^{2}+3x$", "$x^{2}+3x+1$", "$3x$", "$-2$"], "w": "$-2y^{2}+(x^{2}+3x)y+x$이므로 $y$의 계수는 $x^{2}+3x$이다."}, {"id": "rg01-1203-c3", "key": "Cg01-02", "k": "ox", "q": "$(x+3)(x^{2}-3x+9)=x^{3}-27$이다.", "a": "X", "w": "$(a+b)(a^{2}-ab+b^{2})=a^{3}+b^{3}$이므로 $x^{3}+27$이다."}, {"id": "rg01-1203-c4", "key": "Cg01-02", "k": "c4", "q": "$(2x+1)(x-3)$을 전개한 식에서 $x$의 계수는 ____이다.", "a": "$-5$", "c": ["$-5$", "$-6$", "$-7$", "$5$"], "w": "$x$항은 $2x\\times(-3)+1\\times x=-5x$이므로 계수는 $-5$이다."}], "문항": [{"id": "rg01-1203-p1", "key": "Tg01-04", "lvl": 2, "src": "bk-rpm-g0-01-0044", "k": "num", "q": "다항식 $(x^{2}+x-2)(x^{2}-2x+k)$를 전개한 식에서 $x^{2}$의 계수가 $3$일 때, 상수 $k$의 값은?", "a": "7", "w": "[핵심] 차수의 합이 $2$가 되는 두 항의 곱만 모은다.\n$x^{2}\\times k+x\\times(-2x)+(-2)\\times x^{2}$이므로 $x^{2}$의 계수는 $k-4$\n$k-4=3$에서 $k=7$"}, {"id": "rg01-1203-p2", "key": "Tg01-07", "lvl": 2, "src": "bk-rpm-g0-01-0049", "k": "num", "q": "세 수 $x$, $y$, $z$가 $x+y+z=5$, $xy+yz+zx=7$, $xyz=3$을 만족시킬 때, $(x+y)(y+z)(z+x)$의 값은?", "a": "32", "w": "[핵심] $(x+y+z)(xy+yz+zx)$를 전개하면 $(x+y)(y+z)(z+x)$보다 $xyz$만큼 크다.\n$(x+y)(y+z)(z+x)=(x+y+z)(xy+yz+zx)-xyz$\n$=5\\times7-3=32$"}, {"id": "rg01-1203-p3", "key": "Tg01-03", "lvl": 3, "src": "bk-goj-g0-01-030", "k": "num", "q": "세 다항식 $A$, $B$, $C$가 $3A-B=x^{3}+x-1$, $3B-C=2x^{2}-4x+3$, $3C-A=x^{3}+2x^{2}+x+4$를 만족시킨다. $A+B+C=ax^{3}+bx^{2}+cx+d$일 때, 상수 $a$, $b$, $c$, $d$에 대하여 $abcd$의 값은?", "a": "-6", "w": "[핵심] 세 식을 모두 더하면 $2(A+B+C)$가 된다.\n$2(A+B+C)=2x^{3}+4x^{2}-2x+6$\n$A+B+C=x^{3}+2x^{2}-x+3$이므로 $abcd=1\\times2\\times(-1)\\times3=-6$"}, {"id": "rg01-1203-p4", "key": "Tg01-06", "lvl": 3, "src": "bk-rpm-g0-01-0092", "k": "num", "q": "$x^{2}-3x-2=0$일 때, $(x-1)(x-2)(x-4)(x+1)$의 값은?", "a": "-8", "w": "[핵심] 두 일차식의 상수항의 합이 $-3$으로 같도록 짝 지으면 $x^{2}-3x$가 공통부분이 된다.\n$(-1)+(-2)=-3$, $(-4)+1=-3$\n$(x-1)(x-2)=x^{2}-3x+2$, $(x-4)(x+1)=x^{2}-3x-4$\n$x^{2}-3x=2$이므로 $(2+2)(2-4)=-8$"}]}}};
+const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
+const sb=supabase.createClient(SB_URL,SB_ANON);
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const todayKST=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+let BAN='예비고1A', DAY=null, SORT=[['점수',-1]], ROWS=[], STU=[], TIMER=null;
+const P=new URLSearchParams(location.search); if(P.get('ban')) BAN=P.get('ban'); if(P.get('d')) DAY=P.get('d');
+function items(st){ return st.개념.map((x,j)=>({...x,sk:'c'+(j+1),lab:'1번 · 개념 '+(j+1)})).concat(st.문항.map((x,j)=>({...x,sk:'p'+(j+1),lab:(j+2)+'번 · '+(x.lvl===3?'중상':'중')}))); }
+function tex(el){ try{ renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false}); }catch(e){} }
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ $('app').innerHTML='<div class="msg">로그인이 필요해요. <a href="/dashboard/" style="color:var(--acc)">대시보드</a>에서 로그인한 뒤 새로고침해 주세요.</div>'; return; }
+  const days=Object.keys((SETS||{})[BAN]||{}).sort(); const t=todayKST();
+  if(!DAY) DAY=days.includes(t)?t:(days.filter(d=>d<=t).pop()||days[0]);
+  const r=await sb.from('students').select('"학생ID",이름,학년,반,상태').eq('상태','재원'); STU=(r.data||[]).filter(s=>(s.학년||'')+(s.반||'')===BAN);
+  await load(); if(TIMER) clearInterval(TIMER); TIMER=setInterval(()=>{ if(DAY===todayKST()) load(); },15000);
+}
+async function load(){
+  const r=await sb.from('review2').select('*').eq('반',BAN).eq('날짜',DAY);
+  if(r.error){ $('app').innerHTML='<div class="msg">읽기 권한이 없어요(관리자만): '+E(r.error.message)+'</div>'; return; }
+  ROWS=r.data||[]; draw();
+}
+function draw(){
+  const days=Object.keys((SETS||{})[BAN]||{}).sort(), st=((SETS||{})[BAN]||{})[DAY];
+  const bans=Object.keys(SETS||{});
+  let h=`<h1>리뷰테스트 집계</h1><div class="sub">반 공통 5문항 · 수업 중 15초마다 새로고침 · ${new Date().toTimeString().slice(0,8)}</div>`
+    +`<div class="bar"><select id="ban">${bans.map(b=>`<option ${b===BAN?'selected':''}>${E(b)}</option>`).join('')}</select>`
+    +`<select id="day">${days.map(d=>`<option value="${d}" ${d===DAY?'selected':''}>${d} · ${E(SETS[BAN][d].범위)}</option>`).join('')}</select></div>`;
+  if(!st){ $('app').innerHTML=h+'<div class="msg">이 날 리뷰 세트가 없어요.</div>'; wire(); return; }
+  const IT=items(st), n=ROWS.length, done=ROWS.filter(r=>r.완료시각).length;
+  const avg=n?Math.round(ROWS.reduce((a,r)=>a+Number(r.점수),0)/n*10)/10:0, sure=n?Math.round(ROWS.reduce((a,r)=>a+(r.실정답||0),0)/n*10)/10:0;
+  h+=`<div class="kpi"><div class="k"><b>${n} / ${STU.length}</b><span>제출 / 재원</span></div><div class="k"><b>${avg}</b><span>평균 점수</span></div>`
+    +`<div class="k"><b>${sure} / 8</b><span>평균 확실 정답</span></div><div class="k"><b>${done}</b><span>복기·과제 고르기까지 끝</span></div></div>`;
+  // 문항별
+  h+=`<h2>문항별 — 반 정답률 (낮은 문항 = 해설 우선)</h2><div class="grid">`;
+  IT.forEach(x=>{ let ok=0,sur=0,gs=0,am=0,sk=0; const wa={};
+    ROWS.forEach(r=>{ const v=(r.답||{})[x.sk]||{}, o=(r.정오||{})[x.sk]; if(o){ ok++; if(v.c==='확실') sur++; if(v.c==='찍음') gs++; if(v.c==='애매') am++; } else { if(v.c==='안풂') sk++; else if(v.a!=null) wa[v.a]=(wa[v.a]||0)+1; } });
+    const pr=n?ok/n:0, ps=n?sur/n:0, top=Object.entries(wa).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([a,c])=>`${E(String(a).replace(/\$/g,''))}(${c})`).join(', ');
+    h+=`<div class="it ${n&&ps<0.5?'low':''}"><div class="h"><span>${E(x.lab)}</span><span>${E(x.key)}</span></div><div class="q">${x.q}</div>`
+      +`<div class="meter"><i style="width:${ps*100}%;background:var(--ok)"></i><i style="width:${(pr-ps)*100}%;background:var(--gold)"></i></div>`
+      +`<div class="n"><span>정답 <b>${Math.round(pr*100)}%</b></span><span>확실 정답 <b>${Math.round(ps*100)}%</b></span><span>애매 ${am} · 찍음 ${gs} · 안 풂 ${sk}</span></div>`
+      +`<div class="wa">정답 ${x.k==='num'||x.k==='ox'?E(x.a):x.a}${top?` · 많이 쓴 오답 ${top}`:''}</div></div>`; });
+  h+=`</div>`;
+  // 오답 이유 · 옵션
+  const why={}, opt={}; let calc=0;
+  ROWS.forEach(r=>{ Object.values(r.복기||{}).forEach(v=>{ if(v&&v.r) why[v.r]=(why[v.r]||0)+1; }); if(r.옵션) opt[r.옵션]=(opt[r.옵션]||0)+1; if(r.연산) calc++; });
+  h+=`<h2>틀린 이유 (학생 복기)</h2><div class="tags">${Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<span class="tag">${E(k)} ${c}</span>`).join('')||'<span class="d">아직 없음</span>'}</div>`;
+  h+=`<h2>다음 과제 선택</h2><div class="tags">${Object.entries(opt).map(([k,c])=>`<span class="tag">${E(k)} ${c}</span>`).join('')||'<span class="d">아직 없음</span>'}<span class="tag">연산 추가 ${calc}</span></div>`;
+  // 학생별
+  const nm={}; STU.forEach(s=>nm[s.학생ID]=s.이름);
+  let L=ROWS.map(r=>({이름:nm[r.학생ID]||r.학생ID.split('_')[0], 점수:Number(r.점수), 확실:r.실정답||0, 옵션:r.옵션||'', 연산:r.연산?'추가':'', 제출:String(r.제출시각||'').slice(11,16), r}));
+  STU.filter(s=>!ROWS.some(r=>r.학생ID===s.학생ID)).forEach(s=>L.push({이름:s.이름,점수:-1,확실:-1,옵션:'',연산:'',제출:'',r:null}));
+  L.sort((a,b)=>{ for(const [k,d] of SORT){ const x=a[k], y=b[k]; if(x<y) return -d; if(x>y) return d; } return 0; });
+  const cols=['이름','점수','확실'].concat(IT.map(x=>x.sk)).concat(['옵션','연산','제출']);
+  const hd=c=>{ const i=SORT.findIndex(s=>s[0]===c); return `<th data-k="${c}">${c[0]==='c'&&c.length===2||c[0]==='p'&&c.length===2?E(IT.find(x=>x.sk===c).lab.split(' · ')[0]+(c[0]==='c'?c.slice(1):'')):E(c)}${i>=0?`<span class="ar">${SORT[i][1]>0?'▲':'▼'}${SORT.length>1?i+1:''}</span>`:''}</th>`; };
+  h+=`<h2>학생별</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th>${cols.map(hd).join('')}</tr></thead><tbody>`
+    +L.map((s,i)=>`<tr><td class="d">${i+1}</td><td>${E(s.이름)}</td><td>${s.r?s.점수:'<span class="d">미제출</span>'}</td><td>${s.r?s.확실:''}</td>`
+      +IT.map(x=>{ if(!s.r) return '<td></td>'; const v=(s.r.답||{})[x.sk]||{}, o=(s.r.정오||{})[x.sk]; return `<td class="c ${o?(v.c==='찍음'?'g':'o'):'x'}">${o?(v.c==='확실'?'●':v.c==='찍음'?'찍':'△'):v.c==='안풂'?'−':'✕'}</td>`; }).join('')
+      +`<td>${E(s.옵션)}</td><td>${E(s.연산)}</td><td class="d">${E(s.제출)}</td></tr>`).join('')+`</tbody></table></div>`
+    +`<div class="sub" style="margin-top:8px">● 확실 정답 · △ 애매 정답 · 찍 찍어서 맞힘 · ✕ 오답 · − 안 풂 · 머리줄을 누른 순서대로 정렬 우선순위</div>`;
+  $('app').innerHTML=h; tex($('app')); wire();
+}
+function wire(){
+  if($('ban')) $('ban').onchange=e=>{ BAN=e.target.value; DAY=null; boot(); };
+  if($('day')) $('day').onchange=e=>{ DAY=e.target.value; load(); };
+  document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k, i=SORT.findIndex(s=>s[0]===k);
+    if(i===0) SORT[0][1]*=-1; else { const d=i>0?SORT[i][1]:(k==='이름'?1:-1); if(i>0) SORT.splice(i,1); SORT.unshift([k,d]); SORT=SORT.slice(0,3); } draw(); });
+}
+boot();
+</script></body></html>
