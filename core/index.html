@@ -517,16 +517,44 @@ function etaInfo(){
   return {mid:e.중앙||null, exam:ex||null, behind, b2:b2&&b2.중앙||null, b3:b3&&b3.중앙||null};
 }
 function suppToday(){ return lget('supp_'+TODAY,null); }
+/* (1130 유강 "졸업한 친구들 대상으로 취약했던 루프 다시 풀어보기를 보충루프 대신 · 기말범위만") ─────────────
+ *   대상 = 이 세트(= 기말 범위 칸) 전부 졸업한 학생. 그 학생에겐 보충 루프 대신 '취약 루프 다시 풀기'.
+ *   칸 고르기 = 지금까지 틀린 횟수(실패·확실 오답) + 애매·보류 ½ 이 큰 칸부터, 최근 RE_REST 일 안에 푼 칸은 쉬게 해서 매번 다른 칸이 온다.
+ *   한 벌 RE_MAX 문항(개념 2 · 유형 1), 하루 한 벌(보충과 같은 supp_오늘 세트 고정). 기록은 평소와 같은 '루프' 행 —
+ *   다시 풀다 두 번 연속 틀리면 졸업 규칙대로 그 칸은 정규 루프로 돌아간다. */
+const RE_MAX=20, RE_REST=3;
+let RE_ON=false;
+function allKeys(){ const ks=[]; SET.units.forEach(U=>U.concepts.forEach(c=>{ ks.push(c.key); c.themes.forEach(t=>ks.push(t.key)); })); return ks; }
+function allGrad(){ const ks=allKeys(); return ks.length>0 && ks.every(k=>cellState(k)==='grad'); }
+function replayItems(){
+  const now=dnum(TODAY), recent=new Set(LOG.filter(r=>now-dnum(r[5])<RE_REST).map(r=>r[0]));
+  const sc=allKeys().map(k=>{ const rows=LOG.filter(r=>r[0]===k); let f=0,h=0;
+      rows.forEach(r=>{ const c=rowCls(r); if(c==='F'||c==='X') f++; else if(c==='H') h++; });
+      return {k, s:f+0.5*h, last:rows.length?rows[rows.length-1][5]:''}; })
+    .filter(x=>x.s>0);
+  const pool=sc.filter(x=>!recent.has(x.k)).sort((a,b)=>b.s-a.s||String(a.last).localeCompare(String(b.last))||a.k.localeCompare(b.k));
+  const out=[], used=new Set();
+  for(const x of pool){ const n=x.k[0]==='C'?2:1; if(out.length+n>RE_MAX) continue;
+    pickItems(x.k,n,used).forEach(it=>{ used.add(it.id); out.push(it); }); if(out.length>=RE_MAX) break; }
+  return {items:out.sort((a,b)=>(a.key[0]==='C'?0:1)-(b.key[0]==='C'?0:1)), weak:sc.length};
+}
 function suppState(LT){
   const eta=etaInfo(); const set=suppToday();
   if(set){ const done=todayIds('루프'); const rest=set.filter(id=>!done.has(id)).map(id=>ITEMS[id]).filter(Boolean);
-    return {show:true, can:rest.length>0, items:rest, started:true, done:!rest.length}; }
+    RE_ON=allGrad();
+    return {show:true, can:rest.length>0, items:rest, started:true, done:!rest.length, re:RE_ON}; }
   if(DEMO && P_SUPP) return {show:true, can:true, items:withoutToday('루프',buildLoopAll), started:false, done:false};
   /* (1110) 클리닉에 도착해 있으면 평소 조건(기말 넘김·이번 루프 끝·오늘 안 풂) 없이 바로 1벌 — 한 회차 크기(내 상한) */
   if(CSUPP){ let items=buildLoop(); if(!items.length) items=buildLoopAll();
     return items.length?{show:true, can:true, items, started:false, done:false, clinic:true}:{show:true, can:false, clinic:true, why:'지금은 다시 볼 칸이 없어요 — 선생님께 말해 주세요'}; }
   /* (1123 유강 "보충루프를 언제든 할 수 있게 · 전원에게") 열림 = 이번 회차 루프를 끝냈으면 누구나, 같은 날에도.
    *   같은 날 다시 푼 칸은 성공일이 안 늘어서 → 오늘 이미 푼 칸은 빼고 나머지 '다시 볼 때가 된 칸'만. 하루 1벌(세트 고정)은 그대로. */
+  if(allGrad()){ RE_ON=true;   // (1130) 기말 범위 전부 졸업 — 보충 대신 취약 루프 다시 풀기
+    if(loopLock()) return {show:true, can:false, re:true, why:'수업이 끝나면 열려요'};
+    const R=replayItems();
+    if(!R.items.length) return {show:true, can:false, re:true, why:R.weak?`최근에 다시 푼 칸은 ${RE_REST}일 쉬어요 — 곧 다른 칸이 열려요`:'한 번도 틀린 칸이 없어요 — 완벽해요'};
+    return {show:true, can:true, items:R.items, started:false, done:false, re:true}; }
+  RE_ON=false;
   if(loopLock() || !LT.finished) return {show:true, can:false, why:'루프 과제를 먼저 끝내면 열려요'};
   const tk=new Set(LOG.filter(r=>r[5].slice(0,10)===TODAY && (r[4]==='루프'||r[4]==='리뷰')).map(r=>r[0]));
   const items=buildLoopAll().filter(x=>!tk.has(x.key));
@@ -709,10 +737,11 @@ function homeModel(){
     tap:lAct?(LT.started?'이어서 →':'시작 →'):lDone?'완료':''};
   const sp=suppState(LT), eta=etaInfo();
   const supp=sp.show?{cls:sp.done?'done':sp.can?'act':'s', can:!!sp.can, n:(sp.items||[]).length, behind:!!(eta&&eta.behind), clinic:!!(sp.clinic||CSUPP),
-    title:'보충 루프'+(sp.done?' · 오늘 완료':sp.can?` · ${sp.started?'이어서 ':''}${sp.items.length}문항`:''),
-    sub:sp.done?(CSUPP?'클리닉 보충 루프 끝! 선생님께 확인받아요':'오늘 보충 끝! 내일 또 털어낼 수 있어요'):sp.can?(sp.clinic||CSUPP?'클리닉 보완 — 밀린 루프 대신 보충 루프 1SET을 풀어요':sp.behind?'기말 전에 루프를 다 끝내려면 보충이 필요해요 — 지금 다시 볼 칸을 모았어요':'한 번 더 풀면 졸업이 빨라져요 — 지금 다시 볼 칸을 모았어요'):sp.why,
-    tap:sp.can?(sp.started?'이어서 →':'보충 시작 →'):sp.done?'완료':''}:null;
-  return {name:NAME,ban:BAN,range:SET.범위,tot,grad,open,review,loop:lp,supp,eta,calib:calib(),units,guide:GUIDE_HTML,labels:ST_LABEL,demo:DEMO,_items:loop,_supp:sp.items||[]};
+    re:!!sp.re,
+    title:(sp.re?'취약 루프 다시 풀기':'보충 루프')+(sp.done?' · 오늘 완료':sp.can?` · ${sp.started?'이어서 ':''}${sp.items.length}문항`:''),
+    sub:sp.re?(sp.done?'오늘 다시 풀기 끝! 다음엔 다른 칸이 와요':sp.can?'기말 범위 루프 완성! 많이 틀렸던 칸을 다시 모았어요 — 하루 한 번':sp.why):sp.done?(CSUPP?'클리닉 보충 루프 끝! 선생님께 확인받아요':'오늘 보충 끝! 내일 또 털어낼 수 있어요'):sp.can?(sp.clinic||CSUPP?'클리닉 보완 — 밀린 루프 대신 보충 루프 1SET을 풀어요':sp.behind?'기말 전에 루프를 다 끝내려면 보충이 필요해요 — 지금 다시 볼 칸을 모았어요':'한 번 더 풀면 졸업이 빨라져요 — 지금 다시 볼 칸을 모았어요'):sp.why,
+    tap:sp.can?(sp.started?'이어서 →':sp.re?'다시 풀기 →':'보충 시작 →'):sp.done?'완료':''}:null;
+  return {name:NAME,ban:BAN,range:SET.범위,tot,grad,open,full:tot>0&&grad>=tot,review,loop:lp,supp,eta,calib:calib(),units,guide:GUIDE_HTML,labels:ST_LABEL,demo:DEMO,_items:loop,_supp:sp.items||[]};
 }
 function goBtn(id,b){ return `<button class="go ${b.cls==='act'?'act':b.cls==='done'?'done':'s'}" id="${id}"><b>${b.title}</b><span>${b.sub}</span>${b.tap?`<em class="tap">${b.tap}</em>`:''}</button>`; }
 function drawHome(){
@@ -787,7 +816,7 @@ function drawItem(){
     A=`<div class="chs" id="ans">${order.map((c,j)=>`<button data-a="${E(c)}"><em>${'①②③④⑤'[j]}</em>${T(c)}</button>`).join('')}</div>`;
   } else A=`<div class="num" id="ans"><input id="numIn" inputmode="numeric" autocomplete="off" placeholder="답"><button class="k" data-k="-">−</button><button class="k" data-k="/">/</button><button class="ok" id="numOk">답 넣기</button></div>`;
   const dots=S.q.map((_,j)=>`<i class="${j<S.res.length?(S.res[j].ok?'o':'x'):''}${j===S.i?' cur':''}"></i>`).join('');
-  $('app').innerHTML=`<div class="top"><button class="back" id="bk">그만하기</button><div class="fname"><b>${S.mode==='리뷰'?'리뷰테스트':S.supp?'보충 루프':'루프 과제'}</b> · ${S.i+1}/${n}${S.mode==='리뷰'&&!S.typeBuilt?' + 유형':''}</div></div>`
+  $('app').innerHTML=`<div class="top"><button class="back" id="bk">그만하기</button><div class="fname"><b>${S.mode==='리뷰'?'리뷰테스트':S.supp?(RE_ON?'취약 루프 다시 풀기':'보충 루프'):'루프 과제'}</b> · ${S.i+1}/${n}${S.mode==='리뷰'&&!S.typeBuilt?' + 유형':''}</div></div>`
     +`<div class="dots">${dots}</div>`
     +(S.note?`<div class="note">${S.note}</div>`:'')
     +`<div class="qwrap"><div class="qmain">`
