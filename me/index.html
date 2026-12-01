@@ -2039,7 +2039,7 @@ function render(d){
   }
   PRE_ON=/^예비/.test(ban);   // (1201) 예비고1 — 기말·기출 카드 숨김, 성취도(기본기+과제) 보임
   const S={오늘:[],과제:[],기록:[],자료:[]};
-  S.오늘.push(P.qk, otCard(d), P.diag);
+  S.오늘.push(P.qk, otCard(d), drillCard(d), P.diag);
   // ⓪-0 프린트 해부 루프 (1010 유강 "중요자료라 위에서 바로") — lib.json(학습) 을 읽은 뒤 mountLib 이 채운다(내 학교 것이 없으면 숨김).
   S.오늘.push(`<div class="card" id="hb-card" style="display:none;border-color:rgba(120,180,255,.45);background:rgba(120,180,255,.06)"></div><div id="sw-host"></div><div id="mp-host"></div>`);
   S.오늘.push(P.mock||'', P.eval||P.evalNone, P.core?CORE_TODAY:'', `<div id="today-hw"></div>`);
@@ -2423,12 +2423,23 @@ function bookCard(d){
     +`<div class="row"><span class="t"><b>CORE GUIDE</b><span class="dim"> 교재 문항 풀이 · 공통수학1</span></span><span class="n mid" style="font-weight:600;color:#EA9090">열기 →</span></div>`
     +`<div class="dim" style="font-size:13px;margin-top:4px">막힌 문항 번호를 누르면 핵심 힌트 → 단계별 풀이 → 정답, 관련 개념까지</div></a>`;
 }
+// (1201 유강) 수업 도구 · 곱셈공식 트레이닝 — 교재 밖 서브 도구, 수업한 DAY 만 열림(반별 여는 시각은 페이지가 앎). 페이지 = /dashboard/drill/ (_drill/build_drill.py)
+//   대상: 예비고1 반(지금 일정이 든 반은 예비고1A). 미리보기 = 주소 뒤 &drill=1
+function drillCard(d){
+  const bn=String(d.학생.반||'').trim();
+  if(!(QP.get('drill')==='1'||/^예비/.test(bn))) return '';
+  const tk=QP.get('t')||d.토큰||'';
+  const on=Date.now()>=new Date('2026-12-01T20:00:00+09:00').getTime();
+  return `<a class="card" href="/dashboard/drill/?t=${encodeURIComponent(tk)}" style="display:block;text-decoration:none;color:inherit;border-color:rgba(234,144,144,.45);background:rgba(234,144,144,.07)">`
+    +`<div class="row"><span class="t"><b>곱셈공식 트레이닝</b><span class="dim"> 수업 도구</span></span><span class="n mid" style="font-weight:600;color:#EA9090">${on?'시작 →':'오늘 20시 열림'}</span></div>`
+    +`<div class="dim" style="font-size:13px;margin-top:4px">수업한 공식을 폰으로 빠르게 외워요 · 연속 3번 맞히면 완성</div></a>`;
+}
 function renderFinal(d,parts){
   const ban=String(d.학생.반||'').trim(), c=finalCfg(ban), today=todayOf(d);
   const tok=QP.get('t')||d.토큰||'';
   const S={오늘:[],과제:[],기록:[],자료:[]};
   const todo=[parts.mock,parts.diag,parts.eval,parts.core?CORE_TODAY:''].filter(Boolean);   // (1112) 모의테스트 답 입력 카드 — 기말 모드 오늘 할 일 맨 위(빠져 있어서 열어도 안 떴다)
-  S.오늘.push(heroCard(d,c,today), parts.qk, otCard(d),
+  S.오늘.push(heroCard(d,c,today), parts.qk, otCard(d), drillCard(d),
     `<h2>오늘 할 일</h2>`+(todo.length?todo.join(''):`<div class="none">지금 열려 있는 할 일이 없어요. 모의테스트 날 여기에 답 입력 버튼이 떠요.</div>`)
     +`<div class="card" id="hb-card" style="display:none;border-color:rgba(120,180,255,.45);background:rgba(120,180,255,.06)"></div><div id="sw-host"></div><div id="mp-host"></div>`,
     `<div id="today-hw"></div>`);
