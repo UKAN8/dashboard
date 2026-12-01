@@ -388,6 +388,7 @@ body.noscroll{overflow:hidden}
 .cp .chips{display:flex;flex-wrap:wrap;gap:8px}
 #core-map .chip,.cp .chip{margin:0;font-size:12px;padding:4px 8px;border-radius:9px;border:1px solid var(--bd);color:var(--tx2);background:rgba(255,255,255,.03)}
 #core-map .chip.lock{color:#5d5d6a;border-style:dashed}
+.ach .chip{font-size:11px;padding:2px 8px}.ach .chip.fail{color:#ffd0da;background:rgba(255,143,168,.1)}.ach .chip.one{color:#f0d58a;background:rgba(240,213,138,.08)}.ach .chip.grad{color:var(--good);background:rgba(126,224,163,.1)}
 #core-map .chip.fail{color:#ffd0da;border-color:rgba(255,143,168,.5);background:rgba(255,143,168,.1)}
 #core-map .chip.one{color:#f0d58a;border-color:rgba(240,213,138,.45);background:rgba(240,213,138,.08)}
 #core-map .chip.grad{color:var(--good);border-color:rgba(126,224,163,.5);background:rgba(126,224,163,.1)}
@@ -456,6 +457,12 @@ h2 small{font-size:13px;font-weight:400;color:var(--dim);margin-left:8px}
 .fx-hero .hk b{display:block;font-size:18px;font-weight:600;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:'Paperlogy','Pretendard Variable','Pretendard',sans-serif}
 .fx-hero .hk b small{font-size:12px;font-weight:500;margin-left:1px}
 .fx-hero .hk em{display:block;font-style:normal;font-size:11.5px;color:var(--tx2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* (1201) 예비 단원 성취도 */
+.ach .ach-h{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.ach .ach-h span{font-weight:700;font-variant-numeric:tabular-nums}
+.ach .ach-s{font-size:12px;color:var(--dim);margin:3px 0 8px}
+.ach .ach-r{display:grid;grid-template-columns:1fr auto auto 34px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}
+.ach .ach-r .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ach .ach-r .hw{font-size:11.5px;color:var(--tx2);white-space:nowrap}.ach .ach-r b{text-align:right;font-variant-numeric:tabular-nums}
+.ach .ach-rv{display:flex;gap:6px;flex-wrap:wrap}.ach .ach-rv div{background:var(--raised);border-radius:8px;padding:6px 10px;text-align:center}.ach .ach-rv i{display:block;font-style:normal;font-size:11px;color:var(--dim)}.ach .ach-rv b{font-variant-numeric:tabular-nums}
 /* (1130) 루프 완성 칸 · 기말 예상 등급 칸 */
 .hk .ok{box-shadow:inset 0 0 0 1px rgba(126,224,163,.45)}.hk .ok b{color:#a8e8c2}
 .gsh-r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.gsh-r b{font-variant-numeric:tabular-nums}
@@ -1778,7 +1785,7 @@ function partsOf(d){
       P.eval=`<div class="card" style="border-color:rgba(245,160,160,.5);background:rgba(245,160,160,.08)">`
         +`<div class="row"><span class="t"><b>오늘 기출테스트 자기평가</b><span class="dim"> 문항마다 내 답 + 확신 · 2분</span></span>`
         +`<a class="n mid" href="${E(url)}" style="text-decoration:none;font-weight:600">시작 →</a></div></div>`;
-  } else P.evalNone=`<div class="none">지금 열려 있는 자기평가가 없습니다. 기출테스트 본 날 답안지 걷은 뒤 다시 열어 주세요.</div>`;
+  } else if(!/^예비/.test(String(d.학생.반||'').trim())) P.evalNone=`<div class="none">지금 열려 있는 자기평가가 없습니다. 기출테스트 본 날 답안지 걷은 뒤 다시 열어 주세요.</div>`;
   // (1112 유강) 기말 모의테스트 — 콘솔 없이 학생이 폰으로 답 입력 → 바로 채점·개별과제. 정보는 mock_open 이 따로 준다.
   const MK=d.모의||null; P.mock='';
   if(MK && !MK.없음){
@@ -1856,7 +1863,7 @@ function partsOf(d){
         +`<span class="ttc-s">${g==='고1'?'공통수학2 · 명제~무리함수':'미적분Ⅰ · 도함수의 활용~정적분의 활용'}</span>`
         +`<span class="ttc-f"><i>유형 판별</i><i>개념 고르기</i><i>풀이 단계</i><i>최종 답</i></span><em>시작 →</em></a>`; } }
   P.qk=`<div class="qk">${qa(qk[0])}</div>`
-    +qkBasic+ttCard+(coreOn(d)?`<div id="supp-card"></div>`:'')+`<div class="qk qk-rv" id="qk-rv" style="display:none"></div>`+(qk[1]?`<div class="qk">${qa(qk[1])}</div>`:'');
+    +qkBasic+ttCard+(coreOn(d)&&!/^예비/.test(String(d.학생.반||'').trim())?`<div id="supp-card"></div>`:'')   /* (1201) 예비 = 보충 루프 숨김(기말 마감 없음) */+`<div class="qk qk-rv" id="qk-rv" style="display:none"></div>`+(qk[1]?`<div class="qk">${qa(qk[1])}</div>`:'');
   // (1110 유강 "데일리리포트 데이터도 포털에") 수업 리포트 — portal_view '리포트'(report_link, 최근 30개).
   //   밤 렌더 뒤 portal_links.py 가 v5 링크(상세 페이지)를 담는다. v5 가 없는 옛 날짜는 v4 이미지(7일 서명) 그대로.
   const RP=(Array.isArray(d.리포트)?d.리포트:[]).filter(r=>r&&r.url&&r.날짜);
@@ -2030,6 +2037,7 @@ function render(d){
     document.title=`${d.학생.이름} · 수학은유강`;
     return;
   }
+  PRE_ON=/^예비/.test(ban);   // (1201) 예비고1 — 기말·기출 카드 숨김, 성취도(기본기+과제) 보임
   const S={오늘:[],과제:[],기록:[],자료:[]};
   S.오늘.push(P.qk, P.diag);
   // ⓪-0 프린트 해부 루프 (1010 유강 "중요자료라 위에서 바로") — lib.json(학습) 을 읽은 뒤 mountLib 이 채운다(내 학교 것이 없으면 숨김).
@@ -2037,7 +2045,7 @@ function render(d){
   S.오늘.push(P.mock||'', P.eval||P.evalNone, P.core?CORE_TODAY:'', `<div id="today-hw"></div>`);
   S.과제.push(TASK_TAB);
   // ① 기출테스트 — 흐름·추정등급·회차·할 일 (0908). 화면 규칙은 portal_render.js 한 곳(대시보드 학생 탭과 공용).
-  S.기록.push(`<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, `<h2>기출테스트</h2><div id="pr-host"></div>`, `<div id="wr-rec"></div>`);
+  S.기록.push(`<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, PRE_ON?`<div id="ach-rec"></div><div id="pr-host" style="display:none"></div>`:`<h2>기출테스트</h2><div id="pr-host"></div>`, `<div id="wr-rec"></div>`);   // (1201) 예비 = 기출테스트 없음 → 단원 성취도
   // ③ 수업 자료 (0927) — 정적 목록(mathis-lib/lib.json)을 읽는다. 내 반 것만, 수업일 순 한 목록(유강 0928).
   S.자료.push(bookCard(d));
   S.자료.push(`<h2>수업 자료</h2><div class="card" id="lib-host"><div class="none">자료 목록을 불러오는 중…</div></div>`, P.report);
@@ -2170,6 +2178,7 @@ const CORE_TODAY=`<div id="core-today">${REVIEW_CARD_ON?'<div class="cgo s"><b>�
 function mountCore(tok,fallback,finalCfg){
   CORE.tok=tok; CORE.fallback=fallback||''; CORE.final=finalCfg||null;
   try{ abLoad(tok); }catch(e){}
+  try{ if(PRE_ON) achLoad(tok); }catch(e){}
   const f=document.createElement('iframe');
   f.src=CORE.url+'?t='+encodeURIComponent(tok)+'&embed=1';
   f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.title='CORE';
@@ -2202,9 +2211,10 @@ function drawCore(){
     hk.innerHTML=coreTiles(m);
   }
   drawSupp(m,go,md);   // (1123) 보충 루프는 버튼 줄 대신 강조 카드(대표유형 트레이닝 자리)
-  if(t) t.innerHTML=(REVIEW_CARD_ON?btn(m.review,'리뷰'):'')+btn(m.loop,'루프')+(m.supp&&!$('supp-card')?btn(m.supp,'보충'):'')+(hk?'':etaH)
+  if(t) t.innerHTML=(REVIEW_CARD_ON?btn(m.review,'리뷰'):'')+btn(m.loop,'루프')+(m.supp&&!$('supp-card')&&!PRE_ON?btn(m.supp,'보충'):'')+(hk?'':etaH)
     +(hk?'':`<div class="hk" id="core-hk">${coreTiles(m)}</div>`);   // 히어로가 없는 평소 화면은 버튼 아래에
   wireTiles(hk||$('core-hk'),m);
+  achRec();
   const n=(REVIEW_CARD_ON&&m.review.can?1:0)+(m.loop.can?1:0)+(m.supp&&m.supp.can?1:0);
   if(bd){ bd.textContent=String(n); bd.classList.toggle('on',n>0); }
 }
@@ -2222,6 +2232,7 @@ function drawSupp(m,go,md){
 }
 /* (1110 유강 "확신정확도는 메인에서 터치하면 상세 · 기말 준비도는 루프 완성일 터치했을 때") 타일 → 상세 창 */
 function coreTiles(m){
+  if(PRE_ON) return preTiles(m);   // (1201) 예비 = 기본기 졸업 · 단원 성취도
   const c=m.calib||{}, eta=m.eta;
   const md=x=>{ const d=new Date(String(x).slice(0,10)+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
   const pct=m.tot?Math.round(100*m.grad/m.tot):0;
@@ -2232,6 +2243,69 @@ function coreTiles(m){
   const full=m.full||(m.tot>0&&m.grad>=m.tot);
   return (full?`<div class="ok"><i>루프 완성</i><b>완성했어요</b><em>기말 범위 ${m.tot}칸 전부 졸업</em></div>`:a)+gradeTile();
 }
+/* ── (1201 유강 "과제 결과 분석하여 루프와 함께 성취도") 예비고1 단원 성취도 ─────────────────────
+ *  유형 칸(교재 유형 = 루프 칸)마다: 기본기 = 루프 상태(졸업 1 · 1회 .6 · 열림 .2 · 다시 .1) · 과제 = 개별과제 체크(① 1 · ② .8 · ③④ .4 · ⑤ 0, ⑥ 안 풂·⑦ 오류는 뺌)
+ *  성취도 = 기본기 40% + 과제 60% (한쪽만 있으면 그쪽만). 단원 = 열린 유형 평균. 과제 문항은 DB2 유형 → 교재 유형 연결표(MAP_G1, _core/map_g1_db2.json)로 묶는다.
+ *  데이터 = portal_achieve(v103) · 연결표가 바뀌면 이 줄을 다시 만든다(README). */
+let PRE_ON=false, ACH=null, ACH_LOADED=false, ACH_P=null;
+const MAP_G1={"Tg01-01":["01-1"],"Tg01-02":["01-2"],"Tg01-03":["01-3"],"Tg01-04":["01-4"],"Tg01-05":["01-5"],"Tg01-06":["01-6"],"Tg01-07":["01-7"],"Tg01-08":["01-8"],"Tg01-09":["01-9"],"Tg01-10":["01-10"],"Tg01-11":["01-11"],"Tg01-12":["01-12"],"Tg01-13":["01-13"],"Tg01-14":["01-15","01-14"],"Tg01-15":["01-16"],"Tg01-16":["01-17"],"Tg01-17":["01-18"],"Tg01-18":["01-19"],"Tg01-19":["02-20","01-20"],"Tg02-01":["02-1"],"Tg02-02":["02-2"],"Tg02-03":["02-3"],"Tg02-04":["02-3"],"Tg02-05":["02-4"],"Tg02-06":["02-5"],"Tg02-07":["02-6"],"Tg02-08":["02-7"],"Tg02-09":["02-8","02-9"],"Tg02-10":["02-10"],"Tg02-11":["02-10"],"Tg02-12":["02-11"],"Tg02-13":["02-12"],"Tg02-14":["02-14","02-15"],"Tg02-15":["02-17"],"Tg02-16":["02-17"],"Tg02-17":["02-17"],"Tg02-18":["02-16"],"Tg02-19":["02-20"],"Tg02-20":["02-21"],"Tg03-01":["03-1"],"Tg03-02":["03-1"],"Tg03-03":["03-1"],"Tg03-04":["03-2","03-1"],"Tg03-05":["03-7"],"Tg03-06":["03-3"],"Tg03-07":["03-3"],"Tg03-08":["03-4"],"Tg03-09":["03-4"],"Tg03-10":["03-5"],"Tg03-11":["03-5","03-6"],"Tg03-12":["03-9"],"Tg03-13":["03-9"],"Tg03-14":["03-12","03-11","03-10"],"Tg03-15":["03-18"],"Tg03-16":["03-5"],"Tg03-17":["03-17"],"Tg03-18":["03-19"],"Tg03-19":["03-13","03-15"],"Tg04-01":["04-1"],"Tg04-02":["04-2"],"Tg04-03":["04-2"],"Tg04-04":["04-3"],"Tg04-05":["04-4"],"Tg04-06":["04-5"],"Tg04-07":["04-5"],"Tg04-08":["04-7"],"Tg04-09":["04-8"],"Tg04-10":["04-9"],"Tg04-11":["04-10","04-11"],"Tg04-12":["04-12"],"Tg04-13":["04-13"],"Tg04-14":["04-13"],"Tg04-15":["04-14","04-15"],"Tg04-16":["04-16"],"Tg04-17":["04-17"],"Tg04-18":["04-18"],"Tg05-01":["05-1","05-2"],"Tg05-02":["05-2"],"Tg05-03":["05-2"],"Tg05-04":["05-3"],"Tg05-05":["05-4"],"Tg05-06":["05-5","05-6"],"Tg05-07":["05-8"],"Tg05-08":["05-9"],"Tg05-09":["05-10","05-11"],"Tg05-10":["05-13"],"Tg05-11":["05-14"],"Tg05-12":["05-15"],"Tg05-13":["05-16"],"Tg05-14":["05-17"],"Tg05-15":["05-18"],"Tg05-16":["05-19"],"Tg05-17":["05-20"],"Tg05-18":["05-21"],"Tg05-19":["05-22","05-23"],"Tg05-20":["05-24","05-12"],"Tg06-01":["06-1"],"Tg06-02":["06-1"],"Tg06-03":["06-4"],"Tg06-04":["06-4"],"Tg06-05":["06-1","06-11"],"Tg06-06":["06-2"],"Tg06-07":["06-2"],"Tg06-08":["06-5"],"Tg06-09":["06-5"],"Tg06-10":["06-7","06-5"],"Tg06-11":["06-8"],"Tg06-12":["06-12"],"Tg06-13":["06-13"],"Tg06-14":["06-17"],"Tg06-15":["06-14","06-21"],"Tg06-16":["06-15"],"Tg06-17":["06-16"],"Tg06-18":["06-19"],"Tg06-19":["06-20"],"Tg07-01":["07-1","07-12"],"Tg07-02":["07-1","07-12"],"Tg07-03":["07-13"],"Tg07-04":["07-14","07-15"],"Tg07-05":["07-2","07-16"],"Tg07-06":["07-20"],"Tg07-07":["07-3"],"Tg07-08":["07-5","07-18"],"Tg07-09":["07-6","07-7"],"Tg07-10":["07-4"],"Tg07-11":["07-8","07-17"],"Tg07-12":["07-10"],"Tg07-13":["07-11","07-10"],"Tg07-14":["07-21"],"Tg07-15":["07-22"],"Tg07-16":["07-23"],"Tg07-17":["07-28","07-24"],"Tg07-18":["07-25"],"Tg07-19":["07-26"],"Tg07-20":["07-27"],"Tg08-01":["08-1"],"Tg08-02":["08-1"],"Tg08-03":["08-2","08-5","08-4"],"Tg08-04":["08-3"],"Tg08-05":["08-3"],"Tg08-06":["08-3"],"Tg08-07":["08-3"],"Tg08-08":["08-4"],"Tg08-09":["08-5"],"Tg08-10":["08-5"],"Tg08-11":["08-11"],"Tg08-12":["08-11"],"Tg08-13":["08-6"],"Tg08-14":["08-6"],"Tg08-15":["08-6"],"Tg08-16":["08-8","08-7"],"Tg08-17":["08-9"],"Tg09-01":["08-12"],"Tg09-02":["08-12"],"Tg09-03":["08-19"],"Tg09-04":["08-14"],"Tg09-05":["08-16","08-15"],"Tg09-06":["08-16"],"Tg09-07":["08-18"],"Tg09-08":["08-17","08-16"],"Tg09-09":["08-19"],"Tg09-10":["08-20"],"Tg09-11":["08-21"],"Tg09-12":["08-32"],"Tg09-13":["08-13"],"Tg09-14":["08-22"],"Tg09-15":["08-23"],"Tg09-16":["08-26"],"Tg09-17":["08-28"],"Tg09-18":["08-30"],"Tg09-19":["08-31"],"Tg10-01":["09-1"],"Tg10-02":["09-2"],"Tg10-03":["09-2","09-1"],"Tg10-04":["09-4"],"Tg10-05":["09-3"],"Tg10-06":["09-3"],"Tg10-07":["09-5"],"Tg10-08":["09-6"],"Tg10-09":["09-7"],"Tg10-10":["09-11"],"Tg10-11":["09-12"],"Tg10-12":["09-14"],"Tg10-13":["09-13"],"Tg10-14":["09-13"],"Tg10-15":["09-15"],"Tg10-16":["09-15"],"Tg10-17":["09-18"],"Tg10-18":["09-19"],"Tg11-01":["09-21"],"Tg11-02":["09-21"],"Tg11-03":["09-22"],"Tg11-04":["09-26"],"Tg11-05":["09-29"],"Tg11-06":["09-28"],"Tg11-07":["09-23"],"Tg11-08":["09-24","09-22"],"Tg11-09":["09-30"],"Tg11-10":["09-31"],"Tg11-11":["09-31"],"Tg11-12":["09-32"],"Tg11-13":["09-41"],"Tg11-14":["09-42"],"Tg11-15":["09-43"],"Tg11-16":["09-36","09-38","09-34"],"Tg11-17":["09-39","09-35","09-40"],"Tg12-01":["10-1"],"Tg12-02":["10-1"],"Tg12-03":["10-2"],"Tg12-04":["10-3"],"Tg12-05":["10-3"],"Tg12-06":["10-3"],"Tg12-07":["10-4"],"Tg12-08":["10-4"],"Tg12-09":["10-6"],"Tg12-10":["10-6"],"Tg12-11":["10-7"],"Tg12-12":["10-8"],"Tg12-13":["10-9"],"Tg12-14":["10-9"],"Tg12-15":["10-5","10-13"],"Tg12-16":["10-5","10-13"],"Tg12-17":["10-16"],"Tg12-18":["10-15"],"Tg12-19":["10-12","10-18"]};
+const ACH_HW={1:1,2:.8,3:.4,4:.4,5:0}, ACH_LP={grad:1,one:.6,new:.2,try:.2,fail:.1};
+function achLoad(tok){
+  if(!ACH_P) ACH_P=Promise.resolve(sb.rpc('portal_achieve',{tok})).then(r=>{ if(r&&!r.error&&r.data) ACH=r.data; },()=>{}).then(()=>{ ACH_LOADED=true; abRefresh(); achRec(); });
+  return ACH_P;
+}
+function achModel(m){
+  if(!m||!m.units) return null;
+  const hw={}; ((ACH&&ACH.과제)||[]).filter(r=>!r.과목||r.과목==='공통수학1').forEach(r=>{ const h=hw[r.k]=hw[r.k]||{}; h[r.s]=(h[r.s]||0)+Number(r.n||0); });
+  const units=m.units.map(u=>{
+    const rows=[];
+    u.concepts.forEach(c=>c.themes.forEach(t=>{
+      const cnt={}; (MAP_G1[t.key]||[]).forEach(k=>{ const h=hw[k]; if(h) for(const s in h) cnt[s]=(cnt[s]||0)+h[s]; });
+      const n=[1,2,3,4,5].reduce((a,s)=>a+(cnt[s]||0),0);
+      const hs=n?[1,2,3,4,5].reduce((a,s)=>a+(cnt[s]||0)*ACH_HW[s],0)/n:null;
+      const ls=t.st==='lock'?null:(ACH_LP[t.st]!=null?ACH_LP[t.st]:0);
+      const sc=ls==null&&hs==null?null:ls==null?hs:hs==null?ls:.4*ls+.6*hs;
+      rows.push({key:t.key,no:t.no,name:t.name,st:t.st,cnt,n,skip:cnt[6]||0,hs,ls,sc});
+    }));
+    const on=rows.filter(r=>r.sc!=null);
+    return {code:u.code,name:String(u.name||'').replace(/\(.*\)/,'').trim(),rows,on:on.length,
+      sc:on.length?on.reduce((a,r)=>a+r.sc,0)/on.length:null,
+      hwN:rows.reduce((a,r)=>a+r.n,0), hw1:rows.reduce((a,r)=>a+(r.cnt[1]||0),0), grad:rows.filter(r=>r.st==='grad').length};
+  });
+  const cur=units.filter(u=>u.sc!=null);
+  return {units,cur:cur.length?cur[cur.length-1]:null,rv:(ACH&&ACH.리뷰)||[]};
+}
+const pc=v=>Math.round(v*100);
+function preTiles(m){
+  const pct=m.tot?Math.round(100*m.grad/m.tot):0, full=m.full||(m.tot>0&&m.grad>=m.tot);
+  const a=full?`<div class="ok"><i>기본기 졸업</i><b>완성했어요</b><em>${m.tot}칸 전부 졸업</em></div>`
+    :`<div><i>기본기 졸업</i><b>${pct}<small>%</small></b><em>졸업 ${m.grad}/${m.tot}</em></div>`;
+  const A=achModel(m), u=A&&A.cur;
+  const b=u?`<div><i>단원 성취도</i><b>${pc(u.sc)}<small>%</small></b><em>${E(u.name.replace(/^\d+\s*/,''))} · 기본기+과제</em></div>`
+    :`<div><i>단원 성취도</i><b>—</b><em>${ACH_LOADED||!PRE_ON?'루프·과제가 쌓이면 보여요':'불러오는 중…'}</em></div>`;
+  return a+b;
+}
+const ACH_ST={grad:'졸업',one:'1회',new:'열림',try:'하는 중',fail:'다시',lock:'수업 전'};
+function achHTML(m,sheet){
+  const A=achModel(m); if(!A) return sheet?`<h2>단원 성취도</h2><div class="dim">불러오는 중…</div>`:'';
+  const col=v=>v==null?'var(--dim)':v>=.8?'#8fe0b0':v>=.5?'#f0d58a':'#ff8fa8';
+  const H=[`<h2>단원 성취도<small>기본기(루프) 40% + 과제 60%</small></h2>`];
+  const shown=A.units.filter(u=>u.on||u.hwN);
+  if(!shown.length) H.push(`<div class="card"><div class="dim" style="font-size:13px;line-height:1.7">수업 뒤 루프를 풀고 과제를 체크하면 유형마다 성취도가 쌓여요.</div></div>`);
+  shown.forEach(u=>{
+    H.push(`<div class="card ach"><div class="ach-h"><b>${E(u.name)}</b><span style="color:${col(u.sc)}">${u.sc==null?'—':pc(u.sc)+'%'}</span></div>`
+      +`<div class="ach-s">유형 졸업 ${u.grad}/${u.rows.length} · 과제 ${u.hwN}문항${u.hwN?` 중 한 번에 ${u.hw1}`:''}</div>`
+      +u.rows.filter(r=>r.sc!=null||r.n).map(r=>`<div class="ach-r"><span class="nm">${E(r.no)} ${E(r.name)}</span>`
+        +`<span class="chip ${r.st}">${ACH_ST[r.st]||r.st}</span>`
+        +`<span class="hw">${r.n?`과제 ${r.n} ·${(r.cnt[1]||0)?` ①${r.cnt[1]}`:''}${(r.cnt[2]||0)?` ②${r.cnt[2]}`:''}${(r.cnt[3]||0)+(r.cnt[4]||0)?` ③④${(r.cnt[3]||0)+(r.cnt[4]||0)}`:''}${(r.cnt[5]||0)?` ⑤${r.cnt[5]}`:''}`:'과제 —'}</span>`
+        +`<b style="color:${col(r.sc)}">${r.sc==null?'—':pc(r.sc)}</b></div>`).join('')+`</div>`);
+  });
+  if(A.rv.length) H.push(`<div class="card ach"><div class="ach-h"><b>리뷰테스트</b><span>${A.rv.length}회</span></div>`
+    +`<div class="ach-rv">${A.rv.slice(-8).map(r=>`<div><i>${+String(r.날짜).slice(5,7)}/${+String(r.날짜).slice(8,10)}</i><b>${Math.round(Number(r.점수))}</b></div>`).join('')}</div></div>`);
+  H.push(`<div class="note" style="margin-top:6px">기본기 = 루프 칸 상태(졸업·1회·다시) · 과제 = 개별과제 체크(① 한 번에 ② 고쳐서 ③ 해설 보고 ④ 질문해서 ⑤ 해설 봐도 모름). ⑥ 안 푼 문항은 빼고 계산해요.</div>`);
+  return H.join('');
+}
+function achRec(){ const r=$('ach-rec'); if(r&&PRE_ON&&CORE.m) r.innerHTML=achHTML(CORE.m,false); }
 function gradeRow(){ return (AB_DATA||[]).find(r=>r&&r.등급&&r.등급.추정!=null)||null; }
 function gradeTxt(v){ v=Number(v); const lo=Math.max(1,Math.floor(v+.25)), hi=Math.min(5,Math.ceil(v-.25)); return lo>=hi?String(Math.min(lo,hi)):lo+'~'+hi; }
 function gradeTile(){
@@ -2260,7 +2334,7 @@ function wireTiles(box,m){
 function coreSheet(m,k){
   const old=document.getElementById('asksheet'); if(old) old.remove();
   const d=document.createElement('div'); d.id='asksheet';
-  d.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${k==='grade'?gradeSheetHTML():coreRecHTML(m,k)}<div class="acts" style="margin-top:12px"><button type="button" id="cs-x">닫기</button></div></div>`;
+  d.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${k==='grade'?(PRE_ON?achHTML(m,true):gradeSheetHTML()):coreRecHTML(m,k)}<div class="acts" style="margin-top:12px"><button type="button" id="cs-x">닫기</button></div></div>`;
   document.body.appendChild(d); document.body.classList.add('noscroll');
   const close=()=>{ d.remove(); document.body.classList.remove('noscroll'); };
   d.querySelector('#cs-x').onclick=close; d.addEventListener('click',ev=>{ if(ev.target===d) close(); });
