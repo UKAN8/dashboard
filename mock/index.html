@@ -288,10 +288,24 @@ app.addEventListener('input',ev=>{
 // (1129 유강 P18) 마지막 단계 — 과제 옵션(템플릿). 고르면 개별과제를 만든다(mock_tpl). 안 고르면 선생님이 입력을 닫을 때 '추천'으로.
 const TPL_NM={중:'중 집중훈련',중상:'중상 집중훈련',상:'상 집중훈련',추천:'추천'};
 const TPLS=[
- {k:'추천',n:50,t:'약 135분',d:'내 결과에 맞춰 만들어요',mix:null},
- {k:'중',n:70,t:'약 130분',d:'하·중으로 기본을 단단하게 · 중상 이상은 선택',mix:[[1,12],[2,58]]},
- {k:'중상',n:50,t:'약 135분',d:'중상을 집중해서 · 상 이상은 선택',mix:[[2,15],[3,35]]},
- {k:'상',n:36,t:'약 145분',d:'상에 도전 · 중상과 반반, 최상은 선택',mix:[[3,18],[4,18]]}];
+ {k:'추천',n:50,d:'내 결과에 맞춰 만들어요',mix:null},
+ {k:'중',n:70,cap:2,d:'하·중으로 기본을 단단하게 · 중상 이상은 선택',mix:[[1,12],[2,58]]},
+ {k:'중상',n:50,cap:3,d:'중상을 집중해서 · 상 이상은 선택',mix:[[2,15],[3,35]]},
+ {k:'상',n:36,cap:4,d:'상에 도전 · 중상과 반반, 최상은 선택',mix:[[3,18],[4,18]]}];
+// (1130 T1129-01 반려) 시간 = 엔진과 같은 셈: 필수 구성 × 단계별 분(mock_plan.MINUTES) + 선택 최대 4문항(필수 상한 한 칸 위).
+//   추천 = 추천 템플릿 구성을 50 으로 줄인 것(tpl_plan.resolve 와 같은 반올림) · 고1T 는 구성 2배(선택은 그대로 최대 4).
+const MINS={1:1,2:2,3:3,4:5,5:7}, OPT_MAX=4;
+function tplMix(o,rec,T1){
+  const b=o.k==='추천'?TPLS.find(x=>x.k===(rec||'중상')):o;
+  let mx=o.k==='추천'?b.mix.map(([d,v])=>[d,Math.round(v*50/b.n)]):b.mix;
+  if(T1) mx=mx.map(([d,v])=>[d,v*2]);
+  return {mx, cap:b.cap};
+}
+function tplMin(o,rec,T1){
+  const {mx,cap}=tplMix(o,rec,T1);
+  const m=mx.reduce((a,[d,v])=>a+v*MINS[d],0)+OPT_MAX*MINS[Math.min(cap+1,5)];
+  return Math.round(m/5)*5;
+}
 const MIXC={1:'#8fe0b0',2:'#7fb2e6',3:'#e6c27f',4:'#f08a8a'};
 let OPT=null, OPK='추천';
 function optStep(r){
@@ -299,11 +313,11 @@ function optStep(r){
   const T1=/고1T/.test(M.반||'');
   const ab=r.실력||null, p=(ab&&ab.확률)||null, rec=(ab&&ab.추천)||null;
   const pc=d=>p&&p[d]!=null?Math.round(100*p[d]):null;
-  const card=o=>{ const n=T1?o.n*2:o.n, mx=o.mix||(rec?TPLS.find(x=>x.k===rec).mix:null);
+  const card=o=>{ const n=T1?o.n*2:o.n, mx=o.mix||(rec?TPLS.find(x=>x.k===rec).mix:null), t='약 '+tplMin(o,rec,T1)+'분';
     const tot=mx?mx.reduce((a,x)=>a+x[1],0):0;
     const desc=o.k==='추천'?(rec?'내 결과에 맞춰 만들어요 · 지금은 '+TPL_NM[rec]+'과 비슷하게 나가요':'내 결과에 맞춰 만들어요'):o.d;
     return '<button class="opt'+(OPK===o.k?' on':'')+'" data-tpl="'+o.k+'"><div class="r1"><b>'+TPL_NM[o.k]+'</b>'+(o.k==='추천'?'<span class="bd">데이터 추천</span>':'')
-      +'<span class="qn">'+n+'<small>문항 · '+o.t+'</small></span></div><em>'+E(desc)+'</em>'
+      +'<span class="qn">'+n+'<small>문항 · '+t+'</small></span></div><em>'+E(desc)+'</em>'
       +(mx?'<div class="mix">'+mx.map(([d,v])=>'<span style="width:'+(100*v/tot)+'%;background:'+MIXC[d]+'"></span>').join('')+'</div>':'')+'</button>'; };
   app.innerHTML='<div class="brand">수학은유강</div><h1>'+E(M.제목)+'</h1><div class="sub">'+E(M.이름)+' · '+E(r.점수)+' / '+E(r.만점)+'점</div>'
     +'<div class="steps"><span class="d"></span><span class="d"></span><span class="n"></span></div>'
