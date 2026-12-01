@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OT 리뷰테스트 · 예비고1 심화반</title>
+
+<style>
+:root{--bg:#0e0b0d;--card:#1a1517;--card2:#231c1f;--line:#3a3034;--tx:#f7f4f5;--sub:#c9bfc3;--dim:#8e8488;--red:#D9414E;--redT:#ff7f89;--redbg:#3a1c21;--ok:#7fd8a8;--okbg:#17302a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;line-height:1.5}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 90px}
+.kick{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--redT)}
+h1{font-size:26px;font-weight:800;line-height:1.3;margin-top:6px}
+h2{font-size:19px;font-weight:800;margin-top:4px}
+.sub{color:var(--sub);font-size:14.5px;margin-top:8px}
+.dim{color:var(--dim);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.qh{display:flex;align-items:center;gap:8px}
+.no{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.lv{font-size:12px;font-weight:700;color:var(--redT);border:1px solid var(--redT);border-radius:99px;padding:1px 8px}
+.qt{font-size:16px;font-weight:700;margin-top:10px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.opt{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:11px 12px;font-size:15px;text-align:left;color:var(--tx);font-family:inherit;cursor:pointer}
+.opt.on{border-color:var(--red);background:var(--redbg);font-weight:700}
+.ox{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.ox:first-of-type{border-top:none}
+.ox .s{flex:1;font-size:14.5px}
+.ox button{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-weight:800;font-family:inherit}
+.ox button.on{background:var(--red);border-color:var(--red)}
+.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.conf.sm{margin-top:6px}
+.conf button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:9px;padding:8px 0;font-size:13px;font-weight:700;font-family:inherit}
+.conf button.on{color:#fff;border-color:var(--redT);background:var(--redbg)}
+.conf button.on.k{background:var(--red);border-color:var(--red)}
+.cl{font-size:12px;color:var(--dim);margin-top:10px}
+.btn{display:block;width:100%;border:none;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:800;padding:15px;margin-top:18px;font-family:inherit}
+.btn:disabled{background:#4a3a3e;color:#9a8f93}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub)}
+.big{font-size:64px;font-weight:900;line-height:1;color:var(--redT)}
+.big small{font-size:22px;color:var(--tx);margin-left:2px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row .cell{flex:1;background:var(--card2);border-radius:12px;padding:12px}
+.row .cell b{display:block;font-size:24px;font-weight:900}
+.res{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.res:first-child{border-top:none}
+.tag{font-size:12px;font-weight:800;border-radius:7px;padding:2px 7px;flex:none;margin-top:1px}
+.t-ok{background:var(--okbg);color:var(--ok)}
+.t-loop{background:var(--redbg);color:var(--redT)}
+.t-no{background:#3a3034;color:#e9dfe3}
+.res .m{font-size:14px;color:var(--sub)}
+.res .m b{color:var(--tx)}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pt button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:12px;text-align:left;font-family:inherit}
+.pt button b{display:block;font-size:15.5px}
+.pt button span{font-size:12.5px;color:var(--dim)}
+.pt button.on{border-color:var(--red);background:var(--redbg)}
+.toast{margin-top:10px;font-size:14px;color:var(--sub);background:var(--card2);border-radius:10px;padding:10px 12px;display:none}
+.hw{padding:12px 0;border-top:1px solid var(--line)}
+.hw:first-of-type{border-top:none}
+.hw .q{font-size:14.5px;font-weight:700}
+.hw .q span{font-size:12px;font-weight:700;color:var(--redT);margin-left:4px}
+.hw .sc{font-size:13.5px;color:var(--sub);margin-top:3px}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.six button{border:1px solid var(--line);background:var(--card2);color:var(--sub);border-radius:9px;padding:6px 0 5px;font-family:inherit;font-size:10.5px;line-height:1.25;font-weight:600}
+.six button b{display:block;font-size:15px;color:var(--tx)}
+.six button.on{background:var(--red);border-color:var(--red);color:#fff}
+.six button.on b{color:#fff}
+.fb{font-size:13px;margin-top:6px;display:none}
+.fb.g{color:var(--ok)}.fb.b{color:var(--redT)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12.5px;color:var(--sub);margin-top:8px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .6s}
+.hide{display:none}
+.center{text-align:center}
+.foot{margin-top:28px;text-align:center;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 0. 시작 -->
+<section id="s0">
+  <div class="kick">REVIEW TEST · 체험판</div>
+  <h1>방금 들은 OT,<br>진짜 알고 있나?</h1>
+  <p class="sub">목요일부터 매 수업 시작할 때 보는 리뷰테스트를 미리 해봐요. 진짜 리뷰처럼 <b>답 + 확신도</b>를 같이 골라요.</p>
+  <div class="card">
+    <div class="dim">구성 (진짜 리뷰와 같아요)</div>
+    <div class="row">
+      <div class="cell"><b>1</b><span class="dim">개념 확인 · 소문항 4</span></div>
+      <div class="cell"><b>2·3</b><span class="dim">중</span></div>
+      <div class="cell"><b>4·5</b><span class="dim">중상</span></div>
+    </div>
+    <p class="cl">확신도: <b>확실</b> = 누가 물어봐도 설명 가능 · <b>애매</b> = 맞는 것 같긴 한데 · <b>찍음</b> = 모르는데 골랐다 · <b>안 풂</b> = 손 못 댐</p>
+  </div>
+  <button class="btn" onclick="go(1)">시작하기</button>
+  <p class="foot">체험판이라 기록은 남지 않아요. 마음 편히!</p>
+</section>
+
+<!-- 1. 문제 -->
+<section id="s1" class="hide">
+  <div class="kick">REVIEW TEST · 체험판</div>
+  <h2>OT 리뷰테스트</h2>
+  <div id="qs"></div>
+  <button class="btn" id="submit" disabled onclick="grade()">제출하기</button>
+  <p class="cl center" id="left"></p>
+</section>
+
+<!-- 2. 결과 -->
+<section id="s2" class="hide">
+  <div class="kick">RESULT</div>
+  <h2>채점 결과</h2>
+  <div class="card">
+    <div class="big" id="score">0<small>점</small></div>
+    <div class="row">
+      <div class="cell"><b id="sure">0</b><span class="dim">확실하게 맞힘</span></div>
+      <div class="cell"><b id="loop">0</b><span class="dim">루프로 가는 칸</span></div>
+    </div>
+    <p class="sub" id="msg"></p>
+  </div>
+  <div class="card" id="reslist"></div>
+  <div class="card">
+    <h2>오늘 퍼스널 트레이닝 옵션 고르기</h2>
+    <p class="dim" style="margin-top:4px">진짜 리뷰도 끝나면 이걸 골라요. 고른 옵션으로 그날 내 개별과제가 만들어져요.</p>
+    <div class="pt" id="pt">
+      <button data-v="중 집중"><b>중 집중</b><span>기본을 탄탄하게</span></button>
+      <button data-v="중상 집중"><b>중상 집중</b><span>실력이 갈리는 구간</span></button>
+      <button data-v="상 집중"><b>상 집중</b><span>최상위 도전</span></button>
+      <button data-v="추천"><b>추천</b><span>고민되면 이거</span></button>
+    </div>
+    <div class="toast" id="pttoast"></div>
+  </div>
+  <button class="btn" onclick="go(3)">다음: 과제 체크 체험</button>
+</section>
+
+<!-- 3. 과제 체크 -->
+<section id="s3" class="hide">
+  <div class="kick">HOMEWORK CHECK · 체험판</div>
+  <h2>과제 체크, 미리 해봐요</h2>
+  <p class="sub">집에서 과제를 다 풀고 해설까지 본 다음, 포털 <b>과제 탭</b>에서 문항마다 이렇게 체크해요. 아래 상황에 맞게 골라 보세요.</p>
+  <div class="card">
+    <div class="legend">
+      <span><b>①</b> 한 번에 맞힘</span><span><b>②</b> 틀렸다가 고쳐서</span>
+      <span><b>③</b> 해설 보고 이해</span><span><b>④</b> 질문해서 해결</span>
+      <span><b>⑤</b> 해설 봐도 모름</span><span><b>⑥</b> 안 풂</span>
+    </div>
+  </div>
+  <div class="card" id="hwlist"></div>
+  <button class="btn" id="hwbtn" disabled onclick="hwgrade()">체크 완료</button>
+  <div class="card hide" id="hwres">
+    <h2>이행률</h2>
+    <div class="big" id="rate" style="font-size:52px">0<small>%</small></div>
+    <div class="bar"><i id="ratebar" style="width:0"></i></div>
+    <p class="sub" id="hwmsg"></p>
+  </div>
+  <button class="btn hide" id="tolast" onclick="go(4)">마무리</button>
+</section>
+
+<!-- 4. 끝 -->
+<section id="s4" class="hide">
+  <div class="kick">TODAY</div>
+  <h1>체험 끝!<br>진짜는 오늘 밤부터.</h1>
+  <div class="card">
+    <div class="res"><span class="tag t-loop">오늘 밤</span><div class="m"><b>포털 → 오늘 탭 → CORE 루프</b><br>연습장에 풀고, 폰에 답 + 확신도</div></div>
+    <div class="res"><span class="tag t-no">목 17:30</span><div class="m"><b>과제 → 채점 → 오답 → 포털 체크</b><br>마감은 다음 수업 시작 30분 전</div></div>
+    <div class="res"><span class="tag t-ok">목 수업</span><div class="m"><b>첫 진짜 리뷰테스트</b><br>연습지 + 충전된 폰 준비</div></div>
+  </div>
+  <p class="sub center" style="margin-top:22px">100점에 확실 5개 나온 사람, 손 들어 볼까요? 🙂</p>
+  <button class="btn ghost" onclick="location.reload()">처음부터 다시</button>
+  <p class="foot">PILTOP 고등수학 · 수학은유강</p>
+</section>
+
+</div>
+<script>
+const CONF=['확실','애매','찍음','안 풂'];
+const Q=[
+ {lv:'개념',t:'OT 핵심 개념 — 맞으면 O, 틀리면 X',ox:[
+   ['찍어서 맞힌 문제도 맞힌 걸로 친다','X','찍어서 맞힌 건 맞힌 걸로 안 쳐요. 루프로 다시 와요.'],
+   ['집에 가면 CORE 루프를 과제보다 먼저 한다','O','순서는 CORE 루프 → 써킷 → 퍼스널.'],
+   ['과제 마감은 다음 수업 시작 30분 전이다','O','목요일 수업이면 17:30까지.'],
+   ['해설 봐도 모르겠으면 그냥 ⑥ 안 풂을 누른다','X','그럴 땐 ⑤! 조교쌤께 질문이 올라가요.']]},
+ {lv:'중',t:'유강쌤이 말한 "압도적인 실력"의 뜻은?',o:['선행을 남들보다 많이 나간 실력','시험 난이도에 흔들리지 않는 실력','문제를 1초 만에 찍는 실력','학원을 제일 오래 다닌 실력','쌤 몰래 숙제를 빼먹는 실력'],a:1,e:'쉬운 시험이든 어려운 시험이든 100점. 그게 압도적인 실력.'},
+ {lv:'중',t:'오늘 OT에서 빨간 화면에 크게 뜬 두 글자는?',o:['치킨','선행','의지','졸업','방학'],a:2,e:'지금 실력보다 중요한 것. 의지만 가지고 오세요.'},
+ {lv:'중상',t:'민수가 오늘 수업 끝나고 집에 도착했다. 가장 먼저 열어야 할 것은?',o:['유튜브 쇼츠 (딱 5분만…)','포털 오늘 탭의 CORE 루프','퍼스널 트레이닝 PDF','주간고사 예약 링크','침대'],a:1,e:'CORE 루프가 제일 먼저. 포털 → 오늘 탭.'},
+ {lv:'중상',t:'지수가 과제 7번을 해설까지 봤는데도 이해가 안 된다. 포털에 뭘 체크해야 할까?',o:['① 한 번에 (아무도 모르겠지…)','③ 해설 보고','⑤ 해설 봐도 모름','⑥ 안 풂','체크 안 하고 넘어간다'],a:2,e:'⑤를 누르면 조교쌤이 손풀이로 답해줘요. 솔직하게 누를수록 이득.'}
+];
+const st={ox:[null,null,null,null],oxc:[null,null,null,null],c:{},cc:{}};
+function go(n){document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('hide',i!==n));scrollTo(0,0)}
+function confHTML(key,sm){return `<div class="conf${sm?' sm':''}" data-k="${key}">`+CONF.map((c,i)=>`<button data-i="${i}" class="${i===0?'k':''}">${c}</button>`).join('')+'</div>'}
+function render(){
+  let h='';
+  Q.forEach((q,qi)=>{
+    h+=`<div class="card"><div class="qh"><span class="no">${qi+1}</span><span class="lv">${q.lv}</span></div><div class="qt">${q.t}</div>`;
+    if(q.ox){
+      h+='<div style="margin-top:6px">';
+      q.ox.forEach((x,xi)=>{h+=`<div style="padding:10px 0;border-top:${xi?'1px solid var(--line)':'none'}"><div class="ox" style="border:none;padding:0"><span class="s">${String.fromCharCode(97+xi)}. ${x[0]}</span><button data-ox="${xi}" data-v="O">O</button><button data-ox="${xi}" data-v="X">X</button></div>${confHTML('ox'+xi,true)}</div>`});
+      h+='</div>';
+    }else{
+      h+='<div class="opts">'+q.o.map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${'①②③④⑤'[oi]} ${o}</button>`).join('')+'</div>'+confHTML('q'+qi);
+    }
+    h+='</div>';
+  });
+  document.getElementById('qs').innerHTML=h;
+  document.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ox;st.ox[i]=b.dataset.v;document.querySelectorAll(`[data-ox="${i}"]`).forEach(x=>x.classList.toggle('on',x===b));check()});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=+b.dataset.q;st.c[q]=+b.dataset.o;document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x=>x.classList.toggle('on',x===b));check()});
+  document.querySelectorAll('.conf').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.k,i=+b.dataset.i;if(k.startsWith('ox'))st.oxc[+k.slice(2)]=i;else st.cc[+k.slice(1)]=i;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));check()}));
+  check();
+}
+function check(){
+  let need=0;
+  for(let i=0;i<4;i++){if(st.ox[i]===null&&st.oxc[i]!==3)need++;if(st.oxc[i]===null)need++}
+  for(let q=1;q<5;q++){if(st.c[q]===undefined&&st.cc[q]!==3)need++;if(st.cc[q]===undefined)need++}
+  document.getElementById('submit').disabled=need>0;
+  document.getElementById('left').textContent=need?`답과 확신도를 모두 골라야 제출돼요 · 남은 칸 ${need}개`:'다 골랐어요. 제출!';
+}
+function grade(){
+  let score=0,sure=0,loop=0,lines='';
+  // 개념
+  let okc=0;const sub=[];
+  Q[0].ox.forEach((x,i)=>{const right=st.ox[i]===x[1]&&st.oxc[i]!==3;const c=st.oxc[i];
+    if(right&&c!==2)okc++;
+    let tag,cls;
+    if(right&&c===0){tag='확실 정답';cls='t-ok';sure+=0}else if(right){tag='루프로';cls='t-loop';loop++}else{tag='오답 → 루프';cls='t-no';loop++}
+    sub.push(`<div class="res"><span class="tag ${cls}">${tag}</span><div class="m"><b>1-${String.fromCharCode(97+i)}</b> ${x[0]} → 정답 <b>${x[1]}</b><br>${x[2]}</div></div>`)});
+  score+=Math.round(20*okc/4);
+  const allSureC=Q[0].ox.every((x,i)=>st.ox[i]===x[1]&&st.oxc[i]===0); if(allSureC)sure++;
+  lines+=sub.join('');
+  for(let q=1;q<5;q++){const qq=Q[q];const c=st.cc[q];const right=st.c[q]===qq.a&&c!==3;if(right)score+=20;
+    let tag,cls;
+    if(right&&c===0){tag='확실 정답';cls='t-ok';sure++}else if(right){tag=c===2?'찍어서 정답 → 루프':'애매 정답 → 루프';cls='t-loop';loop++}else{tag='오답 → 루프';cls='t-no';loop++}
+    lines+=`<div class="res"><span class="tag ${cls}">${tag}</span><div class="m"><b>${q+1}번</b> 정답 ${'①②③④⑤'[qq.a]} ${qq.o[qq.a]}<br>${qq.e}</div></div>`}
+  document.getElementById('score').innerHTML=score+'<small>점</small>';
+  document.getElementById('sure').textContent=sure+' / 5';
+  document.getElementById('loop').textContent=loop;
+  document.getElementById('reslist').innerHTML=lines;
+  let m;
+  if(score===100&&loop===0)m='완벽해요. OT를 진짜로 들었군요. 목요일에도 이 기세로!';
+  else if(score>=80&&loop>0)m='점수는 높은데 루프로 가는 칸이 있어요. 맞혀도 애매하거나 찍었으면 다시 풀게 돼요. 이게 우리 반 방식이에요.';
+  else if(score>=60)m='나쁘지 않아요. 틀리거나 애매했던 건 진짜 리뷰였다면 오늘 밤 CORE 루프로 들어갔을 거예요.';
+  else m='괜찮아요, 지금 실력은 중요하지 않아요. 중요한 건 의지! 틀린 건 루프가 알 때까지 다시 데려와요.';
+  document.getElementById('msg').textContent=m;
+  go(2);
+}
+document.querySelectorAll('#pt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pt button').forEach(x=>x.classList.toggle('on',x===b));const t=document.getElementById('pttoast');t.style.display='block';t.textContent=`'${b.dataset.v}' 선택! 진짜 리뷰였다면 이 옵션으로 오늘 퍼스널 트레이닝이 만들어져요. (체험판이라 실제로 만들어지진 않아요)`});
+// 과제 체크
+const HW=[
+ {n:'1번',s:'처음 풀 때 바로 맞혔다',a:0},
+ {n:'2번',s:'채점해 보니 틀려서, 다시 풀어 맞혔다',a:1},
+ {n:'3번',s:'못 풀어서 해설을 보고 이해했다',a:2},
+ {n:'4번',s:'해설을 봐도 도저히 모르겠다',a:4},
+ {n:'5번',opt:true,s:'선택 문항인데 시간이 없어서 못 풀었다',a:5},
+];
+const LB=['한 번에','고쳐서','해설 보고','질문해서','해설 봐도<br>모름','안 풂'];
+const hs={};
+function hwRender(){
+  document.getElementById('hwlist').innerHTML=HW.map((h,i)=>`<div class="hw"><div class="q">${h.n}${h.opt?'<span>선택 문항</span>':''}</div><div class="sc">${h.s}</div><div class="six">`+LB.map((l,j)=>`<button data-h="${i}" data-j="${j}"><b>${'①②③④⑤⑥'[j]}</b>${l}</button>`).join('')+`</div><div class="fb" id="fb${i}"></div></div>`).join('');
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;hs[i]=+b.dataset.j;document.querySelectorAll(`[data-h="${i}"]`).forEach(x=>x.classList.toggle('on',x===b));document.getElementById('hwbtn').disabled=Object.keys(hs).length<HW.length});
+}
+function hwgrade(){
+  let right=0;
+  HW.forEach((h,i)=>{const fb=document.getElementById('fb'+i);fb.style.display='block';
+    if(hs[i]===h.a){right++;fb.className='fb g';fb.textContent=h.a===4?'정답! ⑤를 누르면 조교쌤께 질문이 올라가고, 손풀이 답변이 포털로 와요.':h.a===5?'정답! 선택 문항은 ⑥이어도 괜찮아요.':'정답!'}
+    else{fb.className='fb b';fb.textContent=`이 상황은 ${'①②③④⑤⑥'[h.a]} ${LB[h.a].replace('<br>',' ')}이에요.`+(h.a===4?' 모르는데 다른 걸 누르면 도움을 못 받아요.':'')}});
+  const req=HW.filter(h=>!h.opt);const done=req.filter((h,k)=>hs[HW.indexOf(h)]!==5).length;
+  const rate=Math.round(100*done/req.length);
+  document.getElementById('rate').innerHTML=rate+'<small>%</small>';
+  setTimeout(()=>document.getElementById('ratebar').style.width=rate+'%',50);
+  document.getElementById('hwmsg').innerHTML=`상황 맞히기 ${right} / ${HW.length}<br>이행률은 <b>필수 문항</b> 중 ①~⑤로 체크한 비율이에요. 필수 문항을 ⑥ 안 풂으로 두면 이행률이 깎이고, 선택 문항 ⑥은 상관없어요.`+(rate<100?'<br>이행률이 100%가 아니면 다음 날 오전 9시까지 클리닉을 예약해서 마저 해요.':'');
+  document.getElementById('hwres').classList.remove('hide');document.getElementById('tolast').classList.remove('hide');
+  document.getElementById('hwbtn').disabled=true;
+  document.getElementById('hwres').scrollIntoView({behavior:'smooth'});
+}
+render();hwRender();
+</script>
+</body></html>
