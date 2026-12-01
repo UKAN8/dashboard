@@ -1748,6 +1748,16 @@ function partsOf(d){
       +`<span class="t"><b>기말 범위 개념 진단</b><span class="dim"> 도함수의 활용~정적분 · 약 50분 · 이어서 하기 가능</span></span>`
       +`<a class="n mid" href="${E(durl)}" style="text-decoration:none;font-weight:600">시작 →</a></div></div>`;
   }
+  // (1201 유강) 용인고2 기말 미니 진단 — 기말이 도함수의 활용(1)부터라 고림고 범위에 없는 접선·롤/평균값 정리 환기. 김예훈·장유진만, 12/10 시험 전까지.
+  //    페이지 = _diag/diag3.html (build_diag.py --page diag3), 설문키 diag_m1tan_1201. 교사 화면 /dashboard/diag3/?admin
+  if(/^고2A/.test(String(d.학생.반||'').trim()) && ['김예훈','장유진'].includes(String(d.학생.이름||'').trim())
+     && Date.now() < new Date('2026-12-10T09:00:00+09:00').getTime()){
+    const tk=new URLSearchParams(location.search).get('t')||d.토큰||'';
+    const durl=`https://ukan.kr/dashboard/diag3/?t=${encodeURIComponent(tk)}`;
+    P.diag=`<div class="card" style="border-color:rgba(245,160,160,.6);background:rgba(245,160,160,.09)"><div class="row">`
+      +`<span class="t"><b>용인고 기말 미니 진단</b><span class="dim"> 접선 · 롤/평균값 정리 · 약 25분 · 최대한 빨리!</span></span>`
+      +`<a class="n mid" href="${E(durl)}" style="text-decoration:none;font-weight:600">시작 →</a></div></div>`+P.diag;
+  }
   // (1026 유강) 고1S 오늘 수업 설문 — 설문키 cls1026_1s. 10/29까지만 보인다.
   if(/^고1S/.test(String(d.학생.반||'').trim()) && Date.now() < new Date('2026-10-30T00:00:00+09:00').getTime()){
     const tk=new URLSearchParams(location.search).get('t')||d.토큰||'';
