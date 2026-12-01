@@ -2412,7 +2412,7 @@ function bookCard(d){
   if(!on) return '';
   const tk=QP.get('t')||d.토큰||'';
   return `<a class="card" href="/dashboard/me/book/?t=${encodeURIComponent(tk)}" style="display:block;text-decoration:none;color:inherit;border-color:rgba(234,144,144,.45);background:rgba(234,144,144,.07)">`
-    +`<div class="row"><span class="t"><b>교재 도우미</b><span class="dim"> CORE TRAINING 공통수학1</span></span><span class="n mid" style="font-weight:600;color:#EA9090">열기 →</span></div>`
+    +`<div class="row"><span class="t"><b>CORE GUIDE</b><span class="dim"> 교재 문항 풀이 · 공통수학1</span></span><span class="n mid" style="font-weight:600;color:#EA9090">열기 →</span></div>`
     +`<div class="dim" style="font-size:13px;margin-top:4px">막힌 문항 번호를 누르면 핵심 힌트 → 단계별 풀이 → 정답, 관련 개념까지</div></a>`;
 }
 function renderFinal(d,parts){
