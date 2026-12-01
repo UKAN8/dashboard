@@ -207,8 +207,8 @@ const sb = supabase.createClient(SB_URL, SB_ANON, LTKEY?{global:{headers:{'x-lt-
 let STU = [];
 const KEY = 'seat_y1a_v2';
 const COLS = ['A','B','C'];           // A = 창문 쪽, C = 에어컨 벽 쪽 (1201 유강 정정)
-const ROWS = [1,2,3,4,5];             // (1201 유강 정정) 5 = 맨 앞(교탁), 1 = 맨 뒤 — 자리 id 는 그대로 두고 표시만 바꿈
-const DEFAULT_OFF = ['C5b','B5a','A5b'];   // 1201 유강: 5행 1·4·5열 없음 (교탁 시점 화면 기준)
+const ROWS = [1,2,3,4,5];             // 1 = 맨 앞(교탁)
+const DEFAULT_OFF = ['C1b','B1a','A1b'];   // 1201 유강: 맨 앞줄(교탁 시점 화면 5행) 1·4·5열 책상 없음
 const ORG_ORDER = {재범:0, 은수:1, 중등:2, 기타:3, 신규:4, 임시:5};
 const ATT_ORDER = {o:0, l:1, '':2, x:3};
 const ATT_NAME = {o:'출석', l:'지각', x:'결석', '':'미체크'};
@@ -220,7 +220,7 @@ const TODAY_TXT = (d.getMonth()+1)+'/'+d.getDate()+'('+'일월화수목금토'[d
 
 let S = {seats:{}, att:{}, view:'front', hide:false, sort:[], extra:[], showWait:false, off:null};
 try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
-if(!Array.isArray(S.off)) S.off = DEFAULT_OFF.slice();
+if(!Array.isArray(S.off) || S.offVer!==2){ S.off = DEFAULT_OFF.slice(); S.offVer = 2; }   // 1201 앞뒤 정정 — 이전 기본값 덮어쓰기
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 let sel = null, quiz = false, edit = false, revealed = new Set(), called = new Set(), openDet = new Set(), dragSrc = null;
@@ -232,8 +232,8 @@ function byId(id){ return all().find(s => s.id===id); }
 function att(id){ return ((S.att[TODAY]||{})[id]) || ''; }
 function setAtt(id, v){ S.att[TODAY] = S.att[TODAY] || {}; if(v) S.att[TODAY][id]=v; else delete S.att[TODAY][id]; save(); render(); }
 function seatOf(id){ return Object.keys(S.seats).find(k => S.seats[k]===id) || null; }
-function seatLabel(k){ if(!k) return ''; const c = COLS.indexOf(k[0]); return ['창가','가운데','벽쪽'][c] + ' ' + (6 - +k[1]) + '번째 줄'; }
-function seatOrder(k){ return k ? ((5 - +k[1])*10 + COLS.indexOf(k[0])*2 + (k[2]==='a'?0:1)) : 999; }
+function seatLabel(k){ if(!k) return ''; const c = COLS.indexOf(k[0]); return ['창가','가운데','벽쪽'][c] + ' ' + k[1] + '번째 줄'; }
+function seatOrder(k){ return k ? (ROWS.indexOf(+k[1])*10 + COLS.indexOf(k[0])*2 + (k[2]==='a'?0:1)) : 999; }
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1600); }
 const fmtD = t => { if(!t) return ''; const x=new Date(t); return (x.getMonth()+1)+'/'+x.getDate(); };
 
@@ -422,18 +422,18 @@ function seatHtml(k){
   </div>`;
 }
 function renderMap(){
-  const front = S.view==='front';     // 기본 = 뒤에서 보기(사진 방향): 앞(교탁)이 위, 왼쪽 에어컨 · 다른 쪽 = 교탁에서 보기
+  const front = S.view==='front';     // 교탁에서 보기: 앞줄이 아래, 좌우 반전
   const cols = front ? COLS.slice().reverse() : COLS;
   const rows = front ? ROWS.slice().reverse() : ROWS;
   const pair = front ? ['b','a'] : ['a','b'];
   $('grid').innerHTML = cols.map(c => '<div class="col">' + rows.map(r =>
     '<div class="tbl">' + pair.map(p => seatHtml(c+r+p)).join('') + '</div>').join('') + '</div>').join('');
   const fr = '<div class="edge front">앞 · 교탁 · 카메라</div>', bk = '<div class="edge">뒤</div>';
-  $('edgeTop').innerHTML = front ? fr : bk;
-  $('edgeBot').innerHTML = front ? bk : fr;
+  $('edgeTop').innerHTML = front ? bk : fr;
+  $('edgeBot').innerHTML = front ? fr : bk;
   $('sideL').textContent = front ? '에어컨 벽 쪽' : '창문 쪽';
   $('sideR').textContent = front ? '창문 쪽' : '에어컨 벽 쪽';
-  $('bView').textContent = front ? '시점: 뒤에서' : '시점: 교탁에서';
+  $('bView').textContent = front ? '시점: 교탁에서' : '시점: 뒤에서';
   $('hint').textContent = edit ? '책상 편집 중 — 누르면 없앰/되살림 (빨간 점선 = 없는 자리)' : '빈자리 눌러 학생 앉히기 · 앉은 자리 누르면 학생 카드';
 }
 $('grid').addEventListener('click', e => {
