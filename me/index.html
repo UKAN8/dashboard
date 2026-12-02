@@ -2409,7 +2409,7 @@ function foldBtn(id,label){
 // (1201 유강) OT 리뷰테스트 체험 — 예비고1 반만, 첫 진짜 리뷰(12/3 목 18시) 전까지. 페이지 = /dashboard/me/ot/ (_ot/index.html, build_portal 이 같이 배포)
 function otCard(d){
   const bn=String(d.학생.반||'').trim();
-  if(!(QP.get('ot')==='1'||(/^예비/.test(bn)&&Date.now()<new Date('2026-12-03T18:00:00+09:00').getTime()))) return '';
+  if(QP.get('ot')!=='1') return '';   // (1202 유강 "리뷰테스트 체험카드는 꺼주고") 기본 꺼짐 — 미리보기 = 주소 뒤 &ot=1
   return `<a class="card" href="/dashboard/me/ot/" style="display:block;text-decoration:none;color:inherit;border-color:rgba(234,144,144,.55);background:rgba(234,144,144,.09)">`
     +`<div class="row"><span class="t"><b>OT 리뷰테스트 체험</b><span class="dim"> 5분</span></span><span class="n mid" style="font-weight:600;color:#EA9090">시작 →</span></div>`
     +`<div class="dim" style="font-size:13px;margin-top:4px">방금 들은 OT, 진짜 알고 있나? 리뷰테스트 + 과제 체크를 미리 해봐요</div></a>`;
