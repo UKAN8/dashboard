@@ -1871,7 +1871,12 @@ const qaKey = r => { const a = r.hw_assign || {}, it = a.세트키 ? QA.items[a.
   return qid ? (a.과목 || '?') + ':' + qid : ('a' + r.assign_id + '#' + r.번호); };
 function qaPdf(r) {
   const a = r.hw_assign || {}; if (a.판 && QA.pan[a.판]) return QA.pan[a.판];
-  const lr = ((QA.lib || {}).정규 || []).find(x => x.반 === (a.반 || r.반) && x.날짜 === a.날짜 && x.써킷); if (!lr) return [];
+  const lr = ((QA.lib || {}).정규 || []).find(x => x.반 === (a.반 || r.반) && x.날짜 === a.날짜 && x.써킷);
+  if (!lr) {   // (1203 예비고1A "PDF 를 찾을 수 없습니다") 써킷 v4 — 진도표 밖 반도 세트(과목·단원·DAY)로 찾는다. lib.json 써킷v4 = build_lib circuit_v4()
+    const s = a.세트키 && QA.sets[a.세트키], c = s && ((QA.lib || {}).써킷v4 || {})[`${s.과목}|${s.단원코드}|${s.DAY}`]; if (!c) return [];
+    const pg4 = k => { const m = (c.쪽 || {})[k] || {}; return m[r.번호] || null; };
+    return ['문제', '해설'].filter(k => c[k]).map(k => ({ k, url: 'https://ukan.kr/mathis-lib/' + c[k] + (pg4(k) ? '#page=' + pg4(k) : ''), p: pg4(k) }));
+  }
   const pg = k => { const m = ((lr.써킷.쪽 || {})[k]) || {}; if (m[r.번호]) return m[r.번호]; const lo = Object.keys(m).map(Number).filter(n => n < r.번호).sort((x, y) => y - x)[0]; return lo != null ? m[lo] : null; };
   return ['문제', '해설'].filter(k => lr.써킷[k]).map(k => ({ k, url: 'https://ukan.kr/mathis-lib/' + lr.써킷[k] + (pg(k) ? '#page=' + pg(k) : ''), p: pg(k) }));
 }
