@@ -1760,7 +1760,8 @@ const PR = (() => {
     const isReplay = p => /^리플레이/.test(String(p.시험지명 || ''));
     const PT = g.PT || [];
     const rp = PT.find(p => isReplay(p) && ptLinks(p).length);
-    if (rp) rows.push(`<div class="row"><span>리플레이 트레이닝 <span class="dim">기출 오답 모음${rp.날짜 ? ` · ${dfmt(rp.날짜)} 갱신` : ''}</span></span><span class="rp">${ptLinks(rp).join('')}</span></div>`);
+    /* (1203) 「리플레이 트레이닝」은 이제 '오늘' 탭의 셀프 출제(써킷·개별과제·기말 모의 오답) 이름 — 예전 수동 누적본은 '기출 오답 누적본'으로 */
+    if (rp) rows.push(`<div class="row"><span>기출 오답 누적본 <span class="dim">예전 리플레이${rp.날짜 ? ` · ${dfmt(rp.날짜)} 갱신` : ''}</span></span><span class="rp">${ptLinks(rp).join('')}</span></div>`);
     PT.filter(p => !isReplay(p)).slice(0, 3).forEach(p => {
       const links = ptLinks(p);
       if (!links.length) return;
@@ -5608,6 +5609,21 @@ async function loadAuto(cls,day){
     if(!data)return;
     AUTOB=data;(data['학생']||[]).forEach(r=>AUTO[r['학생ID']]=r);
   }catch(e){console.warn('console_auto',e);}
+  finally{await loadReview2(cls,day);}   // console_auto 가 비어도(early return) v2 리뷰는 채운다
+}
+/* (1203 유강 "리뷰테스트 점수는 왜 안 보여") 리뷰 v2(P19, 예비고1A~) 결과는 review2 표(schema_v101)에 따로 있다.
+   console_auto 는 옛 mastery_log(모드 '리뷰')만 세는데, v2 는 틀린 칸만 거기로 보내서 '0점 (0/1)'·'리뷰 —' 로 보였다.
+   review2 행이 있는 학생은 그 점수(100점 → 10점 환산)로 덮는다. 표가 없거나 못 읽으면 조용히 옛 값. */
+async function loadReview2(cls,day){
+  try{
+    const {data,error}=await sb.from('review2').select('학생ID,점수,실정답,정오').eq('반',cls).eq('날짜',day);
+    if(error||!data)return;
+    data.forEach(x=>{
+      const o=x['정오']||{}, ks=Object.keys(o), n=ks.length, bad=ks.filter(k=>o[k]===false).length;
+      const id=x['학생ID'];AUTO[id]=AUTO[id]||{};
+      AUTO[id]['리뷰']={v2:true,s10:Math.round(Number(x['점수']||0))/10,n:n,ok:(x['실정답']==null?n-bad:x['실정답']),bad:bad};
+    });
+  }catch(e){console.warn('review2',e);}
 }
 /* (1202) day 다음의 그 반 수업일 {date,dow} — 14일 안 */
 function nextClassDay(tt,day){
@@ -5653,8 +5669,8 @@ function autoReview(id){const a=AUTO[id];return (!isGT()&&a&&a['리뷰'])?a['리
 /* 리뷰 만점 = 오늘 반에서 가장 많이 푼 문항 수(A안 7). 문항 칸을 쓰면 그 칸 수×2. */
 /* (1021 유강) 리뷰테스트 점수는 10점 만점으로 환산 — 확실 정답 ÷ 그날 반 리뷰 문항 수 × 10, 소수 한 자리.
    문항 수 = 오늘 그 반에서 가장 많이 푼 학생의 문항 수(A안 7, 유형이 덜 열린 날은 5 등). 개념을 놓쳐 일찍 끝난 학생도 같은 수로 나눈다. */
-function reviewN(){return Math.max(0,...Object.values(AUTO).map(a=>(a['리뷰']&&a['리뷰'].n)||0))||7;}
-function reviewScore(r){const N=reviewN();return r?Math.round(Math.min(r.ok,N)/N*100)/10:null;}
+function reviewN(r){if(r&&r.v2)return r.n;return Math.max(0,...Object.values(AUTO).map(a=>(a['리뷰']&&!a['리뷰'].v2&&a['리뷰'].n)||0))||7;}
+function reviewScore(r){if(r&&r.v2)return r.s10;const N=reviewN();return r?Math.round(Math.min(r.ok,N)/N*100)/10:null;}
 function autoReviewFull(){return Object.values(AUTO).some(a=>a['리뷰'])?10:0;}
 function reviewFull(){const nq=Math.max(0,parseInt($('c_nq').value)||0);return nq?nq*2:autoReviewFull();}
 /* (1022) 루프 '한 날 / 지난 날' 의 분모 — 반 루프 시작일(console_loop_start)과 새 체계 시작일 중 늦은 날부터 오늘까지, 최대 7.
@@ -5669,7 +5685,8 @@ function autoLine(id){
   const out=[],B=AUTOB&&AUTOB['묶음'];
   if(!isGT()){
     const r=a['리뷰'];
-    out.push(r?`<span class="ac ${r.ok>=Math.ceil(r.n*0.7)?'ok':r.ok*2<r.n?'bad':''}" title="오늘 리뷰테스트 — 10점 환산 (확실히 맞힌 문항 / 반 리뷰 문항 수, 문항별 첫 시도) · 푼 문항 ${r.n}">리뷰 ${reviewScore(r).toFixed(1)}점 (${r.ok}/${reviewN()})</span>`
+    out.push(r&&r.v2?`<span class="ac ${r.s10>=7?'ok':r.s10<5?'bad':''}" title="오늘 리뷰테스트 v2 — 폰 채점 점수 10점 환산 · 확실 정답 ${r.ok}/${r.n} · 틀림 ${r.bad}">리뷰 ${r.s10.toFixed(1)}점 (${r.ok}/${r.n})</span>`
+             :r?`<span class="ac ${r.ok>=Math.ceil(r.n*0.7)?'ok':r.ok*2<r.n?'bad':''}" title="오늘 리뷰테스트 — 10점 환산 (확실히 맞힌 문항 / 반 리뷰 문항 수, 문항별 첫 시도) · 푼 문항 ${r.n}">리뷰 ${reviewScore(r).toFixed(1)}점 (${r.ok}/${reviewN()})</span>`
              :`<span class="ac none" title="오늘 리뷰테스트 기록 없음">리뷰 —</span>`);
   }
   if(NOCLASS)out.push(`<span class="ac none" title="이 반은 이 날 수업이 없다 — 과제 이행은 다음 수업일 기준으로 센다">과제 — (수업 없는 날)</span>`);
@@ -5736,7 +5753,7 @@ function applyAuto(){
     const v10a=r?reviewScore(r).toFixed(1):'';
     if(sc&&r&&!c.classList.contains('na')&&sc.dataset.manual!=='1'&&sc.value.trim()!==v10a&&!(Math.max(0,parseInt($('c_nq').value)||0))){
       const v10=reviewScore(r);
-      sc.value=v10.toFixed(1);sc.classList.add('autov');sc.title='리뷰테스트 자동값 — 10점 환산 (확실 정답 '+r.ok+'/'+reviewN()+')';
+      sc.value=v10.toFixed(1);sc.classList.add('autov');sc.title=r.v2?'리뷰테스트 v2 자동값 — 폰 채점 점수 10점 환산 (확실 정답 '+r.ok+'/'+r.n+')':'리뷰테스트 자동값 — 10점 환산 (확실 정답 '+r.ok+'/'+reviewN()+')';
       const sm=c.querySelector('.sum');if(sm)sm.textContent=v10.toFixed(1);
       put=true;
     }
