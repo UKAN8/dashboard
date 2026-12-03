@@ -64,7 +64,7 @@ h3.wr-sec{font-size:14px;margin:22px 0 8px;color:var(--tx2)} h3.wr-sec small{fon
 <body>
 <header>
   <span class="brand">수학은유강</span><span class="t">학생 자료실</span>
-  <span class="tabs"><button class="tab" data-m="stu">학생별</button><button class="tab" data-m="lib">써킷·교재·기출</button><button class="tab" data-m="grp">반·날짜별 과제</button><button class="tab" data-m="wr">오답 트레이닝</button></span>
+  <span class="tabs"><button class="tab" data-m="stu">학생별</button><button class="tab" data-m="lib">써킷·교재·기출</button><button class="tab" data-m="grp">반·날짜별 과제</button><button class="tab" data-m="wr">리플레이 트레이닝</button></span>
   <span class="ctl" id="ctl-grp"><select id="grp"></select></span>
   <span class="ctl" id="ctl-stu" hidden><select id="sban"></select> <select id="sstu"></select></span>
   <span class="ctl" id="ctl-lib" hidden><select id="lban"></select>
@@ -81,7 +81,7 @@ h3.wr-sec{font-size:14px;margin:22px 0 8px;color:var(--tx2)} h3.wr-sec small{fon
   <div class="right" id="right"><div class="empty">이름 옆 [보기] 를 누르면 여기서 미리 본다</div></div>
 </div>
 <script>
-/* ───────── (1115 P13) 오답 트레이닝 — 원장 계산 · 출제 패널 · 내 자료(결과 체크) · 기록 ─────────
+/* ───────── (1115 P13 · 1203 이름 「리플레이 트레이닝」) 오답 트레이닝 — 원장 계산 · 출제 패널 · 내 자료(결과 체크) · 기록 ─────────
  * 정본: 00_대시보드/_wr/wr_panel.js — 포털(build_portal.py)과 학생 자료실(build_files.py)이 빌드 때 그대로 끼워 넣는다.
  * 유강 1114: "학생별로 본인이 원하는 수준의 오답을 출제 · 다 풀면 결과 체크 · 보완과제/오답자료로 처리한 건 덮어쓰지 말고 따로 기록 ·
  *            다양한 선택지 · 예상 문항수 · 프리셋". 자율(마감·알림·이행률 없음).
@@ -93,6 +93,9 @@ h3.wr-sec{font-size:14px;margin:22px 0 8px;color:var(--tx2)} h3.wr-sec small{fon
  *    ③ 클리닉 보완 체크(hw_fix) ④ 오답 트레이닝 결과 체크(wr_retry, 원문항만 — 비슷한 문제는 단계에 안 넣는다)
  *  · 한 번에 맞음 = 회복 1회. ③해설 보고·④질문·⑤모름 = 또 틀림(연속 회복이 끊긴다). ②고쳐서 = 그대로.
  *  · 졸업 = 한 번에 맞음 2번 연속, 첫 회복과 3일 이상 간격.
+ *  (1203 유강 "기출테스트 본 것도 추가 … 중간 말고 기말만" · "리플레이 트레이닝으로 변경") 기말 모의테스트 오답도 원장에 넣는다 — 서버 v107 '모의' 칸.
+ *  · 한 줄 = v2 원본 id(v2-g1f-구성고25-07, v2bank/mock). 모의 개별과제에 원본으로 다시 나온 같은 id 의 과제 체크는 '다시 푼 기록'으로 붙는다.
+ *  · 틀림(정오 false, 안풂 포함) = 기말 틀림(gw) · 맞았지만 자평 찍음·애매 = 기말 찍음·애매(gg). 범위 밖 문항은 뺀다.
  */
 var WR = (function () {
   'use strict';
@@ -100,16 +103,19 @@ var WR = (function () {
   var LVR = { '하': 1, '기본': 1, '중': 2, '중상': 3, '상': 4, '최상': 5 };
   var MIN = { '하': 1, '기본': 1, '중': 2, '중상': 3, '상': 5, '최상': 7 };
   var LVG = function (lv) { return lv === '기본' ? '하' : lv === '최상' ? '상' : (LVR[lv] ? lv : '중'); };
-  var KIND = { '2': '② 고쳐서', '3': '③ 해설 보고', '4': '④ 질문해서', '5': '⑤ 모름', easy: '쉬운데 틀림' };
+  var KIND = { '2': '② 고쳐서', '3': '③ 해설 보고', '4': '④ 질문해서', '5': '⑤ 모름', easy: '쉬운데 틀림', gw: '기말 모의 틀림', gg: '기말 모의 찍음·애매' };
+  var LVW = { 1: '하', 2: '중', 3: '중상', 4: '상', 5: '최상' };
+  var MKSRC = '기말 모의';
   var STAGES = ['미처리', '또 틀림', '1회 회복', '졸업'];
   var ST = { 1: ['①', '한 번에 맞음'], 2: ['②', '고쳐서 맞음'], 3: ['③', '해설 보고 이해'], 5: ['⑤', '여전히 모름'], 7: ['⑦', '문항 오류'] };
   var DAY = 86400;
-  var BASE = { src: ['써킷', '개별과제'], kinds: ['3', '4', '5'], stages: ['미처리', '또 틀림'], period: '14', units: [], types: [],
+  var BASE = { src: ['써킷', '개별과제', '기말 모의'], kinds: ['3', '4', '5', 'gw', 'gg'], stages: ['미처리', '또 틀림'], period: '14', units: [], types: [],
     levels: ['하', '중', '중상', '상'], ans: false, sim: false, order: 'easy', dens: 2, hands: true, cap: 20 };
   var PRESETS = [
-    { 이름: '이번 주 털기', 설명: '최근 7일 ③④⑤', f: { period: '7', cap: 20 } },
+    { 이름: '이번 주 털기', 설명: '최근 7일 ③④⑤ · 기말 모의 오답', f: { period: '7', cap: 20 } },
+    { 이름: '기말 모의 오답만', 설명: '기말 모의테스트에서 틀린·찍은 문항', f: { src: ['기말 모의'], period: 'all', cap: 20 } },
     { 이름: '기말 직전 총정리', 설명: '이번 학기 ③④⑤ · 단원순', f: { period: 'all', order: 'unit', cap: 40 } },
-    { 이름: '또 틀린 것만', 설명: '다시 풀었는데 또 틀린 문항', f: { period: 'all', kinds: ['2', '3', '4', '5', 'easy'], stages: ['또 틀림'], cap: 30 } },
+    { 이름: '또 틀린 것만', 설명: '다시 풀었는데 또 틀린 문항', f: { period: 'all', kinds: ['2', '3', '4', '5', 'easy', 'gw', 'gg'], stages: ['또 틀림'], cap: 30 } },
     { 이름: '모르는 것 집중', 설명: '④⑤ + 조교쌤 손풀이', f: { period: 'all', kinds: ['4', '5'], stages: ['미처리', '또 틀림', '1회 회복'], hands: true, cap: 20 } },
     { 이름: '실수 잡기', 설명: '② 고쳐서 + 쉬운데 틀림', f: { period: '14', kinds: ['2', 'easy'], order: 'mix', cap: 20 } },
     { 이름: '가볍게 10문제', 설명: '중요한 것부터 10개', f: { period: '14', cap: 10 } }
@@ -129,11 +135,13 @@ var WR = (function () {
     (P.답 || []).forEach(function (x) { if (x[2]) ans[x[2]] = (ans[x[2]] || 0) + 1; });
     (P.보완 || []).forEach(function (x) { (fix[x[0]] = fix[x[0]] || []).push({ st: x[3], t: x[4], src: '클리닉 보완' }); });
     (P.다시 || []).forEach(function (x) {
-      var e = { st: x[5], t: x[7], src: '오답 트레이닝', pan: x[0] };
+      var e = { st: x[5], t: x[7], src: '리플레이 트레이닝', pan: x[0] };
       if (x[4]) (sims[x[3]] = sims[x[3]] || []).push(e); else (re[x[3]] = re[x[3]] || []).push(e);
     });
-    var out = [];
+    var out = [], MK = {};
+    mockRows(P).forEach(function (m) { MK[m.q] = m; });
     Object.keys(by).forEach(function (q) {
+      if (MK[q]) return;                                   // 기말 모의 원본이 과제로 다시 나온 것 — 아래 모의 줄의 다시 푼 기록
       var rs = by[q], oi = -1, i;
       var bad = function (r) { return [r.s0, r.s].filter(function (v) { return v >= 2 && v <= 5; }); };
       for (i = 0; i < rs.length; i++) if (bad(rs[i]).length) { oi = i; break; }
@@ -144,18 +152,51 @@ var WR = (function () {
       rs.slice(oi + 1).forEach(function (r) { var st = r.s0 || r.s; if (st >= 1 && st <= 5) ev.push({ st: st, t: r.t0, src: r.ind ? '개별과제' : '써킷' }); });
       (fix[q] || []).forEach(function (e) { ev.push(e); });
       (re[q] || []).forEach(function (e) { ev.push(e); });
-      ev.sort(function (a, b) { return a.t - b.t; });
-      var streak = 0, first = 0, grad = false, fail = false;
-      ev.forEach(function (e) {
-        if (e.st === 1) { if (!streak) first = e.t; streak++; fail = false; if (streak >= 2 && e.t - first >= 3 * DAY) grad = true; }
-        else if (e.st >= 3) { streak = 0; grad = false; fail = true; }
-      });
+      var stg = stageOf(ev);
       var info = rs.filter(function (r) { return r.u; }).pop() || o;
       var rr = !o.ind ? rate[o.aid + ':' + o.no] : null;
       out.push({ q: q, unit: info.unit || o.unit, u: info.u, lv: info.lv || o.lv, k: info.th != null ? (info.unit || o.unit) + '-T' + ('0' + info.th).slice(-2) : '',
         d: String(o.d || ''), src: o.ind ? '개별과제' : '써킷', worst: worst, easy: info.lv === '하' || info.lv === '기본',
-        stage: grad ? '졸업' : fail ? '또 틀림' : streak >= 1 ? '1회 회복' : '미처리', ev: ev, sim: sims[q] || [],
+        stage: stg, ev: ev, sim: sims[q] || [],
         tries: (re[q] || []).length, ans: !!ans[q], rate: rr });
+    });
+    Object.keys(MK).forEach(function (q) {
+      var m = MK[q], ev = [];
+      (by[q] || []).forEach(function (r) { var st = r.s0 || r.s; if (st >= 1 && st <= 5) ev.push({ st: st, t: r.t0, src: r.ind ? '개별과제' : '써킷' }); });
+      (fix[q] || []).forEach(function (e) { ev.push(e); });
+      (re[q] || []).forEach(function (e) { ev.push(e); });
+      out.push({ q: q, unit: m.unit, u: m.exName, lv: m.lv, k: '', label: m.exName + ' ' + m.no + '번', d: m.d, src: MKSRC, worst: m.kind,
+        easy: false, mk: true, stage: stageOf(ev), ev: ev, sim: sims[q] || [], tries: (re[q] || []).length, ans: !!ans[q], rate: null });
+    });
+    return out;
+  }
+  function stageOf(ev) {
+    ev.sort(function (a, b) { return a.t - b.t; });
+    var streak = 0, first = 0, grad = false, fail = false;
+    ev.forEach(function (e) {
+      if (e.st === 1) { if (!streak) first = e.t; streak++; fail = false; if (streak >= 2 && e.t - first >= 3 * DAY) grad = true; }
+      else if (e.st >= 3) { streak = 0; grad = false; fail = true; }
+    });
+    return grad ? '졸업' : fail ? '또 틀림' : streak >= 1 ? '1회 회복' : '미처리';
+  }
+  /* 기말 모의테스트 원재료 → 문항별 오답.  모의 = [날짜, 시험지명, v2 접두, 정오{번호:bool}, 답{번호:{a,c}}, 문항[[번호, d, 단원, 범위밖]]] */
+  function mkName(ex) { return String(ex || '').replace(/_(20\d\d)_(\d)_기말.*$/, ' 기말').replace(/_/g, ' '); }
+  function mockRows(P) {
+    var last = {}, out = [];
+    (P.모의 || []).forEach(function (r) { if (r && r[1] && r[2]) last[r[1]] = r; });   // 시간순 — 같은 시험지는 마지막 응시만
+    Object.keys(last).forEach(function (ex) {
+      var r = last[ex], ok = r[3] || {}, ans = r[4] || {}, meta = {};
+      (r[5] || []).forEach(function (x) { if (x) meta[String(x[0])] = x; });
+      Object.keys(ok).forEach(function (no) {
+        if (!/^\d+$/.test(no)) return;
+        var mt = meta[no] || [], c = String((ans[no] || {}).c || '').replace(/\s/g, ''), kind = null;
+        if (mt[3]) return;                                 // 범위 밖
+        if (ok[no] === false) kind = 'gw';
+        else if (ok[no] === true && (c === '찍음' || c === '애매')) kind = 'gg';
+        if (!kind) return;
+        out.push({ q: r[2] + '-' + ('0' + (+no)).slice(-2), no: +no, exName: mkName(ex), d: String(r[0] || ''), kind: kind,
+          lv: LVW[+mt[1]] || '', unit: mt[2] || '기말' });
+      });
     });
     return out;
   }
@@ -174,7 +215,8 @@ var WR = (function () {
       return true;
     });
   }
-  function prio(x) { return (x.stage === '또 틀림' ? 0 : 10) + ({ 5: 0, 4: 1, 3: 2 }[x.worst] != null ? { 5: 0, 4: 1, 3: 2 }[x.worst] : (x.easy ? 3 : 4)); }
+  var PRIO = { 5: 0, 4: 1, gw: 1, 3: 2, gg: 3 };
+  function prio(x) { return (x.stage === '또 틀림' ? 0 : 10) + (PRIO[x.worst] != null ? PRIO[x.worst] : (x.easy ? 3 : 4)); }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function pick(L, f, seed) {
     var all = match(L, f);
@@ -188,6 +230,7 @@ var WR = (function () {
     return { all: all, got: got, n: got.length * per, mins: mins, cnt: cnt, cut: all.length > got.length };
   }
   function unitName(P, k) {
+    if (k === '기말') return '기말 모의';
     var m = (P && P.단원명) || {}, n = m[k];
     if (!n && /^\d{4}$/.test(k)) { var a = m[k.slice(0, 2)], b = m[k.slice(2)]; n = a && b ? a.replace(/함수$/, '') + '·' + b : (a || b); }
     return n ? String(n).replace(/^\d+\s*/, '') : k + '단원';
@@ -241,7 +284,7 @@ var WR = (function () {
       '.wr .s1,.wr i.k1{background:rgba(126,224,163,.32)!important;border-color:rgba(126,224,163,.6)!important;color:#e6fff0!important}',
       '.wr .s2,.wr i.k2{background:rgba(126,224,163,.12)!important;border-color:rgba(126,224,163,.7)!important;border-style:dashed!important;color:#c8f0da!important}',
       '.wr .s3,.wr i.k3{background:rgba(232,197,106,.3)!important;border-color:rgba(232,197,106,.6)!important;color:#fff3d6!important}',
-      '.wr .s5,.wr i.k5{background:rgba(255,92,138,.4)!important;border-color:rgba(255,92,138,.75)!important;color:#fff0f4!important}',
+      '.wr .s5,.wr i.k5{background:rgba(255,166,92,.32)!important;border-color:rgba(255,166,92,.7)!important;color:#fff0e3!important}',
       '.wr .s7,.wr i.k7{background:rgba(180,140,255,.3)!important;border-color:rgba(180,140,255,.7)!important;color:#efe6ff!important}',
       '.wr .wr-bar{display:grid;grid-template-columns:7em 1fr 3.4em;gap:8px;align-items:center;font-size:13px;margin:6px 0}',
       '.wr .wr-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,92,138,.55)}.wr .wr-bar i.g{background:rgba(126,224,163,.55)}',
@@ -283,7 +326,7 @@ var WR = (function () {
       return '<div class="wr-card"><div class="wr-h" style="margin-top:0">' + (mine ? '내가 만든 자료' : '이 학생 자료') + '</div>' + J.slice(0, 12).map(function (j, ji) {
         var when = String(j.요청 || '').slice(5, 10).replace('-', '/');
         var comp = Array.isArray(j.구성) ? j.구성 : [], ck = j.체크 || {}, done = Object.keys(ck).length;
-        var head = '<div class="t"><b>' + E(j.프리셋 || '오답 트레이닝') + ' <span>No.' + j.id + '</span></b><span>' + when
+        var head = '<div class="t"><b>' + E(j.프리셋 || '리플레이 트레이닝') + ' <span>No.' + j.id + '</span></b><span>' + when
           + (j.만든이 && j.만든이 !== '학생' ? ' · 조교 제작' + (j.포털 === false ? '(조교만)' : '') : '') + '</span></div>';
         if (j.상태 === '요청' || j.상태 === '처리중') return '<div class="wr-item">' + head + '<div class="wr-msg">만드는 중이에요… 보통 3~10분 걸려요. 이 화면은 저절로 새로고침돼요.</div></div>';
         if (j.상태 === '실패') return '<div class="wr-item">' + head + '<div class="wr-msg bad">만들지 못했어요' + (opt.mode === 'staff' ? ': ' + E(String(j.메시지 || '').slice(0, 160)) : '. 다른 조합으로 다시 만들어 주세요.') + '</div></div>';
@@ -312,11 +355,12 @@ var WR = (function () {
         + mine.map(function (p) { return '<button type="button" data-mypre="' + E(p.이름) + '" class="mine ' + (S.preset === p.이름 ? 'on' : '') + '"><b>' + E(p.이름) + '</b><small>내 프리셋 · 길게 누르면 지우기</small></button>'; }).join('') + '</div>';
       var kc = {}; Object.keys(KIND).forEach(function (k) { kc[k] = match(L, withMerge(f, { kinds: [k] })).length; });
       var sc = {}; STAGES.forEach(function (s) { sc[s] = match(L, withMerge(f, { stages: [s] })).length; });
+      var srcCnt = {}; ['써킷', '개별과제', '기말 모의'].forEach(function (s) { srcCnt[s] = match(L, withMerge(f, { src: [s] })).length; });
       var detail = '<button type="button" class="wr-fold" data-fold="1"><span>직접 고르기</span><span>' + (S.foldOpen ? '접기 ⌃' : '펼치기 ⌄') + '</span></button><div class="wr-fb' + (S.foldOpen ? ' open' : '') + '">'
-        + '<div class="wr-h">오답 종류</div>' + chips('kinds', ['2', '3', '4', '5', 'easy'], KIND, true, kc)
+        + '<div class="wr-h">오답 종류</div>' + chips('kinds', ['2', '3', '4', '5', 'easy', 'gw', 'gg'], KIND, true, kc)
         + '<div class="wr-h">처리 상태</div>' + chips('stages', STAGES, null, true, sc)
         + '<div class="wr-h">기간</div>' + chips('period', ['7', '14', '30', 'all'], { 7: '최근 1주', 14: '최근 2주', 30: '최근 한 달', all: '이번 학기 전체' }, false)
-        + '<div class="wr-h">출처</div>' + chips('src', ['써킷', '개별과제'], { 써킷: '써킷 공통과제', 개별과제: '개별과제' }, true)
+        + '<div class="wr-h">출처</div>' + chips('src', ['써킷', '개별과제', '기말 모의'], { 써킷: '써킷 공통과제', 개별과제: '개별과제', '기말 모의': '기말 모의테스트' }, true, srcCnt)
         + (unitKeys.length > 1 ? '<div class="wr-h">단원 <small style="font-weight:400;color:var(--wr-dim)">안 고르면 전부</small></div>' + chips('units', unitKeys, unitLabels(unitKeys), true, units) : '')
         + (Object.keys(types).length ? '<div class="wr-h">유형 <small style="font-weight:400;color:var(--wr-dim)">안 고르면 전부</small></div><div class="wr-chips">' + Object.keys(types).sort(function (a, b) { return types[b].n - types[a].n; }).slice(0, 40).map(function (k) { return '<button type="button" data-k="types" data-v="' + E(k) + '" data-m="1" class="' + (f.types.indexOf(k) >= 0 ? 'on' : '') + '">' + E(types[k].name) + '<small>' + types[k].n + '</small></button>'; }).join('') + '</div>' : '')
         + '<div class="wr-h">난이도</div>' + chips('levels', ['하', '중', '중상', '상'], null, true)
@@ -343,9 +387,9 @@ var WR = (function () {
     function draw() {
       if (!S.P) return;
       var sm = summary(S.L);
-      var head = (opt.title !== false ? '<h2>오답 트레이닝<small>틀렸던 과제 문항을 원하는 만큼 다시</small></h2>' : '')
+      var head = (opt.title !== false ? '<h2>리플레이 트레이닝<small>틀렸던 과제·기말 모의 문항을 원하는 만큼 다시</small></h2>' : '')
         + '<div class="wr-card"><div class="wr-sum"><span class="r"><b>' + sm.남은 + '</b>남은 오답</span><span><b>' + sm.또 + '</b>또 틀림</span><span><b>' + sm.회복 + '</b>1회 회복</span><span class="g"><b>' + sm.졸업 + '</b>졸업</span></div>'
-        + '<div class="wr-msg" style="font-size:12px">써킷·개별과제에서 ②~⑤로 체크한 문항이 저절로 모여요. 원래 문제를 그대로 다시 풀고, 한 번에 맞음이 3일 넘게 떨어져 두 번 나오면 졸업이에요. 기출테스트 오답은 「리플레이 트레이닝」에 있어요.</div>'
+        + '<div class="wr-msg" style="font-size:12px">써킷·개별과제에서 ②~⑤로 체크한 문항과 기말 모의테스트에서 틀리거나 찍어서 맞힌 문항이 저절로 모여요. 원래 문제를 그대로 다시 풀고, 한 번에 맞음이 3일 넘게 떨어져 두 번 나오면 졸업이에요.</div>'
         + '<button type="button" class="wr-btn" data-openmk="1" style="margin-top:10px">' + (S.open ? '만들기 닫기' : '＋ 새로 만들기') + '</button></div>';
       host.innerHTML = head + (S.open ? makerHTML() : '') + jobsHTML();
       wire();
@@ -432,11 +476,11 @@ var WR = (function () {
     var wk = Math.floor(Date.now() / 1000) - 7 * DAY, wkRe = re.filter(function (x) { return x[7] >= wk; });
     var again = L.filter(function (x) { return x.stage === '또 틀림'; }).slice(0, 8);
     var max = Math.max.apply(null, Object.keys(U).map(function (k) { return U[k].n; }).concat([1]));
-    host.innerHTML = '<h2>내 오답 현황<small>오답 트레이닝</small></h2><div class="wr-card">'
+    host.innerHTML = '<h2>내 오답 현황<small>리플레이 트레이닝</small></h2><div class="wr-card">'
       + '<div class="wr-kpi"><div><b>' + sm.남은 + '</b><small>남은 오답</small></div><div><b>' + (re.length ? Math.round(one * 100 / re.length) + '%' : '—') + '</b><small>다시 풀 때 한 번에</small></div><div><b>' + sm.졸업 + '</b><small>졸업</small></div></div>'
       + '<div class="wr-h">단원별 남은 오답</div>' + Object.keys(U).sort().map(function (k) { var u = U[k], left = u.n - u.g; return '<div class="wr-bar"><span style="text-align:left;color:inherit">' + E(unitName(S.P, k)) + '</span><i style="width:' + Math.max(4, left * 100 / max) + '%"></i><span>' + left + '/' + u.n + '</span></div>'; }).join('')
       + '<div class="wr-msg">이번 주 다시 푼 원래 문제 ' + wkRe.length + '개<br>한 번에 맞음 ' + wkRe.filter(function (x) { return x[5] === 1; }).length + '개</div>'
-      + (again.length ? '<div class="wr-h">또 틀린 문항</div><div class="wr-list">' + again.map(function (x) { return '<div>' + E(x.u || x.q) + ' <span style="color:var(--wr-dim)">· ' + E(unitName(S.P, x.unit)) + ' · ' + E(x.lv || '') + '</span></div>'; }).join('') + '</div>' : '')
+      + (again.length ? '<div class="wr-h">또 틀린 문항</div><div class="wr-list">' + again.map(function (x) { return '<div>' + E(x.label || x.u || x.q) + ' <span style="color:var(--wr-dim)">· ' + E(unitName(S.P, x.unit)) + (x.lv ? ' · ' + E(x.lv) : '') + '</span></div>'; }).join('') + '</div>' : '')
       + '</div>';
   }
 
@@ -916,7 +960,7 @@ async function showStu(id) {
   try { await getLib(); lr = libRows(s.반키); } catch (e) { err += '반 자료 목록을 못 읽었다: ' + e.message; }
   SORT = [];
   LIST = [...jr, ...lr];
-  $('#left').innerHTML = '<div id="wr-stu-box"><h3>오답 트레이닝 <small style="font-weight:400;color:var(--dim)">— 이 학생 과제 오답으로 만들기</small></h3><div id="wr-stu"></div></div><div id="stu-list"></div>';
+  $('#left').innerHTML = '<div id="wr-stu-box"><h3>리플레이 트레이닝 <small style="font-weight:400;color:var(--dim)">— 이 학생 과제·기말 모의 오답으로 만들기</small></h3><div id="wr-stu"></div></div><div id="stu-list"></div>';
   LISTCTX = {
     who: s['이름'], zip: '학생자료_' + s['이름'], target: '#stu-list',
     head: `<b>${E(s['이름'])}</b> ${E(s.반키)}${s['학교'] ? ' · ' + E(s['학교']) : ''} · 자료 <b>${LIST.length}</b>개 (개인 ${jr.length} · 반 ${lr.length})`
@@ -961,7 +1005,7 @@ const HINT = {
   grp: '문제 = 문제~빠른정답 · 해설 = 빠른정답~해설 · 링크는 1시간 유효',
   stu: '그 학생 포털에 있는 자료 전부 · 보기·받기만(체크·설정은 못 바꾼다)',
   lib: '반에 나간 써킷·교재·기출 책자',
-  wr: '학생·조교가 만든 오답 트레이닝 · 다시 푼 결과 · 반 공통 오답'
+  wr: '학생·조교가 만든 리플레이 트레이닝 · 다시 푼 결과 · 반 공통 오답'
 };
 async function setMode(m, first) {
   MODE = m;
@@ -981,7 +1025,7 @@ async function setMode(m, first) {
    조교는 학생 체크를 못 바꾼다(보기만). '조교만' 으로 만들면 학생 포털 목록에 안 뜬다(portal_hw_files v80). */
 function mountWrStu(s) {
   const host = $('#wr-stu'); if (!host || typeof WR === 'undefined') return;
-  host.innerHTML = '<div class="msg" style="padding:8px 0">오답 트레이닝 불러오는 중…</div>';
+  host.innerHTML = '<div class="msg" style="padding:8px 0">리플레이 트레이닝 불러오는 중…</div>';
   WR.mount(host, {
     mode: 'staff', title: false,
     load: async () => { const { data, error } = await sb.rpc('wr_staff_get', { p_sid: s['학생ID'] }); if (error) throw error; return data; },
@@ -1019,7 +1063,7 @@ async function wrInit() {
   history.replaceState(null, '', '?m=wr&d=' + $('#wdays').value);
   $('#left').innerHTML = '<div class="msg">불러오는 중…</div>';
   const { data, error } = await sb.rpc('wr_staff_list', { p_days: +$('#wdays').value });
-  if (error || !data || data['오류']) { $('#left').innerHTML = '<div class="msg">오답 트레이닝 현황을 못 읽었다: ' + E((error && error.message) || (data && data['오류']) || '') + '</div>'; return; }
+  if (error || !data || data['오류']) { $('#left').innerHTML = '<div class="msg">리플레이 트레이닝 현황을 못 읽었다: ' + E((error && error.message) || (data && data['오류']) || '') + '</div>'; return; }
   const J = data['자료'] || [];
   const keys = [...new Set(J.flatMap(j => [j['문제키'], j['해설키']]).filter(Boolean))];
   const m = {};
@@ -1029,8 +1073,8 @@ async function wrInit() {
   }
   SORT = [];
   LIST = J.map(j => ({
-    날짜: String(j['요청'] || '').slice(0, 10), 반: j['반'] || '', 이름: j['이름'] || '', 종류: '오답 트레이닝',
-    자료: (j['프리셋'] || '오답 트레이닝') + ' No.' + j.id, 단원: '',
+    날짜: String(j['요청'] || '').slice(0, 10), 반: j['반'] || '', 이름: j['이름'] || '', 종류: '리플레이 트레이닝',
+    자료: (j['프리셋'] || '리플레이 트레이닝') + ' No.' + j.id, 단원: '',
     문항: j['문항'] || '', 상태: j['상태'] === '완료' ? '완료' : j['상태'] === '실패' ? '실패' : '만드는 중',
     체크: j['문항'] ? `${j['체크']}/${j['문항']}` : '', 한번에: j['체크'] ? Math.round(j['한번에'] * 100 / j['체크']) : '',
     만든이: j['만든이'] === '학생' ? '학생' : '조교' + (j['포털'] === false ? '(조교만)' : ''),
@@ -1038,8 +1082,8 @@ async function wrInit() {
   }));
   const nOpen = data['열림'];
   LISTCTX = {
-    who: '', zip: '오답트레이닝_' + $('#wdays').value + '일', target: '#wr-list',
-    head: `오답 트레이닝 최근 <b>${E($('#wdays').value)}</b>일 · 자료 <b>${LIST.length}</b>개`
+    who: '', zip: '리플레이트레이닝_' + $('#wdays').value + '일', target: '#wr-list',
+    head: `리플레이 트레이닝 최근 <b>${E($('#wdays').value)}</b>일 · 자료 <b>${LIST.length}</b>개`
       + (nOpen ? '' : ' · <span style="color:var(--warn)">제작 서버 준비 중(아직 만들기 닫힘)</span>'),
     cols: [{ k: '날짜' }, { k: '반' }, { k: '이름' }, { k: '자료' }, { k: '문항', num: 1 }, { k: '상태' }, { k: '체크' }, { k: '한번에', label: '한 번에%', num: 1 }, { k: '만든이' }],
     defSort: [{ k: '날짜', dir: -1 }],
