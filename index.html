@@ -760,7 +760,8 @@ const MENU = [
     ['input', '수업 입력', CSV],
     ['result', '결과', N(id => viewResult(id))],
     ['hw', '과제', N(id => viewHw(id))],
-    ['core', 'CORE', N(id => viewClassCore(id))]] },
+    ['core', 'CORE', N(id => viewClassCore(id))],
+    ['rv', '리뷰테스트', PAGE('/dashboard/core/rv/')]] },   // (1203 유강) 리뷰테스트 v2 반 집계 — 당일 세트·정답률·학생별
   { k: 'stu', t: '학생', roles: ['admin', 'staff'], subs: [
     ['list', '명단', N(id => viewRoster(id))],
     ['one', '개인', PAGE('/dashboard/stu/')]] },
@@ -981,7 +982,7 @@ function drawHome() {
   const ackWait = H.qw.filter(q => q.답변시각).length;
   let h = `<div class="u-head"><div><h1>오늘 ${md(T)} (${dow})</h1><div class="sub">처리할 것이 위에, 오늘 수업 반이 아래 · ${E(U.fmt(H.at))} 기준 · 1분마다 새로 읽음</div></div><span class="sp"></span>`
     // (1119 유강 "맞음") 매일 여는 화면 4개 바로가기 — 원장만(콘솔·출결은 유강이 직접)
-    + (ROLE === 'admin' ? [['class/input', '수업 입력'], ['class/result', '수업 결과'], ['class/core', 'CORE'], ['exam/mock', '모의테스트']].map(([g, t]) => `<button class="u-btn sm" data-go="${g}">${t}</button>`).join('') : '')
+    + (ROLE === 'admin' ? [['class/input', '수업 입력'], ['class/result', '수업 결과'], ['class/core', 'CORE'], ['class/rv', '리뷰테스트'], ['exam/mock', '모의테스트']].map(([g, t]) => `<button class="u-btn sm" data-go="${g}">${t}</button>`).join('') : '')
     + `<button class="u-btn sm ghost" id="rl">새로고침</button></div>`;
   h += '<div class="cards">' + ks.map(([k, t, tip]) => { const n = cnt(k), o = oldest(k);
     return `<button class="cardk${n ? '' : ' zero'}${o && ageH(o) > 24 ? ' old' : ''}${FILTER === k ? ' on' : ''}" data-f="${k}" title="${E(tip)}"><b>${n}</b><span>${E(t)}</span><small>${o ? '가장 오래된 것 ' + ageTxt(o) + ' 전' : '없음'}</small></button>`; }).join('')
