@@ -947,7 +947,7 @@ function drawHome(){
 /* 포털에서 [시작 →] 으로 온 경우 — 열려 있으면 바로 풀이, 아니면 얇은 홈 */
 function startFromGo(g){
   const m=homeModel();
-  if(g==='리뷰' && m.review.can){ startSession('리뷰'); return; }
+  if(g==='리뷰' && m.review.can){ if(REVIEW_V2()) startR2(); else startSession('리뷰'); return; }   // (1203) 리뷰 v2 반은 새 화면
   if(g==='루프' && m.loop.can){ sndPick(()=>startSession('루프', m._items)); return; }
   if(g==='보충' && m.supp && m.supp.can){ if(!suppToday()){ lset('supp_'+TODAY, m._supp.map(x=>x.id)); saveSupp(m._supp.map(x=>x.id)); } sndPick(()=>startSession('루프', m._supp, true)); return; }   // (1110) 보충 루프
   drawHome();
