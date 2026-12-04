@@ -286,9 +286,10 @@ document.addEventListener('click',async ev=>{
     BUSY=true; SEL=next; const y=scrollY; render(); scrollTo(0,y);
     try{ const r=await rpc('pencil_vote',{tok:TOK,ids:[...next]});
       if(!r) throw new Error('링크가 맞지 않아요');
-      if(r.err) alert(r.err); else toast(off?'투표 뺐어요':`투표했어요 (${next.size}/${D.표수})`);
+      if(r.err) alert(r.err); else { SAVED=new Set(next); toast(off?'투표 뺐어요':`투표했어요 (${next.size}/${D.표수})`); }
     }catch(e){ alert('저장 실패: '+(e.message||e)); }
-    BUSY=false; await load(); scrollTo(0,y); return; }
+    /* 새로 불러오는 동안에도 잠가 둔다 — 풀어 두면 옛 SAVED 로 다음 탭이 계산돼 방금 표가 빠질 수 있다 */
+    await load(); BUSY=false; scrollTo(0,y); return; }
 });
 function finalPct(){ const C=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0, mine=new Set((D.내표||[]).map(Number));
   return `<h2>최종 득표율</h2>`+liveHead().replace('득표율은 실시간이에요','투표 마감')
