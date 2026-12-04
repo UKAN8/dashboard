@@ -163,7 +163,7 @@ function fitAll(){ requestAnimationFrame(()=>document.querySelectorAll('.pencil 
   if(w>avail&&avail>0) s.style.transform=`scaleX(${Math.max(.45,avail/w)})`; })); }
 addEventListener('resize',fitAll);
 
-let D=null, SEL=new Set(), SAVED=new Set(), BUSY=false;
+let D=null, SEL=new Set(), SAVED=new Set(), BUSY=false, ORD=[];
 
 /* ───── 학생 ───── */
 async function rpc(fn,args){
@@ -263,28 +263,32 @@ function sortByVotes(C){ return [...C].sort((a,b)=>(Number(b.표)||0)-(Number(a.
 function liveHead(){ return `<p class="sm dim">지금까지 <b class="tx2">${D.투표자수||0}명</b>이 투표 · 총 ${D.총표||0}표 · 득표율은 실시간이에요</p>`; }
 function renderVote(){
   if(!(D.후보||[]).length) return `<h2>투표</h2><div class="card dim">아직 올라온 문구가 없어요. 첫 문구를 내 보세요!</div>`;
-  const C=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0;
-  const same=SEL.size===SAVED.size&&[...SEL].every(x=>SAVED.has(x));
+  const C0=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0;
+  /* 누를 때마다 득표순으로 다시 섞이면 누른 문구가 튀어 다닌다 — 이 화면을 연 동안은 처음 순서를 지킨다 */
+  C0.forEach(c=>{ if(!ORD.includes(Number(c.id))) ORD.push(Number(c.id)); });
+  const C=ORD.map(i=>C0.find(c=>Number(c.id)===i)).filter(Boolean);
   return `<h2>마음에 드는 문구 고르기 <span class="dim sm">최대 ${D.표수}개</span></h2>`
-   +`<p class="sm dim">문구 ${C.length}개${D.단계==='공모투표'?' · 새 문구가 계속 올라와요':''} · 내가 낸 문구는 고를 수 없어요 · 마감 전까지 몇 번이든 바꿀 수 있어요</p>`+liveHead()
-   +(SAVED.size?`<div class="msg ok">✓ 투표했어요 (${SAVED.size}개). 바꾸려면 다시 고르고 저장하세요.</div>`:'')
+   +`<p class="sm dim">문구 ${C.length}개${D.단계==='공모투표'?' · 새 문구가 계속 올라와요':''} · 내가 낸 문구는 고를 수 없어요 · 마감 전까지 바꿀 수 있어요 · 새로고침하면 득표순으로 다시 정렬돼요</p>`+liveHead()
+   +`<div class="msg ${SAVED.size?'ok':''}">${SAVED.size?`✓ ${SAVED.size}개 투표했어요 · 남은 표 ${D.표수-SAVED.size}개`:`누르면 바로 투표돼요 · ${D.표수}개까지`} · 다시 누르면 빠져요</div>`
    +`<div class="cands">${C.map(c=>{ const on=SEL.has(Number(c.id));
       return `<button class="cand ${on?'on':''} ${c.내것?'me':''}" data-c="${c.id}" ${c.내것?'disabled':''}><span class="ck">${on?'✓':''}</span><div class="pw">${pencil(c.문구,'sm')}<div class="pbar"><i style="width:${pctOf(c.표,tot)}%"></i></div></div><span class="pct">${pctOf(c.표,tot)}%<small>${c.내것?'내 문구':(c.표||0)+'표'}</small></span></button>`; }).join('')}</div>`
-   +(same?'':`<div class="sticky"><div class="in"><button class="btn" id="vote">${SEL.size?`${SEL.size}개로 투표 저장`:'투표 취소 저장'}</button></div></div>`);   /* (1204) 고른 게 바뀌었을 때만 저장 버튼 — 공모 칸과 한 화면이라 늘 떠 있으면 헷갈린다 */
+   ;   /* (1204) 저장 버튼 없음 — 누르면 바로 반영 */
 }
 document.addEventListener('click',async ev=>{
   const c=ev.target.closest('[data-c]');
   if(c&&D&&(D.단계==='투표'||D.단계==='공모투표')){ const id=Number(c.dataset.c);
-    if(SEL.has(id)) SEL.delete(id);
-    else { if(SEL.size>=D.표수){ toast(`${D.표수}개까지 고를 수 있어요`); return; } SEL.add(id); }
-    const y=scrollY; render(); scrollTo(0,y); return; }
-  if(ev.target.id==='vote'&&!BUSY){ BUSY=true; ev.target.disabled=true;
-    try{ const r=await rpc('pencil_vote',{tok:TOK,ids:[...SEL]});
-      if(!r) throw new Error('링크가 맞지 않아요'); if(r.err){ alert(r.err); }
-      else toast(SEL.size?'투표했어요!':'투표를 취소했어요');
-      const y=scrollY; await load(); scrollTo(0,y);
-    }catch(e){ alert('저장 실패: '+(e.message||e)); ev.target.disabled=false; }
-    BUSY=false; }
+    /* (1204 유강 "투표가 생겼다 없어졌다") 누르는 즉시 저장한다. 예전엔 ✓만 켜지고 [저장]을 따로 눌러야 해서,
+       안 누르고 나가거나 문구를 내면(화면 새로 그림) ✓가 사라졌다 — 표가 생겼다 없어지는 것처럼 보였다 */
+    if(BUSY) return;
+    const next=new Set(SAVED); const off=next.has(id);
+    if(off) next.delete(id);
+    else { if(next.size>=D.표수){ toast(`${D.표수}개까지예요. 다른 걸 먼저 빼 주세요`); return; } next.add(id); }
+    BUSY=true; SEL=next; const y=scrollY; render(); scrollTo(0,y);
+    try{ const r=await rpc('pencil_vote',{tok:TOK,ids:[...next]});
+      if(!r) throw new Error('링크가 맞지 않아요');
+      if(r.err) alert(r.err); else toast(off?'투표 뺐어요':`투표했어요 (${next.size}/${D.표수})`);
+    }catch(e){ alert('저장 실패: '+(e.message||e)); }
+    BUSY=false; await load(); scrollTo(0,y); return; }
 });
 function finalPct(){ const C=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0, mine=new Set((D.내표||[]).map(Number));
   return `<h2>최종 득표율</h2>`+liveHead().replace('득표율은 실시간이에요','투표 마감')
