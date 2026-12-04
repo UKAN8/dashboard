@@ -1819,14 +1819,13 @@ function partsOf(d){
       +`<a class="n mid" href="${E(surl)}" style="text-decoration:none;font-weight:600">시작 →</a></div></div>`+P.diag;
   }
   // (1204 유강) 연필 문구 공모·투표 — 고1·고2만. 페이지 = _pencil/ (build_pencil.py), DB = schema_v110 (pencil_config 시각이 정본, 아래 시각은 카드 문구용)
-  //    공모 ~12/5 09:00 → 투표 ~12/6 22:00 → 12/9 이후 카드 숨김. 교사 화면 /dashboard/pencil/?admin
+  //    공모·투표 동시 ~12/5 09:00 → 그 순간 발표(같은 페이지) → 12/9 이후 카드 숨김. 교사 화면 /dashboard/pencil/?admin
   { const now=Date.now(), T=x=>new Date(x).getTime();
     if(/^고[12]/.test(String(d.학생.반||'').trim()) && now < T('2026-12-09T00:00:00+09:00')){   // (1204 유강) 고1·고2만 — 예비고1·고3 닫음
       const tk=new URLSearchParams(location.search).get('t')||d.토큰||'';
       const purl=`https://ukan.kr/dashboard/pencil/?t=${encodeURIComponent(tk)}`;
-      const [tt,sub,go]= now < T('2026-12-05T09:00:00+09:00') ? ['연필 문구 공모','내 문구가 연필에! 당선작 1등 치킨 · 12/5(토) 오전 9시 마감','내기 →']
-                       : now < T('2026-12-06T22:00:00+09:00') ? ['연필 문구 투표','득표율 실시간 공개 · 3개 고르기 · 12/6(일) 밤 10시 마감','투표 →']
-                       : ['연필 문구 결과','어떤 문구가 뽑혔을까?','보기 →'];
+      const [tt,sub,go]= now < T('2026-12-05T09:00:00+09:00') ? ['연필 문구 공모 · 투표','문구 내고 투표도! 득표율 실시간 · 1등 치킨 · 12/5(토) 오전 9시 마감·발표','참여 →']
+                       : ['연필 문구 당선작 발표','어떤 문구가 뽑혔을까? 득표율 확인','보기 →'];
       P.diag=`<div class="card" style="border-color:rgba(243,210,122,.5);background:rgba(243,210,122,.08)"><div class="row">`
         +`<span class="t"><b>${tt}</b><span class="dim"> ${sub}</span></span>`
         +`<a class="n mid" href="${E(purl)}" style="text-decoration:none;font-weight:600">${go}</a></div></div>`+P.diag;
