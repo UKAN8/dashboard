@@ -445,7 +445,8 @@ function everPassed(ck){   // 한 번이라도 '1회'였던 개념(그때의 마
 function tOpen(tk){ if(SET&&SET.유형열림==='진도'&&openDate(tk)) return cOpen(tk); return cOpen(TKEY2C[tk]) && everPassed(TKEY2C[tk]); }   // (1130 유강 P19 C안) 예비고1A — 유형도 수업한 날 연다(개념 통과와 무관)   // 열린 유형은 개념을 다시 틀려도 닫지 않는다
 function isDue(k){
   const s=keyState(k);
-  if(s.chk) return true;   // (1103) 마지막이 실패·보류(애매·오터치)면 졸업·1회라도 다음 루프에 확인
+  if(s.chk) return !(s.st==='grad' && allGradNow());   // (1103) 마지막이 실패·보류(애매·오터치)면 졸업·1회라도 다음 루프에 확인
+                                                       // (1204 유강 A안) 단, 기말 범위 전부 졸업(완성)한 학생의 졸업 칸 확인은 정규 루프 대신 '취약 루프 다시 풀기' 맨 앞으로
   if(s.st==='grad') return false;
   if(s.st==='one') return dnum(TODAY)-dnum(s.days[s.days.length-1])>=gapOf();
   if(s.st==='try'||s.st==='fail'){ // 오늘 이미 성공일을 채웠으면 오늘은 끝
@@ -552,13 +553,15 @@ const RE_MAX=20, RE_REST=3;
 let RE_ON=false;
 function allKeys(){ const ks=[]; SET.units.forEach(U=>U.concepts.forEach(c=>{ ks.push(c.key); c.themes.forEach(t=>ks.push(t.key)); })); return ks; }
 function allGrad(){ const ks=allKeys(); return ks.length>0 && ks.every(k=>cellState(k)==='grad'); }
+let _AG={log:null,n:-1,v:false};   // (1204) isDue 안에서 부르므로 LOG 가 같으면 다시 안 센다
+function allGradNow(){ if(!SET||!SET.units) return false; if(_AG.log!==LOG||_AG.n!==LOG.length){ _AG={log:LOG,n:LOG.length,v:false}; _AG.v=allGrad(); } return _AG.v; }
 function replayItems(){
   const now=dnum(TODAY), recent=new Set(LOG.filter(r=>now-dnum(r[5])<RE_REST).map(r=>r[0]));
   const sc=allKeys().map(k=>{ const rows=LOG.filter(r=>r[0]===k); let f=0,h=0;
       rows.forEach(r=>{ const c=rowCls(r); if(c==='F'||c==='X') f++; else if(c==='H') h++; });
-      return {k, s:f+0.5*h, last:rows.length?rows[rows.length-1][5]:''}; })
+      return {k, s:f+0.5*h+(keyState(k).chk?100:0), last:rows.length?rows[rows.length-1][5]:'', chk:!!keyState(k).chk}; })   // (1204 A안) 확인 칸 = +100
     .filter(x=>x.s>0);
-  const pool=sc.filter(x=>!recent.has(x.k)).sort((a,b)=>b.s-a.s||String(a.last).localeCompare(String(b.last))||a.k.localeCompare(b.k));
+  const pool=sc.filter(x=>x.chk||!recent.has(x.k)).sort((a,b)=>b.s-a.s||String(a.last).localeCompare(String(b.last))||a.k.localeCompare(b.k));
   const out=[], used=new Set();
   for(const x of pool){ const n=x.k[0]==='C'?2:1; if(out.length+n>RE_MAX) continue;
     pickItems(x.k,n,used).forEach(it=>{ used.add(it.id); out.push(it); }); if(out.length>=RE_MAX) break; }
@@ -653,6 +656,8 @@ function loopToday(){
         if(gate.oneC.has(x.key)){ cnt[x.key]=(cnt[x.key]||0)+1; if(cnt[x.key]>ONE_C_ITEMS) return false; }
         return true; });
       if(p2.length!==ids.length){ ids=p2; lset(k,ids); } }
+    // (1204 유강 A안 — 김성윤 '루프 완성인데 3문항 하래') 회차 시작 때 기말 범위 전부 졸업이었으면 안 푼 문항은 다 뺀다(확인은 취약 루프 다시 풀기로)
+    if(withoutRound(()=>allGrad())){ const p3=ids.filter(id=>done.has(id)); if(p3.length!==ids.length){ ids=p3; lset(k,ids); } }
     const rest=ids.filter(id=>!done.has(id)).map(id=>ITEMS[id]).filter(Boolean)
       .filter(x=>x.key[0]==='C'?cOpen(x.key):tOpen(x.key));   // (1027) 고정된 세트라도 그 뒤 잠긴 칸(신규생 입원 전 진도)은 뺀다
     { const keep=new Set(rest.map(x=>x.id)); const lk=ids.filter(id=>!done.has(id) && !keep.has(id)); if(lk.length){ ids=ids.filter(id=>!lk.includes(id)); lset(k,ids); } }   // (1111) 잠긴 칸 문항도 세트에서 뺀다(화면 '완료'와 서버 분모를 맞춤)
@@ -679,7 +684,7 @@ function carryPrev(){
   if(!PREV_SET||!PREV_SET.ids.length) return [];
   const solved=new Set(LOG.filter(r=>r[4]==='루프' && r[5]>PREV_SET.rnd).map(r=>r[1]));
   return PREV_SET.ids.filter(id=>!solved.has(id)).map(id=>ITEMS[id]).filter(Boolean)
-    .filter(x=>(x.key[0]==='C'?cOpen(x.key):tOpen(x.key)) && (keyState(x.key).st!=='grad' || keyState(x.key).chk));
+    .filter(x=>(x.key[0]==='C'?cOpen(x.key):tOpen(x.key)) && (keyState(x.key).st!=='grad' || (keyState(x.key).chk && !allGradNow())));   // (1204 A안)
 }
 function withCarry(items){ const c=carryPrev(); if(!c.length) return items; const ks=new Set(c.map(x=>x.key)), ids=new Set(c.map(x=>x.id));
   return c.concat(items.filter(x=>!ks.has(x.key) && !ids.has(x.id))); }
