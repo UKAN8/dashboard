@@ -320,7 +320,7 @@ function demoRpc(fn,a){ if(!DS) demoInit();
   if(fn==='pencil_vote'){ DS.내표=[...a.ids]; return {ok:true}; } }
 
 /* ───── 교사 ───── */
-let A={cfg:null,E:[],V:[]}, AUTO=null;
+let A={cfg:null,E:[],V:[],L:[]}, AUTO=null;
 const nm=sid=>String(sid||'').split('_')[0]||sid;
 const toLocal=x=>{ const d=new Date(x), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 async function teacher(){
@@ -331,14 +331,30 @@ async function teacher(){
 }
 async function aload(){
   try{
-    const [c,e,v]=await Promise.all([sb.from('pencil_config').select('*').eq('id',1).maybeSingle(),
-      sb.from('pencil_entry').select('*').order('id'), sb.from('pencil_vote').select('*')]);
+    const [c,e,v,l]=await Promise.all([sb.from('pencil_config').select('*').eq('id',1).maybeSingle(),
+      sb.from('pencil_entry').select('*').order('id'), sb.from('pencil_vote').select('*'),
+      sb.from('pencil_log').select('*').order('id',{ascending:false}).limit(600)]);
     for(const r of [c,e,v]) if(r.error) throw r.error;
-    A={cfg:c.data,E:e.data||[],V:v.data||[]};
+    A={cfg:c.data,E:e.data||[],V:v.data||[],L:l.error?null:(l.data||[])};
     $('st').textContent=`${new Date().toLocaleTimeString('ko-KR')} 갱신 · 20초마다 자동`;
     renderTeacher();
   }catch(err){ $('st').textContent='읽기 실패: '+(err.message||err)+' — 관리자 계정으로 로그인했는지, schema_v110 을 돌렸는지 확인하세요.'; }
 }
+/* (1204 유강 "로그 남기기") 활동 로그 — 한 번의 저장(묶음)을 한 줄로 */
+function logView(){
+  if(A.L===null) return `<h2>활동 로그</h2><div class="card dim sm">로그 표가 없어요 — schema_v111 을 돌리세요.</div>`;
+  const g=[], key={};
+  A.L.forEach(r=>{ const k=r.묶음+'|'+r['학생ID']+'|'+(/투표/.test(r.행동)?'v':r.id); if(!key[k]){ key[k]={t:r.시각,sid:r['학생ID'],rows:[]}; g.push(key[k]); } key[k].rows.push(r); });
+  const q=s=>`<b>${E(s||'(지워진 문구)')}</b>`;
+  const line=x=>{ const R=x.rows, v=R.filter(r=>r.행동==='투표'), cx=R.filter(r=>r.행동==='투표취소'), cas=R.filter(r=>r.행동==='표삭제(문구삭제)');
+    let what, col='';
+    if(v.length){ what=`투표 저장 → ${v.map(r=>q(r.문구)).join(', ')}`; const was=cx.filter(r=>!v.some(o=>o.entry_id===r.entry_id)); if(was.length) what+=` <span class="dim">(뺀 것: ${was.map(r=>E(r.문구||'?')).join(', ')})</span>`; }
+    else if(cx.length){ what=`투표 전부 취소 <span class="dim">(${cx.map(r=>E(r.문구||'?')).join(', ')})</span>`; col='var(--warn)'; }
+    else if(cas.length){ what=`표 사라짐 — ${q(cas[0].문구)} 문구가 지워져서`; col='var(--bad)'; }
+    else { const r=R[0]; what=`${r.행동} ${q(r.문구)}`; col=r.행동==='삭제'?'var(--bad)':(r.행동==='숨김'?'var(--warn)':''); }
+    return `<tr><td class="dim sm" style="white-space:nowrap">${new Date(x.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td><td style="white-space:nowrap">${E(nm(x.sid))}</td><td${col?` style="color:${col}"`:''}>${what}</td></tr>`; };
+  return `<h2>활동 로그 <span class="sm dim">최근 ${g.length}건 · 새 것이 위</span></h2>`
+   +(g.length?`<div class="tw"><table><thead><tr><th>시각</th><th>누가</th><th>무엇을</th></tr></thead><tbody>${g.map(line).join('')}</tbody></table></div>`:`<div class="card dim sm">아직 기록이 없어요.</div>`); }
 function stageOf(c){ const n=Date.now(), a=new Date(c.공모마감), b=new Date(c.투표시작), d=new Date(c.투표마감);
   if(c.결과공개) return '결과'; if(n<a&&n>=b&&n<d) return '공모·투표'; if(n<a) return '공모'; if(n<b) return '대기'; if(n<d) return '투표'; return '결과'; }
 function renderTeacher(){
@@ -365,6 +381,7 @@ function renderTeacher(){
    +rows.map((r,i)=>`<tr class="${r.숨김?'hide':''}"><td class="dim">${r.숨김?'-':i+1}</td><td>${pencil(r.문구,'sm')}</td><td>${E(nm(r['학생ID']))}</td><td>${E(r.반||'')}</td><td class="n">${r.표} <span class="dim sm">${r.숨김?'':pctOf(r.표,vis.reduce((a,x)=>a+x.표,0))+'%'}</span></td><td class="dim sm">${fdt(r.제출시각)}</td>`
      +`<td class="act"><button class="sbtn ${r.숨김?'grn':'red'}" data-hide="${r.id}" data-v="${r.숨김?0:1}">${r.숨김?'되살리기':'숨기기'}</button></td></tr>`).join('')
    +`</tbody></table></div>`;
+  h+=logView();
   $('tv').innerHTML=h; fitAll();
   $('csave').onclick=async()=>{ const v=['c1','c2','c3'].map(k=>$(k).value);
     if(v.some(x=>!x)) return alert('세 칸을 모두 채워 주세요');
