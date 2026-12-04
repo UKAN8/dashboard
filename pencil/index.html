@@ -87,7 +87,12 @@ input[type=text]:focus{outline:none;border-color:var(--acc)}
 .cand.on{border-color:var(--acc);background:rgba(245,160,160,.1)}
 .cand.on .ck{background:var(--acc);border-color:var(--acc)}
 .cand.me{opacity:.6;cursor:default}
-.cand .pencil{flex:1;min-width:0}
+.cand .pw{flex:1;min-width:0}
+.cand .pw .pencil{width:100%}
+.pbar{height:5px;border-radius:9px;background:var(--raised);overflow:hidden;margin:7px 2px 0}
+.pbar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f5a0a0,#f3d27a);transition:width .4s}
+.pct{flex:none;min-width:48px;text-align:right;font-family:'Paperlogy',sans-serif;font-weight:600;font-size:16px;color:var(--warn);font-variant-numeric:tabular-nums}
+.pct small{display:block;font-family:'Pretendard Variable','Pretendard',sans-serif;font-weight:500;font-size:11px;color:var(--dim)}
 .tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--bd2);color:var(--tx2);white-space:nowrap}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:10px clamp(12px,4vw,28px) calc(10px + env(safe-area-inset-bottom));
  background:linear-gradient(transparent,rgba(17,17,19,.92) 22%,#111113);z-index:5}
@@ -168,6 +173,7 @@ async function rpc(fn,args){
 async function load(){
   try{ D=await rpc('pencil_open',{tok:TOK}); }
   catch(e){ return view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">지금 페이지를 준비하고 있어요. 잠시 뒤 다시 열어 주세요.<p class="sm dim">${E(e.message||e)}</p></div>`); }
+  if(D&&D.대상아님) return view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">이번 연필 문구 공모·투표는 <b>고1·고2</b> 대상이에요.</div>`);
   if(!D) return view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">링크가 맞지 않아요. 포털(내 학습 기록) 화면의 <b>연필 문구 공모</b> 카드로 다시 들어와 주세요.</div>`);
   SAVED=new Set((D.내표||[]).map(Number)); SEL=new Set(SAVED);
   render();
@@ -197,7 +203,7 @@ function render(){
   if(s==='공모') h+=renderSubmit();
   else if(s==='대기') h+=`<div class="card"><b>공모 마감!</b> 문구 ${D.응모수}개가 모였어요. 곧 투표가 열려요.</div>`+myList(false);
   else if(s==='투표') h+=renderVote();
-  else if(s==='집계') h+=`<div class="card"><b>투표 끝!</b> 결과는 수업 시간에 발표해요. 조금만 기다려 주세요.</div>`+myVotes()+myList(false);
+  else if(s==='집계') h+=`<div class="card"><b>투표 끝!</b> 당선작은 수업 시간에 발표해요.</div>`+finalPct()+myList(false);
   else if(s==='결과') h+=renderResult();
   view(h); clearInterval(tick._i); tick(); tick._i=setInterval(tick,1000);
   if(s==='공모') bindSubmit();
@@ -244,14 +250,17 @@ function bindSubmit(){
 /* 투표 — 후보 순서는 학생마다 고정된 무작위(앞쪽 문구가 유리하지 않게) */
 function seeded(arr,seed){ let h=2166136261; for(const c of seed) h=Math.imul(h^c.charCodeAt(0),16777619);
   const a=[...arr]; for(let i=a.length-1;i>0;i--){ h=Math.imul(h^(h>>>15),2246822507)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const pctOf=(n,tot)=>tot?Math.round(n*1000/tot)/10:0;
+function sortByVotes(C){ return [...C].sort((a,b)=>(Number(b.표)||0)-(Number(a.표)||0)); }   /* 동표는 seeded 순서 유지(안정 정렬) */
+function liveHead(){ return `<p class="sm dim">지금까지 <b class="tx2">${D.투표자수||0}명</b>이 투표 · 총 ${D.총표||0}표 · 득표율은 실시간이에요</p>`; }
 function renderVote(){
-  const C=seeded(D.후보||[],TOK||'demo');
+  const C=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0;
   const same=SEL.size===SAVED.size&&[...SEL].every(x=>SAVED.has(x));
   return `<h2>마음에 드는 문구 고르기 <span class="dim sm">최대 ${D.표수}개</span></h2>`
-   +`<p class="sm dim">문구 ${C.length}개 · 내가 낸 문구는 고를 수 없어요 · 마감 전까지 몇 번이든 바꿀 수 있어요</p>`
+   +`<p class="sm dim">문구 ${C.length}개 · 내가 낸 문구는 고를 수 없어요 · 마감 전까지 몇 번이든 바꿀 수 있어요</p>`+liveHead()
    +(SAVED.size?`<div class="msg ok">✓ 투표했어요 (${SAVED.size}개). 바꾸려면 다시 고르고 저장하세요.</div>`:'')
    +`<div class="cands">${C.map(c=>{ const on=SEL.has(Number(c.id));
-      return `<button class="cand ${on?'on':''} ${c.내것?'me':''}" data-c="${c.id}" ${c.내것?'disabled':''}><span class="ck">${on?'✓':''}</span>${pencil(c.문구,'sm')}${c.내것?'<span class="tag">내 문구</span>':''}</button>`; }).join('')}</div>`
+      return `<button class="cand ${on?'on':''} ${c.내것?'me':''}" data-c="${c.id}" ${c.내것?'disabled':''}><span class="ck">${on?'✓':''}</span><div class="pw">${pencil(c.문구,'sm')}<div class="pbar"><i style="width:${pctOf(c.표,tot)}%"></i></div></div><span class="pct">${pctOf(c.표,tot)}%<small>${c.내것?'내 문구':(c.표||0)+'표'}</small></span></button>`; }).join('')}</div>`
    +`<div class="sticky"><div class="in"><button class="btn" id="vote" ${same||!SEL.size&&!SAVED.size?'disabled':''}>${SEL.size?`${SEL.size}개로 투표 저장`:(SAVED.size?'투표 취소 저장':'문구를 골라 주세요')}</button></div></div>`;
 }
 document.addEventListener('click',async ev=>{
@@ -268,15 +277,18 @@ document.addEventListener('click',async ev=>{
     }catch(e){ alert('저장 실패: '+(e.message||e)); ev.target.disabled=false; }
     BUSY=false; }
 });
+function finalPct(){ const C=sortByVotes(seeded(D.후보||[],TOK||'demo')), tot=Number(D.총표)||0, mine=new Set((D.내표||[]).map(Number));
+  return `<h2>최종 득표율</h2>`+liveHead().replace('득표율은 실시간이에요','투표 마감')
+   +`<div class="cands">${C.map(c=>`<div class="cand ${mine.has(Number(c.id))?'on':''}" style="cursor:default"><span class="ck">${mine.has(Number(c.id))?'✓':''}</span><div class="pw">${pencil(c.문구,'sm')}<div class="pbar"><i style="width:${pctOf(c.표,tot)}%"></i></div></div><span class="pct">${pctOf(c.표,tot)}%<small>${c.내것?'내 문구':(c.표||0)+'표'}</small></span></div>`).join('')}</div>`; }
 function myVotes(){ const ids=new Set((D.내표||[]).map(Number)); const L=(D.후보||[]).filter(c=>ids.has(Number(c.id)));
   return L.length?`<h2>내가 고른 문구</h2>`+L.map(c=>`<div class="mine">${pencil(c.문구,'sm')}</div>`).join(''):''; }
 function renderResult(){
   const R=D.결과||[]; if(!R.length) return `<div class="card">결과가 없어요.</div>`;
   const top=R.filter(r=>r.순위===1);
   return `<div class="win"><div class="k">🏆 당선작</div>${top.map(r=>pencil(r.문구)).join('')}`
-   +`<div class="pf" style="font-weight:600;color:var(--warn)">${top[0].표}표</div>`
+   +`<div class="pf" style="font-weight:600;color:var(--warn)">${pctOf(top[0].표,D.총표)}% · ${top[0].표}표</div>`
    +(top.some(r=>r.내것)?`<p style="margin-top:8px"><b>내 문구가 당선됐어요! 치킨은 유강쌤에게 받아 가세요 🍗</b></p>`:'')+`</div>`
-   +`<h2>득표 순</h2>`+R.map(r=>`<div class="rank"><div class="r">${r.순위}</div>${pencil(r.문구,'sm')}<div class="v">${r.표}표${r.내것?' <span class="tag">내 문구</span>':''}</div></div>`).join('')
+   +`<h2>득표 순</h2>`+R.map(r=>`<div class="rank"><div class="r">${r.순위}</div>${pencil(r.문구,'sm')}<div class="v">${pctOf(r.표,D.총표)}%<small class="dim" style="display:block;font-size:11px;text-align:right">${r.표}표${r.내것?' · 내 문구':''}</small></div></div>`).join('')
    +`<p class="sm dim" style="margin-top:14px">참여해 줘서 고마워요. 연필 나오면 나눠 줄게요!</p>`;
 }
 
@@ -288,7 +300,7 @@ function demoInit(){ const st=['공모','대기','투표','집계','결과'].inc
   DS={이름:'미리보기',반:'고1A',단계:st,공모마감:new Date(now+t[0]*H).toISOString(),투표시작:new Date(now+t[1]*H).toISOString(),투표마감:new Date(now+t[2]*H).toISOString(),
     최대응모:3,최대글자:20,표수:3,응모수:DEMO_TXT.length,응모자수:6,
     내응모:st==='공모'?[]:[{id:1,문구:DEMO_TXT[0],숨김:false}],
-    후보:DEMO_TXT.map((x,i)=>({id:i+1,문구:x,내것:i===0})),내표:[],
+    후보:DEMO_TXT.map((x,i)=>({id:i+1,문구:x,내것:i===0,표:[14,9,9,6,4,3,2,1][i]})),내표:[],총표:48,투표자수:17,
     결과:DEMO_TXT.map((x,i)=>({id:i+1,문구:x,표:[14,9,9,6,4,3,2,1][i],내것:i===0})).map((r,i,a)=>({...r,순위:1+a.filter(o=>o.표>r.표).length}))};
   if(st!=='결과') DS.결과=[]; if(st==='공모') DS.후보=[]; }
 function demoRpc(fn,a){ if(!DS) demoInit();
@@ -340,7 +352,7 @@ function renderTeacher(){
    +`<p class="sm dim" style="margin-top:8px">한 사람당 ${c.최대응모}개 · ${c.최대글자}자 · 투표 ${c.표수}표 · 결과 공개를 켜기 전엔 학생 화면에 '발표 준비 중'만 보여요(이름은 학생 화면에 안 나와요)</p></div>`;
   h+=`<h2>문구 ${rows.length}개 <span class="sm dim">부적절·중복은 숨기면 투표 후보·결과에서 바로 빠져요</span></h2>`
    +`<div class="tw"><table><thead><tr><th>#</th><th style="min-width:240px">문구</th><th>낸 사람</th><th>반</th><th class="n">득표</th><th>낸 시각</th><th></th></tr></thead><tbody>`
-   +rows.map((r,i)=>`<tr class="${r.숨김?'hide':''}"><td class="dim">${r.숨김?'-':i+1}</td><td>${pencil(r.문구,'sm')}</td><td>${E(nm(r['학생ID']))}</td><td>${E(r.반||'')}</td><td class="n">${r.표}</td><td class="dim sm">${fdt(r.제출시각)}</td>`
+   +rows.map((r,i)=>`<tr class="${r.숨김?'hide':''}"><td class="dim">${r.숨김?'-':i+1}</td><td>${pencil(r.문구,'sm')}</td><td>${E(nm(r['학생ID']))}</td><td>${E(r.반||'')}</td><td class="n">${r.표} <span class="dim sm">${r.숨김?'':pctOf(r.표,vis.reduce((a,x)=>a+x.표,0))+'%'}</span></td><td class="dim sm">${fdt(r.제출시각)}</td>`
      +`<td class="act"><button class="sbtn ${r.숨김?'grn':'red'}" data-hide="${r.id}" data-v="${r.숨김?0:1}">${r.숨김?'되살리기':'숨기기'}</button></td></tr>`).join('')
    +`</tbody></table></div>`;
   $('tv').innerHTML=h; fitAll();
