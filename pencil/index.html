@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수학은유강 연필 문구 공모</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="수학은유강 연필 문구 공모 · 투표">
+<meta property="og:description" content="우리 연필에 새길 문구를 직접 정해요. 당선작 1등은 치킨 한 마리!">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{color-scheme:dark;
+ --bg:#111113; --card:#18181b; --raised:#222226; --bd:rgba(237,237,237,.08); --bd2:rgba(237,237,237,.16);
+ --tx:#ededed; --tx2:#a8a8ae; --dim:#85858b; --acc:#f5a0a0; --good:#9fe3bd; --warn:#f3d27a; --bad:#f08a8a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--tx);
+ font:15px/1.6 'Pretendard Variable','Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;
+ padding:16px clamp(12px,4vw,28px) calc(90px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+main.wide{max-width:1100px}
+.pf{font-family:'Paperlogy','Pretendard Variable','Pretendard',sans-serif}
+.brand{font-weight:800;color:var(--acc);font-size:13.5px;letter-spacing:.02em}
+.who{color:var(--tx2);font-size:13.5px}
+.who b{color:var(--tx)}
+h1{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:800;font-size:26px;line-height:1.3;margin:10px 0 4px;letter-spacing:-.01em}
+h2{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}
+.dim{color:var(--dim)} .sm{font-size:13px} .tx2{color:var(--tx2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;background:var(--acc);color:#151515;font-weight:800;font-size:16px;margin-top:12px}
+.btn.ghost{background:var(--raised);color:var(--tx);border:1px solid var(--bd2)}
+.btn:disabled{opacity:.38;cursor:default}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--raised);border:1px solid var(--bd);color:var(--tx2);white-space:nowrap}
+.pill.on{color:#151515;background:var(--acc);border-color:var(--acc);font-weight:700}
+
+/* 상품 띠 */
+.prize{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px 16px;margin:14px 0;
+ background:linear-gradient(135deg,rgba(243,210,122,.16),rgba(245,160,160,.12));border:1px solid rgba(243,210,122,.35)}
+.prize .ic{font-size:30px;line-height:1}
+.prize b{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:17px;color:#ffe6a8}
+.prize small{display:block;color:var(--tx2);font-size:12.5px}
+
+/* 일정 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+.step{word-break:keep-all;border-radius:12px;padding:9px 10px;background:var(--card);border:1px solid var(--bd);font-size:12.5px;color:var(--dim);line-height:1.45}
+.step b{display:block;font-size:14px;color:var(--tx2)}
+.step.now{border-color:var(--acc);background:rgba(245,160,160,.1);color:var(--tx2)}
+.step.now b{color:var(--acc)}
+.step.done{opacity:.55}
+.cd{font-family:'Paperlogy',sans-serif;font-weight:600;font-size:15px;color:var(--warn);margin:8px 0 0}
+
+/* 연필 */
+.pencil{position:relative;display:flex;align-items:stretch;height:46px;width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.pencil .end{flex:none;width:12px;border-radius:4px 0 0 4px;background:linear-gradient(#f7f7f7,#dcdcdc 45%,#bdbdbd)}
+.pencil .body{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 14px;
+ background:linear-gradient(180deg,#ffffff 0%,#f4f4f4 30%,#e6e6e6 33%,#fbfbfb 36%,#f0f0f0 64%,#dadada 67%,#ececec 70%,#cfcfcf 100%);
+ color:#161616;font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
+.pencil .body span{display:inline-block;transform-origin:center}
+.pencil .body .ph{color:#aaa;font-weight:600}
+.pencil .tip{flex:none;width:52px;position:relative;
+ background:linear-gradient(180deg,#f0d7ad,#deb886 50%,#c99d67);clip-path:polygon(0 0,100% 44%,100% 56%,0 100%)}
+.pencil .tip::after{content:'';position:absolute;right:0;top:0;bottom:0;width:17px;background:#2b2b2e;clip-path:polygon(0 30%,100% 44%,100% 56%,0 70%)}
+.pencil.sm{height:36px}
+.pencil.sm .body{font-size:14.5px}
+.pencil.sm .tip{width:40px}
+.cnt{font-size:12.5px;color:var(--dim);text-align:right;margin-top:4px}
+.cnt.over{color:var(--bad);font-weight:700}
+
+input[type=text],input[type=datetime-local]{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--raised);border:1px solid var(--bd2);border-radius:11px;padding:12px}
+input[type=text]:focus{outline:none;border-color:var(--acc)}
+.msg{font-size:13.5px;margin-top:8px;min-height:1.2em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+
+.mine{display:flex;align-items:center;gap:10px;margin:10px 0}
+.mine .pencil{flex:1}
+.x{flex:none;width:36px;height:36px;border-radius:10px;background:var(--raised);border:1px solid var(--bd2);color:var(--tx2);font-size:16px}
+.hid{font-size:12px;color:var(--bad)}
+
+/* 투표 후보 */
+.cands{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cand{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);text-align:left;width:100%}
+.cand .ck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--dim);display:grid;place-items:center;font-size:14px;font-weight:800;color:#151515}
+.cand.on{border-color:var(--acc);background:rgba(245,160,160,.1)}
+.cand.on .ck{background:var(--acc);border-color:var(--acc)}
+.cand.me{opacity:.6;cursor:default}
+.cand .pencil{flex:1;min-width:0}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--bd2);color:var(--tx2);white-space:nowrap}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px clamp(12px,4vw,28px) calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(transparent,rgba(17,17,19,.92) 22%,#111113);z-index:5}
+.sticky .in{max-width:560px;margin:0 auto}
+.sticky .btn{margin-top:0}
+
+/* 결과 */
+.win{border-radius:18px;padding:18px 16px;margin:14px 0;text-align:center;
+ background:radial-gradient(120% 120% at 50% 0%,rgba(243,210,122,.22),rgba(245,160,160,.08) 60%,transparent);border:1px solid rgba(243,210,122,.4)}
+.win .k{font-family:'Paperlogy',sans-serif;font-weight:800;color:#ffe6a8;font-size:15px;letter-spacing:.06em}
+.win .pencil{margin:14px 0 8px}
+.rank{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0}
+.rank .r{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:17px;color:var(--tx2);text-align:center}
+.rank .v{font-family:'Paperlogy',sans-serif;font-weight:600;color:var(--warn);white-space:nowrap}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#1f2a24;border:1px solid rgba(159,227,189,.4);color:var(--good);padding:9px 16px;border-radius:99px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.demo{background:rgba(243,210,122,.1);border:1px solid rgba(243,210,122,.35);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+
+/* 교사 화면 */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--bd);padding:8px 7px;text-align:left;vertical-align:middle}
+th{color:var(--dim);font-weight:600;font-size:12.5px;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hide td{opacity:.42}
+tr.hide td.act{opacity:1}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.kpi small{color:var(--dim);font-size:12.5px}
+.kpi b{display:block;font-family:'Paperlogy',sans-serif;font-weight:600;font-size:22px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.cfg label{font-size:12.5px;color:var(--dim)}
+.sbtn{padding:6px 11px;border-radius:9px;background:var(--raised);border:1px solid var(--bd2);font-size:13px;white-space:nowrap}
+.sbtn.red{color:var(--bad)} .sbtn.grn{color:var(--good)}
+</style>
+</head>
+<body>
+<main id="app"><p class="dim">불러오는 중…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+/* 연필 문구 공모·투표 (1204 유강)
+ *   학생: /dashboard/pencil/?t=<포털 토큰>      — pencil_open / submit / delete / vote 네 함수만 쓴다
+ *   교사: /dashboard/pencil/?admin              — 대시보드 로그인 세션(admin)으로 표를 직접 읽고 숨김·설정을 바꾼다
+ *   미리보기: ?demo=공모|투표|집계|결과          — 가짜 데이터, 저장 안 됨
+ *   DB = 06_자동화/통합_작업실/schema_v110_pencil_contest.sql
+ * ⚠ 이 페이지의 anon 키는 표 권한이 0 이다. 학생ID 를 화면이 정하지 않는다(토큰이 정한다). */
+const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
+const sb=supabase.createClient(SB_URL,SB_ANON);
+const qs=new URLSearchParams(location.search);
+const TOK=qs.get('t')||'';
+const DEMO=qs.get('demo');
+const MODE=qs.has('admin')?'admin':(DEMO?'demo':(TOK?'student':'none'));
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W='일월화수목금토';
+const fdt=x=>{ if(!x) return ''; const d=new Date(x); const h=d.getHours(), m=d.getMinutes();
+  return `${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]}) ${h<12?'오전':'오후'} ${h%12||12}시${m?' '+m+'분':''}`; };
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function view(html,wide){ const m=$('app'); m.className=wide?'wide':''; m.innerHTML=html; fitAll(); }
+
+/* 연필 그림 — 글자가 길면 연필 몸통에 맞게 가로로 줄인다(실제 인쇄도 한 줄) */
+function pencil(text,cls=''){ const t=String(text||'').trim();
+  return `<div class="pencil ${cls}"><div class="end"></div><div class="body"><span${t?'':' class="ph"'}>${t?E(t):'여기에 문구가 들어가요'}</span></div><div class="tip"></div></div>`; }
+function fitAll(){ requestAnimationFrame(()=>document.querySelectorAll('.pencil .body').forEach(b=>{
+  const s=b.firstElementChild; if(!s) return; s.style.transform=''; const avail=b.clientWidth-24, w=s.scrollWidth;
+  if(w>avail&&avail>0) s.style.transform=`scaleX(${Math.max(.45,avail/w)})`; })); }
+addEventListener('resize',fitAll);
+
+let D=null, SEL=new Set(), SAVED=new Set(), BUSY=false;
+
+/* ───── 학생 ───── */
+async function rpc(fn,args){
+  if(MODE==='demo') return demoRpc(fn,args);
+  const {data,error}=await sb.rpc(fn,args); if(error) throw error; return data; }
+
+async function load(){
+  try{ D=await rpc('pencil_open',{tok:TOK}); }
+  catch(e){ return view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">지금 페이지를 준비하고 있어요. 잠시 뒤 다시 열어 주세요.<p class="sm dim">${E(e.message||e)}</p></div>`); }
+  if(!D) return view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">링크가 맞지 않아요. 포털(내 학습 기록) 화면의 <b>연필 문구 공모</b> 카드로 다시 들어와 주세요.</div>`);
+  SAVED=new Set((D.내표||[]).map(Number)); SEL=new Set(SAVED);
+  render();
+}
+function header(){
+  return `<div class="top"><div class="brand">수학은유강</div><div class="who"><b>${E(D.이름)}</b> ${E(D.반||'')}</div></div>`
+   +`<h1>우리 연필에 새길 문구,<br>직접 정해요</h1>`
+   +`<p class="tx2">문구를 공모하고 투표로 골라서 연필에 인쇄해 모두에게 나눠 줄 거예요.</p>`
+   +`<div class="prize"><div class="ic">🍗</div><div><b>당선작 1등 · 치킨 한 마리</b><small>가장 많은 표를 받은 문구를 낸 사람에게</small></div></div>`
+   +steps();
+}
+function steps(){
+  const s=D.단계, idx={공모:0,대기:1,투표:1,집계:2,결과:2}[s];
+  const st=(i,t,sub)=>`<div class="step ${i===idx?'now':(i<idx?'done':'')}"><b>${t}</b>${sub}</div>`;
+  let cd='';
+  const tgt=s==='공모'?D.공모마감:(s==='대기'?D.투표시작:(s==='투표'?D.투표마감:null));
+  if(tgt) cd=`<div class="cd" id="cd" data-t="${E(tgt)}" data-k="${s==='공모'?'공모 마감':s==='대기'?'투표 시작':'투표 마감'}"></div>`;
+  return `<div class="steps">${st(0,'① 공모',`~ ${fdt(D.공모마감)}`)}${st(1,'② 투표',`${fdt(D.투표시작)} ~<br>${fdt(D.투표마감)}`)}${st(2,'③ 발표','수업 시간에')}</div>${cd}`;
+}
+function tick(){ const el=$('cd'); if(!el) return; const ms=new Date(el.dataset.t)-Date.now();
+  if(ms<=0){ el.textContent=`${el.dataset.k}!`; clearInterval(tick._i); setTimeout(load,1500); return; }
+  const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+  el.textContent=`${el.dataset.k}까지 ${h?h+'시간 ':''}${m}분 ${String(s).padStart(2,'0')}초`; }
+
+function render(){
+  const s=D.단계; let h=(MODE==='demo'?`<div class="demo">미리보기 · 저장 안 됨 · 단계: ${E(s)}</div>`:'')+header();
+  if(s==='공모') h+=renderSubmit();
+  else if(s==='대기') h+=`<div class="card"><b>공모 마감!</b> 문구 ${D.응모수}개가 모였어요. 곧 투표가 열려요.</div>`+myList(false);
+  else if(s==='투표') h+=renderVote();
+  else if(s==='집계') h+=`<div class="card"><b>투표 끝!</b> 결과는 수업 시간에 발표해요. 조금만 기다려 주세요.</div>`+myVotes()+myList(false);
+  else if(s==='결과') h+=renderResult();
+  view(h); clearInterval(tick._i); tick(); tick._i=setInterval(tick,1000);
+  if(s==='공모') bindSubmit();
+}
+
+function renderSubmit(){
+  const left=D.최대응모-(D.내응모||[]).length;
+  return `<h2>문구 내기</h2>`
+   +`<div class="card"><div id="pv">${pencil('')}</div>`
+   +`<div style="margin-top:14px"><input type="text" id="tx" maxlength="${D.최대글자+10}" placeholder="예) 오늘 푼 한 문제가 내일의 나" autocomplete="off" ${left<=0?'disabled':''}></div>`
+   +`<div class="cnt" id="cnt">0 / ${D.최대글자}자</div>`
+   +`<button class="btn" id="go" disabled>${left<=0?`${D.최대응모}개 모두 냈어요`:'이 문구로 내기'}</button>`
+   +`<div class="msg" id="msg"></div>`
+   +`<p class="sm dim" style="margin-top:10px">· 한 사람당 <b class="tx2">${D.최대응모}개</b>까지, <b class="tx2">${D.최대글자}자</b> 이내 · 연필에 한 줄로 인쇄돼요<br>· 마감 전까지 지우고 다시 낼 수 있어요 · 같은 문구는 먼저 낸 사람 것<br>· 친구를 놀리거나 기분 나쁠 수 있는 문구는 투표에서 빠져요</p></div>`
+   +myList(true)
+   +`<p class="sm dim" style="text-align:center;margin-top:18px">지금까지 ${D.응모자수}명이 ${D.응모수}개 냈어요</p>`;
+}
+function myList(canDel){
+  const L=D.내응모||[]; if(!L.length) return canDel?'':'';
+  return `<h2>내가 낸 문구 <span class="dim sm">${L.length} / ${D.최대응모}</span></h2>`
+   +L.map(e=>`<div class="mine">${pencil(e.문구,'sm')}${canDel?`<button class="x" data-del="${e.id}" aria-label="지우기">✕</button>`:''}</div>${e.숨김?'<div class="hid">· 검토 후 투표에서 빠진 문구예요</div>':''}`).join('');
+}
+function bindSubmit(){
+  const tx=$('tx'), go=$('go'), cnt=$('cnt'), pv=$('pv'), msg=$('msg');
+  const left=()=>D.최대응모-(D.내응모||[]).length;
+  if(tx) tx.oninput=()=>{ const v=tx.value.replace(/\s+/g,' ').trim(), n=[...v].length;
+    pv.innerHTML=pencil(v); fitAll(); cnt.textContent=`${n} / ${D.최대글자}자`; cnt.classList.toggle('over',n>D.최대글자);
+    go.disabled=!n||n>D.최대글자||left()<=0; msg.textContent=''; msg.className='msg'; };
+  if(tx) tx.onkeydown=e=>{ if(e.key==='Enter'&&!go.disabled) go.click(); };
+  if(go) go.onclick=async()=>{ if(BUSY) return; BUSY=true; go.disabled=true;
+    try{ const r=await rpc('pencil_submit',{tok:TOK,txt:tx.value});
+      if(!r) throw new Error('링크가 맞지 않아요');
+      if(r.err){ msg.textContent=r.err; msg.className='msg err'; go.disabled=false; }
+      else { toast('냈어요!'); await load(); }
+    }catch(e){ msg.textContent='저장 실패: '+(e.message||e); msg.className='msg err'; go.disabled=false; }
+    BUSY=false; };
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(BUSY||!confirm('이 문구를 지울까요?')) return; BUSY=true;
+    try{ const r=await rpc('pencil_delete',{tok:TOK,eid:Number(b.dataset.del)}); if(r&&r.err) alert(r.err); else toast('지웠어요'); await load(); }
+    catch(e){ alert('실패: '+(e.message||e)); }
+    BUSY=false; });
+}
+
+/* 투표 — 후보 순서는 학생마다 고정된 무작위(앞쪽 문구가 유리하지 않게) */
+function seeded(arr,seed){ let h=2166136261; for(const c of seed) h=Math.imul(h^c.charCodeAt(0),16777619);
+  const a=[...arr]; for(let i=a.length-1;i>0;i--){ h=Math.imul(h^(h>>>15),2246822507)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function renderVote(){
+  const C=seeded(D.후보||[],TOK||'demo');
+  const same=SEL.size===SAVED.size&&[...SEL].every(x=>SAVED.has(x));
+  return `<h2>마음에 드는 문구 고르기 <span class="dim sm">최대 ${D.표수}개</span></h2>`
+   +`<p class="sm dim">문구 ${C.length}개 · 내가 낸 문구는 고를 수 없어요 · 마감 전까지 몇 번이든 바꿀 수 있어요</p>`
+   +(SAVED.size?`<div class="msg ok">✓ 투표했어요 (${SAVED.size}개). 바꾸려면 다시 고르고 저장하세요.</div>`:'')
+   +`<div class="cands">${C.map(c=>{ const on=SEL.has(Number(c.id));
+      return `<button class="cand ${on?'on':''} ${c.내것?'me':''}" data-c="${c.id}" ${c.내것?'disabled':''}><span class="ck">${on?'✓':''}</span>${pencil(c.문구,'sm')}${c.내것?'<span class="tag">내 문구</span>':''}</button>`; }).join('')}</div>`
+   +`<div class="sticky"><div class="in"><button class="btn" id="vote" ${same||!SEL.size&&!SAVED.size?'disabled':''}>${SEL.size?`${SEL.size}개로 투표 저장`:(SAVED.size?'투표 취소 저장':'문구를 골라 주세요')}</button></div></div>`;
+}
+document.addEventListener('click',async ev=>{
+  const c=ev.target.closest('[data-c]');
+  if(c&&D&&D.단계==='투표'){ const id=Number(c.dataset.c);
+    if(SEL.has(id)) SEL.delete(id);
+    else { if(SEL.size>=D.표수){ toast(`${D.표수}개까지 고를 수 있어요`); return; } SEL.add(id); }
+    const y=scrollY; render(); scrollTo(0,y); return; }
+  if(ev.target.id==='vote'&&!BUSY){ BUSY=true; ev.target.disabled=true;
+    try{ const r=await rpc('pencil_vote',{tok:TOK,ids:[...SEL]});
+      if(!r) throw new Error('링크가 맞지 않아요'); if(r.err){ alert(r.err); }
+      else toast(SEL.size?'투표했어요!':'투표를 취소했어요');
+      const y=scrollY; await load(); scrollTo(0,y);
+    }catch(e){ alert('저장 실패: '+(e.message||e)); ev.target.disabled=false; }
+    BUSY=false; }
+});
+function myVotes(){ const ids=new Set((D.내표||[]).map(Number)); const L=(D.후보||[]).filter(c=>ids.has(Number(c.id)));
+  return L.length?`<h2>내가 고른 문구</h2>`+L.map(c=>`<div class="mine">${pencil(c.문구,'sm')}</div>`).join(''):''; }
+function renderResult(){
+  const R=D.결과||[]; if(!R.length) return `<div class="card">결과가 없어요.</div>`;
+  const top=R.filter(r=>r.순위===1);
+  return `<div class="win"><div class="k">🏆 당선작</div>${top.map(r=>pencil(r.문구)).join('')}`
+   +`<div class="pf" style="font-weight:600;color:var(--warn)">${top[0].표}표</div>`
+   +(top.some(r=>r.내것)?`<p style="margin-top:8px"><b>내 문구가 당선됐어요! 치킨은 유강쌤에게 받아 가세요 🍗</b></p>`:'')+`</div>`
+   +`<h2>득표 순</h2>`+R.map(r=>`<div class="rank"><div class="r">${r.순위}</div>${pencil(r.문구,'sm')}<div class="v">${r.표}표${r.내것?' <span class="tag">내 문구</span>':''}</div></div>`).join('')
+   +`<p class="sm dim" style="margin-top:14px">참여해 줘서 고마워요. 연필 나오면 나눠 줄게요!</p>`;
+}
+
+/* ───── 미리보기 ───── */
+const DEMO_TXT=['오늘 푼 한 문제가 내일의 나','수학은 유강','틀려도 괜찮아 다시 풀면 돼','영역전개','미적분 정복 가즈아','포기하지 마 끝까지','풀이는 손으로 답은 머리로','오답이 나를 키운다'];
+let DS=null;
+function demoInit(){ const st=['공모','대기','투표','집계','결과'].includes(DEMO)?DEMO:'공모'; const now=Date.now();
+  const H=36e5, t=st==='공모'?[3,3,30]:st==='투표'?[-3,-3,20]:[-30,-30,-2];
+  DS={이름:'미리보기',반:'고1A',단계:st,공모마감:new Date(now+t[0]*H).toISOString(),투표시작:new Date(now+t[1]*H).toISOString(),투표마감:new Date(now+t[2]*H).toISOString(),
+    최대응모:3,최대글자:20,표수:3,응모수:DEMO_TXT.length,응모자수:6,
+    내응모:st==='공모'?[]:[{id:1,문구:DEMO_TXT[0],숨김:false}],
+    후보:DEMO_TXT.map((x,i)=>({id:i+1,문구:x,내것:i===0})),내표:[],
+    결과:DEMO_TXT.map((x,i)=>({id:i+1,문구:x,표:[14,9,9,6,4,3,2,1][i],내것:i===0})).map((r,i,a)=>({...r,순위:1+a.filter(o=>o.표>r.표).length}))};
+  if(st!=='결과') DS.결과=[]; if(st==='공모') DS.후보=[]; }
+function demoRpc(fn,a){ if(!DS) demoInit();
+  if(fn==='pencil_open') return JSON.parse(JSON.stringify(DS));
+  if(fn==='pencil_submit'){ const v=String(a.txt).replace(/\s+/g,' ').trim(); if([...v].length>DS.최대글자) return {err:`${DS.최대글자}자 이내로 적어 주세요`};
+    if(DS.내응모.length>=DS.최대응모) return {err:'한 사람당 3개까지 낼 수 있어요'}; DS.내응모.push({id:Date.now(),문구:v,숨김:false}); DS.응모수++; return {ok:true}; }
+  if(fn==='pencil_delete'){ DS.내응모=DS.내응모.filter(e=>e.id!==a.eid); DS.응모수--; return {ok:true}; }
+  if(fn==='pencil_vote'){ DS.내표=[...a.ids]; return {ok:true}; } }
+
+/* ───── 교사 ───── */
+let A={cfg:null,E:[],V:[]}, AUTO=null;
+const nm=sid=>String(sid||'').split('_')[0]||sid;
+const toLocal=x=>{ const d=new Date(x), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function teacher(){
+  view(`<div class="brand">수학은유강 · 교사 화면</div><h1>연필 문구 공모 · 투표</h1><p class="dim" id="st">불러오는 중…</p><div id="tv"></div>`,true);
+  let sess=null; try{ sess=(await sb.auth.getSession()).data.session; }catch(e){}
+  if(!sess){ $('st').innerHTML=`대시보드 로그인이 필요해요. <a href="/dashboard/" style="color:var(--acc)">대시보드</a>에서 로그인한 뒤 이 페이지를 새로고침하세요.`; return; }
+  await aload(); AUTO=setInterval(()=>{ if(!document.querySelector('#tv input:focus')) aload(); },20000);
+}
+async function aload(){
+  try{
+    const [c,e,v]=await Promise.all([sb.from('pencil_config').select('*').eq('id',1).maybeSingle(),
+      sb.from('pencil_entry').select('*').order('id'), sb.from('pencil_vote').select('*')]);
+    for(const r of [c,e,v]) if(r.error) throw r.error;
+    A={cfg:c.data,E:e.data||[],V:v.data||[]};
+    $('st').textContent=`${new Date().toLocaleTimeString('ko-KR')} 갱신 · 20초마다 자동`;
+    renderTeacher();
+  }catch(err){ $('st').textContent='읽기 실패: '+(err.message||err)+' — 관리자 계정으로 로그인했는지, schema_v110 을 돌렸는지 확인하세요.'; }
+}
+function stageOf(c){ const n=Date.now(); if(c.결과공개) return '결과'; if(n<new Date(c.공모마감)) return '공모'; if(n<new Date(c.투표시작)) return '대기'; if(n<new Date(c.투표마감)) return '투표'; return '집계'; }
+function renderTeacher(){
+  const c=A.cfg; if(!c){ $('tv').innerHTML='<div class="card">설정 행이 없어요 — schema_v110 을 다시 돌리세요.</div>'; return; }
+  const st=stageOf(c), cnt={}; A.V.forEach(v=>cnt[v.entry_id]=(cnt[v.entry_id]||0)+1);
+  const rows=A.E.map(e=>({...e,표:cnt[e.id]||0})).sort((a,b)=>(st==='공모'?b.id-a.id:(a.숨김-b.숨김)||(b.표-a.표)||(a.id-b.id)));
+  const vis=rows.filter(r=>!r.숨김); const max=vis.length?Math.max(...vis.map(r=>r.표)):0;
+  const voters=new Set(A.V.map(v=>v['학생ID'])).size, subs=new Set(A.E.map(e=>e['학생ID'])).size;
+  const tops=vis.filter(r=>r.표===max&&max>0);
+  let h=`<div class="kpis"><div class="kpi"><small>지금 단계</small><b style="color:var(--acc)">${st}</b></div>`
+   +`<div class="kpi"><small>응모</small><b>${A.E.length}개</b><small>${subs}명 · 숨김 ${A.E.length-vis.length}</small></div>`
+   +`<div class="kpi"><small>투표한 학생</small><b>${voters}명</b><small>${A.V.length}표</small></div>`
+   +`<div class="kpi"><small>현재 1위</small><b style="font-size:16px;line-height:1.35">${tops.length?tops.map(t=>E(t.문구)).join('<br>'):'-'}</b><small>${tops.length?`${max}표${tops.length>1?' · 동점 '+tops.length+'개':''} · ${tops.map(t=>E(nm(t['학생ID']))).join(', ')}`:''}</small></div></div>`;
+  if(tops.length===1&&(st==='집계'||st==='결과')) h+=`<div class="win" style="text-align:left"><div class="k">🏆 당선작 — 치킨: ${E(nm(tops[0]['학생ID']))} (${E(tops[0].반||'')})</div>${pencil(tops[0].문구)}<button class="sbtn" data-copy="${E(tops[0].문구)}">주문용 문구 복사</button></div>`;
+  h+=`<h2>일정</h2><div class="card"><div class="cfg">`
+   +`<div><label>공모 마감</label><input type="datetime-local" id="c1" value="${toLocal(c.공모마감)}"></div>`
+   +`<div><label>투표 시작</label><input type="datetime-local" id="c2" value="${toLocal(c.투표시작)}"></div>`
+   +`<div><label>투표 마감</label><input type="datetime-local" id="c3" value="${toLocal(c.투표마감)}"></div></div>`
+   +`<div class="top" style="margin-top:12px"><button class="sbtn" id="csave">일정 저장</button>`
+   +`<span><span class="sm dim">학생 화면 결과 공개 </span><button class="sbtn ${c.결과공개?'grn':''}" id="cres">${c.결과공개?'공개 중 · 끄기':'꺼짐 · 공개하기'}</button></span></div>`
+   +`<p class="sm dim" style="margin-top:8px">한 사람당 ${c.최대응모}개 · ${c.최대글자}자 · 투표 ${c.표수}표 · 결과 공개를 켜기 전엔 학생 화면에 '발표 준비 중'만 보여요(이름은 학생 화면에 안 나와요)</p></div>`;
+  h+=`<h2>문구 ${rows.length}개 <span class="sm dim">부적절·중복은 숨기면 투표 후보·결과에서 바로 빠져요</span></h2>`
+   +`<div class="tw"><table><thead><tr><th>#</th><th style="min-width:240px">문구</th><th>낸 사람</th><th>반</th><th class="n">득표</th><th>낸 시각</th><th></th></tr></thead><tbody>`
+   +rows.map((r,i)=>`<tr class="${r.숨김?'hide':''}"><td class="dim">${r.숨김?'-':i+1}</td><td>${pencil(r.문구,'sm')}</td><td>${E(nm(r['학생ID']))}</td><td>${E(r.반||'')}</td><td class="n">${r.표}</td><td class="dim sm">${fdt(r.제출시각)}</td>`
+     +`<td class="act"><button class="sbtn ${r.숨김?'grn':'red'}" data-hide="${r.id}" data-v="${r.숨김?0:1}">${r.숨김?'되살리기':'숨기기'}</button></td></tr>`).join('')
+   +`</tbody></table></div>`;
+  $('tv').innerHTML=h; fitAll();
+  $('csave').onclick=async()=>{ const v=['c1','c2','c3'].map(k=>$(k).value);
+    if(v.some(x=>!x)) return alert('세 칸을 모두 채워 주세요');
+    const [a,b,d]=v.map(x=>new Date(x)); if(!(a<=b&&b<d)) return alert('공모 마감 ≤ 투표 시작 < 투표 마감 순서여야 해요');
+    const {error}=await sb.from('pencil_config').update({공모마감:a.toISOString(),투표시작:b.toISOString(),투표마감:d.toISOString()}).eq('id',1);
+    if(error) alert('저장 실패: '+error.message); else { toast('일정 저장'); aload(); } };
+  $('cres').onclick=async()=>{ if(!c.결과공개&&!confirm('학생 화면에 득표 순위를 공개할까요?')) return;
+    const {error}=await sb.from('pencil_config').update({결과공개:!c.결과공개}).eq('id',1); if(error) alert(error.message); else aload(); };
+  document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{
+    const {error}=await sb.from('pencil_entry').update({숨김:b.dataset.v==='1'}).eq('id',Number(b.dataset.hide));
+    if(error) alert(error.message); else aload(); });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{ navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('복사했어요')); });
+}
+
+if(MODE==='admin') teacher();
+else if(MODE==='student'||MODE==='demo') load();
+else view(`<div class="brand">수학은유강</div><h1>연필 문구 공모</h1><div class="card">포털(내 학습 기록) 화면의 <b>연필 문구 공모</b> 카드로 들어와 주세요.</div>`);
+</script>
+</body></html>
