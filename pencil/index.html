@@ -55,15 +55,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 연필 */
 .pencil{position:relative;display:flex;align-items:stretch;height:46px;width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.pencil .end{flex:none;width:12px;border-radius:4px 0 0 4px;background:linear-gradient(#f7f7f7,#dcdcdc 45%,#bdbdbd)}
-.pencil .body{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 14px;
+.pencil .end{flex:none;width:12px;border-radius:0 4px 4px 0;background:linear-gradient(#f7f7f7,#dcdcdc 45%,#bdbdbd)}
+.pencil .body{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;padding:0 clamp(20px,9%,40px) 0 12px;
  background:linear-gradient(180deg,#ffffff 0%,#f4f4f4 30%,#e6e6e6 33%,#fbfbfb 36%,#f0f0f0 64%,#dadada 67%,#ececec 70%,#cfcfcf 100%);
  color:#161616;font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
-.pencil .body span{display:inline-block;transform-origin:center}
+.pencil .body span{display:inline-block;transform-origin:right center}   /* (1204 유강) 문구는 심 반대쪽(끝)에 붙인다 */
 .pencil .body .ph{color:#aaa;font-weight:600}
 .pencil .tip{flex:none;width:52px;position:relative;
- background:linear-gradient(180deg,#f0d7ad,#deb886 50%,#c99d67);clip-path:polygon(0 0,100% 44%,100% 56%,0 100%)}
-.pencil .tip::after{content:'';position:absolute;right:0;top:0;bottom:0;width:17px;background:#2b2b2e;clip-path:polygon(0 30%,100% 44%,100% 56%,0 70%)}
+ background:linear-gradient(180deg,#f0d7ad,#deb886 50%,#c99d67);clip-path:polygon(100% 0,0 44%,0 56%,100% 100%)}
+.pencil .tip::after{content:'';position:absolute;left:0;top:0;bottom:0;width:17px;background:#2b2b2e;clip-path:polygon(100% 30%,0 44%,0 56%,100% 70%)}
 .pencil.sm{height:36px}
 .pencil.sm .body{font-size:14.5px}
 .pencil.sm .tip{width:40px}
@@ -157,9 +157,9 @@ function view(html,wide){ const m=$('app'); m.className=wide?'wide':''; m.innerH
 
 /* 연필 그림 — 글자가 길면 연필 몸통에 맞게 가로로 줄인다(실제 인쇄도 한 줄) */
 function pencil(text,cls=''){ const t=String(text||'').trim();
-  return `<div class="pencil ${cls}"><div class="end"></div><div class="body"><span${t?'':' class="ph"'}>${t?E(t):'여기에 문구가 들어가요'}</span></div><div class="tip"></div></div>`; }
+  return `<div class="pencil ${cls}"><div class="tip"></div><div class="body"><span${t?'':' class="ph"'}>${t?E(t):'여기에 문구가 들어가요'}</span></div><div class="end"></div></div>`; }   /* (1204 유강) 심이 왼쪽 */
 function fitAll(){ requestAnimationFrame(()=>document.querySelectorAll('.pencil .body').forEach(b=>{
-  const s=b.firstElementChild; if(!s) return; s.style.transform=''; const avail=b.clientWidth-24, w=s.scrollWidth;
+  const s=b.firstElementChild; if(!s) return; s.style.transform=''; const cs=getComputedStyle(b), avail=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), w=s.scrollWidth;
   if(w>avail&&avail>0) s.style.transform=`scaleX(${Math.max(.45,avail/w)})`; })); }
 addEventListener('resize',fitAll);
 
