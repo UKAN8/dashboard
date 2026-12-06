@@ -1546,6 +1546,8 @@ async function viewMock(id, keep) {
    학생 화면(모의 답 입력 3단계 '과제 옵션')의 "이 난이도 문제를 확실히 풀 확률"과 같은 값 — 확률 키 2·3·4 = 중·중상·상. */
 const AB = { rows: null, course: '', ban: '*' };
 const AB_TPL = { 중: '중 집중훈련', 중상: '중상 집중훈련', 상: '상 집중훈련', 추천: '추천' };
+/* (1206 유강 "포털에 들어간 예상등급도 같이") 포털 me.html gradeTxt 와 같은 표기 — 소수면 '1~2' 범위 */
+const abGrade = v => { v = Number(v); const lo = Math.max(1, Math.floor(v + .25)), hi = Math.min(5, Math.ceil(v - .25)); return lo >= hi ? String(Math.min(lo, hi)) : lo + '~' + hi; };
 const AB_CSS = `<style>
 .abp{display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .abp .bar{width:64px;height:6px;border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden}
@@ -1571,7 +1573,8 @@ async function viewAbility(id, keep) {
   if (AB.ban !== '*' && !bans.includes(AB.ban)) AB.ban = '*';
   const rows = inC.filter(r => AB.ban === '*' || r.반 === AB.ban).map(r => {
     const p = d => { const v = (r.확률 || {})[String(d)]; return v == null ? null : Math.round(100 * v); };
-    return { ...r, p2: p(2), p3: p(3), p4: p(4) };
+    const g = r.등급 || null;
+    return { ...r, p2: p(2), p3: p(3), p4: p(4), g, ge: g && g.추정 != null ? Number(g.추정) : null };
   });
   const b = (k, v, on, lab) => `<button class="u-btn sm ${on ? 'pri' : 'ghost'}" data-ab${k}="${E(v)}">${E(lab)}</button>`;
   const cnt = k => rows.filter(r => r.추천 === k).length;
@@ -1595,6 +1598,9 @@ async function viewAbility(id, keep) {
     { h: '최근 고른 옵션', v: r => r.템플릿 || '', f: r => !r.템플릿 ? dash
         : E(AB_TPL[r.템플릿] || r.템플릿) + ' ' + ((r.템플릿 === '추천' || r.템플릿 === r.추천) ? tag('ok', '추천과 같음') : tag('warn', '다름')),
       tip: '이 과목 모의에서 학생이 마지막으로 고른 과제 옵션' },
+    { h: '예상등급', num: 1, v: r => r.ge, f: r => r.ge == null ? dash
+        : `<b>${E(abGrade(r.ge))}</b> <span class="mini">${E([r.g.중간 != null ? '중간 ' + r.g.중간 + (r.g.컷 ? '(컷)' : '') : '', r.g.모의 != null ? '모의 ' + Number(r.g.모의).toFixed(1) : ''].filter(Boolean).join(' · '))}</span>`,
+      tip: '포털 기말 예상 등급과 같은 값 — ½ 이번 학기 중간 등급 + ½ 모의 실력 등급 (5등급제, (컷) = 학교 등급 없어 1등급컷 기준)' },
     { h: '실력 점수', num: 1, v: r => r.theta == null ? null : Number(r.theta), f: r => r.theta == null ? dash : `<span class="mini">${Number(r.theta).toFixed(2)}</span>`,
       tip: '모델의 실력 값(θ) — 과목 안에서 줄 세우기용, 클수록 잘함' },
     { h: '갱신', v: r => r.갱신 || '', f: r => r.갱신 ? `<span class="mini">${E(md(KST(r.갱신).toISOString()))} ${E(KST(r.갱신).toISOString().slice(11, 16))}</span>` : dash },
