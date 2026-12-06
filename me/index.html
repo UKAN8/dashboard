@@ -1821,7 +1821,8 @@ function partsOf(d){
   // (1204 유강) 연필 문구 공모·투표 — 고1·고2만. 페이지 = _pencil/ (build_pencil.py), DB = schema_v110 (pencil_config 시각이 정본, 아래 시각은 카드 문구용)
   //    공모·투표 동시 ~12/5 09:00 → 그 순간 발표(같은 페이지) → 12/9 이후 카드 숨김. 교사 화면 /dashboard/pencil/?admin
   { const now=Date.now(), T=x=>new Date(x).getTime();
-    if(/^고[12]/.test(String(d.학생.반||'').trim()) && now < T('2026-12-09T00:00:00+09:00')){   // (1204 유강) 고1·고2만 — 예비고1·고3 닫음
+    const PENCIL_ON=false;   // (1206 유강 "카드 삭제") 연필 카드 내림 — 다시 띄우려면 true
+    if(PENCIL_ON && /^고[12]/.test(String(d.학생.반||'').trim()) && now < T('2026-12-09T00:00:00+09:00')){   // (1204 유강) 고1·고2만 — 예비고1·고3 닫음
       const tk=new URLSearchParams(location.search).get('t')||d.토큰||'';
       const purl=`https://ukan.kr/dashboard/pencil/?t=${encodeURIComponent(tk)}`;
       const [tt,sub,go]= now < T('2026-12-05T09:00:00+09:00') ? ['연필 문구 공모 · 투표','문구 내고 투표도! 득표율 실시간 · 1등 치킨 · 12/5(토) 오전 9시 마감·발표','참여 →']
