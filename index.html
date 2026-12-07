@@ -983,6 +983,7 @@ function drawHome() {
   let h = `<div class="u-head"><div><h1>오늘 ${md(T)} (${dow})</h1><div class="sub">처리할 것이 위에, 오늘 수업 반이 아래 · ${E(U.fmt(H.at))} 기준 · 1분마다 새로 읽음</div></div><span class="sp"></span>`
     // (1119 유강 "맞음") 매일 여는 화면 4개 바로가기 — 원장만(콘솔·출결은 유강이 직접)
     + (ROLE === 'admin' ? [['class/input', '수업 입력'], ['class/result', '수업 결과'], ['class/core', 'CORE'], ['class/rv', '리뷰테스트'], ['exam/mock', '모의테스트']].map(([g, t]) => `<button class="u-btn sm" data-go="${g}">${t}</button>`).join('') : '')
+    + `<button class="u-btn sm" id="pp" title="과제 안 해 온 학생 — 사유 받고 다음 수업 마감으로 (리포트: 다음 시간으로 마감 연기)">마감 연기</button>`   // (1207 v114)
     + `<button class="u-btn sm ghost" id="rl">새로고침</button></div>`;
   h += '<div class="cards">' + ks.map(([k, t, tip]) => { const n = cnt(k), o = oldest(k);
     return `<button class="cardk${n ? '' : ' zero'}${o && ageH(o) > 24 ? ' old' : ''}${FILTER === k ? ' on' : ''}" data-f="${k}" title="${E(tip)}"><b>${n}</b><span>${E(t)}</span><small>${o ? '가장 오래된 것 ' + ageTxt(o) + ' 전' : '없음'}</small></button>`; }).join('')
@@ -1023,6 +1024,7 @@ function drawHome() {
   }).join('') + '</div>';
   $('view').innerHTML = h;
   $('rl').onclick = () => loadHome();
+  $('pp').onclick = () => postponeModal();
   const fx = $('fx'); if (fx) fx.onclick = () => { FILTER = ''; drawHome(); };
   $('view').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = FILTER === b.dataset.f ? '' : b.dataset.f; drawHome(); });
   $('view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
@@ -1032,6 +1034,44 @@ function drawHome() {
   $('view').querySelectorAll('[data-con]').forEach(b => b.onclick = () => { CTX.ban = b.dataset.con; CTX.day = today(); saveCtx(); go('class', b.dataset.to); });
 }
 
+
+/* ═══ src/12_postpone.js ═══ */
+/* ── 과제 마감 연기 (1207 유강 v114) ──
+   "마감을 다음시간으로 미뤄서 다음시간에 한 번에 검사" "리포트에는 다음시간으로 마감 연기" "대시보드에서 즉시 처리" "연기 사유 적게"
+   hw_postpone_set(학생, 사유, 수업일) — 그 수업일 마감인 써킷·개별과제를 다음 마감으로(hw_extend), 루프는 리포트가 다음 회차에 합친다,
+   클리닉 과제 보완 알림은 그 수업일만 멈춘다(notify_hold). 이미 나간 새 개별과제는 그대로. 되돌리기 = hw_postpone_clear. */
+async function postponeModal(sid) {
+  const [stu, list] = await Promise.all([students(),
+    soft(sb.from('hw_postpone').select('id,"학생ID",반,수업일,새마감,사유,과제,만든이,시각')
+      .gte('수업일', new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)).order('수업일', { ascending: false }))]);
+  const bans = [...new Set(stu.map(s => s.ban))];
+  const opts = '<option value="">학생 고르기</option>' + bans.map(b => `<optgroup label="${E(b)}">`
+    + stu.filter(s => s.ban === b).map(s => `<option value="${E(s.학생ID)}"${s.학생ID === sid ? ' selected' : ''}>${E(s.이름)}</option>`).join('') + '</optgroup>').join('');
+  const rows = list || [];
+  const recent = rows.length ? '<div class="u-section-title" style="margin-top:14px">최근 연기 (3주)</div>' + U.table('pplist', [
+    { h: '학생', l: 1, v: p => stuOf(p.학생ID).이름 }, { h: '반', v: p => p.반 },
+    { h: '수업일', v: p => p.수업일, f: p => mdw(p.수업일) }, { h: '새 마감', v: p => p.새마감, f: p => U.fmt(p.새마감) },
+    { h: '사유', l: 1, v: p => p.사유, f: p => `${E(p.사유)}<div class="mini">과제 ${(p.과제 || []).length}개 · ${E(String(p.만든이 || '').split('@')[0])}</div>` },
+    { h: '', ns: 1, v: () => 0, f: p => `<button class="u-btn sm ghost" data-ppcl="${p.id}">되돌리기</button>` },
+  ], rows, {}) : '';
+  const m = modal({ title: '과제 마감 연기 — 다음 시간에 한 번에 검사', ok: '연기', wide: rows.length ? 1 : 0,
+    body: '<div class="u-form">' + U.field('학생', `<select id="pps">${opts}</select>`)
+      + U.field('못 지킨 수업일', `<input type="date" id="ppd" value="${today()}">`)
+      + U.field('연기 사유 (필수 · 리포트에 보여요)', '<input type="text" id="ppw" placeholder="예: 가정 사정 — 어머님 전화">', 1) + '</div>' + recent,
+    hint: '그 수업일이 마감인 써킷·커스텀(개별과제)·코어 루프를 다음 수업 마감으로 미뤄요. 리포트엔 「다음 시간으로 마감 연기」로 나오고 이행률·클리닉 보완 알림에서 빠져요. 이미 나간 새 개별과제는 그대로예요.',
+    onOk: async ($, err) => {
+      const s = $('pps').value, w = $('ppw').value.trim(), d = $('ppd').value;
+      if (!s) { err('학생을 골라 주세요'); return false; }
+      if (!w) { err('연기 사유를 적어 주세요'); return false; }
+      const data = await U.rpc(sb, 'hw_postpone_set', { sid: s, p_why: w, p_day: d || null }, err);
+      if (!data) return false;
+      toast(`${data.이름} 마감 연기 → ${U.fmt(data.새마감)} (과제 ${data.과제수}개 + 루프)`);
+      return true; } });
+  m.sheet.querySelectorAll('[data-ppcl]').forEach(b => sure(b, '되돌릴까요? 한 번 더', async () => {
+    const data = await U.rpc(sb, 'hw_postpone_clear', { p_id: +b.dataset.ppcl });
+    if (!data) return;
+    toast('연기 되돌림 — 원래 마감으로'); postponeModal(sid); }));
+}
 
 /* ═══ src/15_roster.js ═══ */
 /* ── 학생 › 명단 ── (1121 유강 "이름 반 학교 그리고 핵심 정보들만 나열된 표로. 정렬·필터, 이름 누르면 포털")
@@ -1348,7 +1388,7 @@ async function hwStu(r) {
   const jc = p => { const j = J[p.학생ID]; if (!j) return dash; const g = (j.결과 || {}).개별 || {}, pv = P[p.학생ID];
     return tag(j.상태 === '완료' ? 'ok' : j.상태 === '실패' ? 'bad' : 'warn', j.상태, j.메시지 || '') + (j.상태 === '완료' ? ` <span class="mini">No.${j.id}${g.문항수 ? ' · ' + g.문항수 + '문항' : ''}</span>` : '')
       + (pv ? ' ' + tag('', `체크 ${pv.이행률}%`, `체크 ${pv.체크}/${pv.전체} · ⑤ ${pv.n5}${pv.n7 ? ' · ⑦ ' + pv.n7 : ''} · 자력 ${pv.자력해결률}%`) : ''); };
-  const xc = p => { const e = X[p.학생ID]; return e ? `${tag('accent', '~' + U.fmt(e.마감), e.사유 || '')} <button class="u-btn sm ghost" data-xcl="${E(p.학생ID)}">취소</button>` : `<button class="u-btn sm ghost" data-xset="${E(p.학생ID)}">연장</button>`; };
+  const xc = p => { const e = X[p.학생ID]; return e ? `${tag('accent', '~' + U.fmt(e.마감), e.사유 || '')} <button class="u-btn sm ghost" data-xcl="${E(p.학생ID)}">취소</button>` : `<button class="u-btn sm ghost" data-xset="${E(p.학생ID)}">연장</button> <button class="u-btn sm ghost" data-ppset="${E(p.학생ID)}" title="안 해 왔을 때 — 사유 받고 다음 수업 마감으로(써킷·개별과제·루프 전부)">다음 시간</button>`; };
   const ncol = (k, i) => ({ h: '①②③④⑤⑥⑦'[i], num: 1, v: p => +p[k] || 0 });
   const m = modal({ title: `학생별 · ${hwSetName(r.a)} (${mdw(r.a.날짜)})`, wide: 1,
     body: U.table('hwstu', [
@@ -1360,6 +1400,7 @@ async function hwStu(r) {
     ], ps, {}) + '<div class="mini" style="margin-top:8px">① 한 번에 · ② 고쳐서 · ③ 해설 · ④ 질문 · ⑤ 해설 봐도 모름 · ⑥ 안 풂 · ⑦ 문항 오류(분모 제외)<br>연장 = 그 학생만 마감을 미뤄요. 날짜를 비우면 다음 과제 마감 — 다음 과제와 개별과제 한 부로 묶여요. 개별과제가 이미 만들어졌으면 연장 못 해요.</div>'
       + '<div class="act"><button class="u-btn" onclick="U.close()">닫기</button></div>' });
   m.sheet.querySelectorAll('[data-xset]').forEach(b => b.onclick = () => hwExt(r, b.dataset.xset));
+  m.sheet.querySelectorAll('[data-ppset]').forEach(b => b.onclick = () => postponeModal(b.dataset.ppset));   // (1207 v114) 학생 단위 마감 연기
   m.sheet.querySelectorAll('[data-xcl]').forEach(b => sure(b, '연장 취소?', async () => {
     const { data, error } = await sb.rpc('hw_extend_clear', { aid: id, sid: b.dataset.xcl });
     if (error || !data || data.오류) return toast('취소 못 함: ' + ((error && error.message) || (data && data.오류) || ''));
