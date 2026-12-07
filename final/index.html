@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <style>
 /* 파이널체크 (1207 유강) — 직보 때 학생 폰. 포털과 같은 결. 데이터 = portal_final_check(tok) 하나, 저장 = portal_final_check_mark.
-   화면 원칙: 숫자는 내 기록만(다른 학생·반 통계 없음). */
+   화면 원칙: 숫자는 내 기록만(다른 학생·반 통계 없음).
+   ?t= 없이 열면 쌤 화면(콘솔 로그인 세션 공유): 학교·학년별 [열기]/[닫기] + 학생별 진행(staff_final_check_*). */
 @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 :root{--bg:#0a0a0f;--sf:rgba(255,255,255,.035);--sf2:rgba(255,255,255,.07);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.18);
@@ -110,7 +111,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 async function mark(i,v){try{const r=await sb.rpc('portal_final_check_mark',{tok:TOK,p_i:i,p_v:v});if(r.error||(r.data&&r.data.오류))throw 0}catch(e){toast('저장이 안 됐어 — 와이파이 확인')}}
 function msg(t,d,btn){$('#app').innerHTML=`<div class="msg"><b>${esc(t)}</b>${d}${btn?'<br><button class="btn" id="rl">새로고침</button>':''}</div>`;const b=$('#rl');if(b)b.onclick=load}
 async function load(){
-  if(!TOK)return msg('링크가 잘못됐어요','카톡으로 받은 포털 링크로 다시 들어와 줘.');
+  if(!TOK)return staff();
   let r;try{r=await sb.rpc('portal_final_check',{tok:TOK})}catch(e){return msg('불러오지 못했어요','잠시 뒤 다시 시도해 줘.',1)}
   const x=r&&r.data;if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 시도해 줘.',1);
   if(!x){$('#sub').textContent='';return msg('아직 파이널체크가 없어요','시험 직전보강 때 쌤이 만들어 줘요.')}
@@ -191,6 +192,34 @@ document.addEventListener('click',e=>{
     return;
   }
 });
+
+/* ── 쌤 화면 (1207 유강 "직보 시작 때 쌤이 학교별로 열기") ───────────────────────── */
+async function staff(){
+  $('#sub').textContent='쌤 화면 · 직보 시작할 때 학교별로 열어요';
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  if(!ses)return msg('쌤 계정으로 로그인이 필요해요','같은 브라우저에서 콘솔(ukan.kr/dashboard)에 로그인한 뒤 이 페이지를 다시 열어 주세요.<br>학생은 포털 링크로 들어와요.',1);
+  let L;try{const r=await sb.rpc('staff_final_check_list');if(r.error||!Array.isArray(r.data))throw r.error||r.data;L=r.data}catch(e){return msg('불러오지 못했어요',esc((e&&e.message)||(e&&e.오류)||'권한 또는 연결 문제'),1)}
+  if(!L.length)return msg('올라온 파이널체크가 없어요','파이널체크_적재.py --upload 로 올리면 여기 떠요.',1);
+  const G={};L.forEach(x=>{const k=x.학교+'|'+x.학년;(G[k]=G[k]||{학교:x.학교,학년:x.학년,직보일:x.직보일,s:[]}).s.push(x)});
+  const nm=id=>String(id).split('_')[0];
+  const grp=Object.values(G).sort((a,b)=>String(a.직보일).localeCompare(String(b.직보일)));
+  $('#app').innerHTML=grp.map(g=>{const on=g.s.every(x=>x.열림),some=g.s.some(x=>x.열림);
+    return `<section class="card" style="margin-bottom:12px"><div class="kick"><span class="n">${esc(g.직보일?g.직보일.slice(5).replace('-','/'):'')} 직보</span>${g.s.length}명</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${esc(g.학교)}고 ${esc(g.학년)}</h2>
+    <button class="btn ${on?'':'p'}" data-gate="${esc(g.학교)}|${esc(g.학년)}|${on?0:1}">${on?'닫기':some?'전체 열기':'열기'}</button></div>
+    <div class="tbl" style="margin:0"><table style="width:100%;font-size:13px"><tr><td>학생</td><td>카드</td><td>안다</td><td>애매</td><td>질문</td><td>열어 봄</td></tr>
+    ${g.s.map(x=>`<tr><td>${esc(nm(x.학생ID))}</td><td>${x.카드}</td><td>${x.안다}</td><td>${x.애매}</td><td style="${x.질문?'color:var(--sl);font-weight:700':''}">${x.질문||''}</td><td>${x.봄?esc(new Date(x.봄).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})):''}</td></tr>`).join('')}</table></div></section>`}).join('')
+    +'<button class="btn" id="srl" style="width:100%">새로고침</button>';
+  $('#srl').onclick=staff;
+  document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=async()=>{
+    const [sc,gr,op]=b.dataset.gate.split('|');
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=op==='1'?'열까요? 한 번 더':'닫을까요? 한 번 더';return}
+    b.disabled=true;
+    try{const r=await sb.rpc('staff_final_check_gate',{p_school:sc,p_grade:gr,p_open:op==='1'});if(r.error||(r.data&&r.data.오류))throw r.error||r.data;
+      toast(op==='1'?`${sc}고 ${gr} 열었어요 — 학생 화면에 바로 떠요`:`${sc}고 ${gr} 닫았어요`)}catch(e){toast('실패: '+((e&&e.message)||(e&&e.오류)||''))}
+    staff();
+  });
+}
 if(window.renderMathInElement)load();else window.addEventListener('load',load);
 }
 </script>
