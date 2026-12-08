@@ -8040,7 +8040,8 @@ const PLAN_PRE={'예비고1A':{"2026-12-01": ["01", "다항식의 연산", "DAY1
 async function planFill(cls,today){
   try{
     if(/^예비/.test(cls)){ const p=(PLAN_PRE[cls]||{})[today]; if(!p)return null; const nm=p[1]+' '+p[2];
-      return {진도:'CORE TRAINING_공통수학1 '+p[0]+' '+nm, 과제:'[포털] 코어 루프 '+nm+(p[0]==='01'&&p[2]==='DAY1'?'':'\n[프린트] 커스텀 트레이닝')}; }
+      /* (1208 유강 "예비고1 과제는 매번 이렇게") 루프·써킷·퍼스널 3줄 고정 — 퍼스널 트레이닝 = 개별과제(1201 이름) */
+      return {진도:'CORE TRAINING_공통수학1 '+p[0]+' '+nm, 과제:'[포털] 코어 루프 '+nm+'\n[프린트] 써킷 트레이닝 '+nm+'\n[프린트] 퍼스널 트레이닝'}; }
     const isT=cls==='고1T', dow=new Date(today+'T00:00:00Z').getUTCDay();
     let from=today;
     if(isT&&dow===0)from=new Date(Date.parse(today+'T00:00:00Z')-864e5).toISOString().slice(0,10);
