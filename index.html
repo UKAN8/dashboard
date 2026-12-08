@@ -984,7 +984,7 @@ function drawHome() {
   let h = `<div class="u-head"><div><h1>오늘 ${md(T)} (${dow})</h1><div class="sub">처리할 것이 위에, 오늘 수업 반이 아래 · ${E(U.fmt(H.at))} 기준 · 1분마다 새로 읽음</div></div><span class="sp"></span>`
     // (1119 유강 "맞음") 매일 여는 화면 4개 바로가기 — 원장만(콘솔·출결은 유강이 직접)
     + (ROLE === 'admin' ? [['class/input', '수업 입력'], ['class/result', '수업 결과'], ['class/core', 'CORE'], ['class/rv', '리뷰테스트'], ['exam/mock', '모의테스트']].map(([g, t]) => `<button class="u-btn sm" data-go="${g}">${t}</button>`).join('') : '')
-    + `<button class="u-btn sm" id="pp" title="과제 안 해 온 학생 — 사유 받고 다음 수업 마감으로 (리포트: 다음 시간으로 마감 연기)">마감 연기</button>`   // (1207 v114)
+    + `<button class="u-btn sm" id="pp" title="과제 안 해 온 학생 — 사유 받고 다음 수업 마감으로 (리포트: 다음 시간으로 마감 연기)">마감 연기</button> <button class="u-btn sm" id="pz" title="시험기간 학교·반·학생 — 결석·과제 알림·보완 클리닉·자료 제작 끄기">시험기간 멈춤</button>`   // (1207 v114)
     + `<button class="u-btn sm ghost" id="rl">새로고침</button></div>`;
   h += '<div class="cards">' + ks.map(([k, t, tip]) => { const n = cnt(k), o = oldest(k);
     return `<button class="cardk${n ? '' : ' zero'}${o && ageH(o) > 24 ? ' old' : ''}${FILTER === k ? ' on' : ''}" data-f="${k}" title="${E(tip)}"><b>${n}</b><span>${E(t)}</span><small>${o ? '가장 오래된 것 ' + ageTxt(o) + ' 전' : '없음'}</small></button>`; }).join('')
@@ -1026,6 +1026,7 @@ function drawHome() {
   $('view').innerHTML = h;
   $('rl').onclick = () => loadHome();
   $('pp').onclick = () => postponeModal();
+  $('pz').onclick = () => pauseModal();   // (1208 v118)
   const fx = $('fx'); if (fx) fx.onclick = () => { FILTER = ''; drawHome(); };
   $('view').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = FILTER === b.dataset.f ? '' : b.dataset.f; drawHome(); });
   $('view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
@@ -1072,6 +1073,61 @@ async function postponeModal(sid) {
     const data = await U.rpc(sb, 'hw_postpone_clear', { p_id: +b.dataset.ppcl });
     if (!data) return;
     toast('연기 되돌림 — 원래 마감으로'); postponeModal(sid); }));
+}
+
+/* ═══ src/13_pause.js ═══ */
+/* ── 시험기간 멈춤 (1208 유강 v118) ──
+   "내신일정 시작된 학교는 결석이랑 과제 알림 등 다 꺼야해 자료 제작도 온오프 기능있어야할 듯. 클리닉 쪽도"
+   표 auto_pause — 학교 기간(자동) · 반 · 학생 스위치. 칸 넷: 결석(결석 알림·결석 보강 예약) · 과제알림(마감 알림톡·리포트 이행)
+   · 보완(과제 보완 클리닉 — 잡힌 예약은 면제) · 제작(커스텀 트레이닝 자동 제작). 학생 '예외 켬' = 학교·반이 꺼도 그 학생만 켠다.
+   판정은 DB _paused 하나 — 클리닉(clinic_hw_deficit)·잡 큐 트리거·due_remind·리포트가 같이 본다. */
+const PZ_K = [['결석', '결석'], ['과제알림', '과제 알림'], ['보완', '보완 클리닉'], ['제작', '자료 제작']];
+async function pauseModal(pre) {
+  const [stu, rows, now] = await Promise.all([students(),
+    soft(sb.from('auto_pause').select('*').or(`끝.is.null,끝.gte.${today()}`).order('시작')),
+    soft(sb.rpc('auto_pause_today', {}))]);
+  const bans = [...new Set(stu.map(s => s.ban))], schools = [...new Set(stu.map(s => s.학교).filter(Boolean))].sort();
+  const tgt = r => r.범위 === '학생' ? stuOf(r.대상).이름 + ' ' + stuOf(r.대상).ban : r.대상;
+  const ks = r => PZ_K.filter(([k]) => r[k]).map(([, l]) => l).join('·') || '—';
+  const list = (rows || []).length ? '<div class="u-section-title">켜 둔 스위치</div>' + U.table('pzlist', [
+    { h: '범위', v: r => r.범위, f: r => r.켬 ? `${E(r.범위)} <span class="u-ok">예외 켬</span>` : E(r.범위) },
+    { h: '대상', l: 1, v: r => tgt(r) },
+    { h: '기간', v: r => r.시작, f: r => `${mdw(r.시작)} ~ ${r.끝 ? mdw(r.끝) : '끌 때까지'}` },
+    { h: '끈 것', l: 1, v: r => ks(r), f: r => `${E(ks(r))}${r.사유 ? `<div class="mini">${E(r.사유)}</div>` : ''}` },
+    { h: '', ns: 1, v: () => 0, f: r => `<button class="u-btn sm ghost" data-pzend="${r.id}">오늘로 끝</button> <button class="u-btn sm ghost" data-pzdel="${r.id}">지우기</button>` },
+  ], rows, {}) : '<div class="mini">켜 둔 스위치 없음</div>';
+  const nowB = {}; (now || []).forEach(x => (nowB[x.반] = nowB[x.반] || []).push(x));
+  const nowH = '<div class="u-section-title" style="margin-top:14px">오늘 멈춤 학생 ' + (now || []).length + '명</div>'
+    + (Object.keys(nowB).sort().map(b => `<div class="mini"><b>${E(b)}</b> ` + nowB[b].map(x => {
+        const off = PZ_K.filter(([k]) => x[k]).map(([, l]) => l);
+        return `${E(x.이름)}${off.length < 4 ? `<span class="mini">(${E(off.join('·'))})</span>` : ''}`; }).join(', ') + '</div>').join('') || '<div class="mini">없음</div>');
+  const sOpts = bans.map(b => `<optgroup label="학생 · ${E(b)}">` + stu.filter(s => s.ban === b)
+    .map(s => `<option value="학생|${E(s.학생ID)}"${pre === s.학생ID ? ' selected' : ''}>${E(s.이름)} (${E(s.학교 || '')})</option>`).join('') + '</optgroup>').join('');
+  const opts = '<option value="">고르기</option><optgroup label="학교">' + schools.map(k => `<option value="학교|${E(k)}">${E(k)}</option>`).join('') + '</optgroup>'
+    + '<optgroup label="반">' + bans.map(b => `<option value="반|${E(b)}">${E(b)}</option>`).join('') + '</optgroup>' + sOpts;
+  const m = modal({ title: '시험기간 멈춤 — 결석·과제 알림·보완 클리닉·자료 제작', ok: '추가', wide: 1,
+    body: list + nowH + '<div class="u-section-title" style="margin-top:14px">스위치 추가</div><div class="u-form">'
+      + U.field('대상 (학교·반·학생)', `<select id="pzt">${opts}</select>`)
+      + U.field('시작', `<input type="date" id="pzs" value="${today()}">`)
+      + U.field('끝 (비우면 끌 때까지)', '<input type="date" id="pze">')
+      + U.field('끌 것', PZ_K.map(([k, l]) => `<label style="margin-right:10px"><input type="checkbox" id="pzk_${k}" checked> ${E(l)}</label>`).join(''), 1)
+      + U.field('학생 예외', '<label><input type="checkbox" id="pzon"> 이 학생만 위 칸을 다시 켬 (학교·반이 꺼도)</label>', 1)
+      + U.field('사유', '<input type="text" id="pzw" placeholder="예: 기말 시험기간 / 해외여행">', 1) + '</div>',
+    hint: '학교 기간은 시험일정 기준으로 넣어 뒀어요(시험 시작 전날 ~ 12/20, 12/21 개강부터 다시 켜짐). 꺼진 칸: 결석 = 결석 알림·결석 보강 예약 · 과제 알림 = 마감 알림톡·리포트 이행(「시험기간 — 과제 검사 쉼」) · 보완 클리닉 = 새 예약 안 잡힘, 잡힌 예약은 5분 안에 면제(문자 없음) · 자료 제작 = 커스텀 트레이닝 자동 제작 안 함(조교·학생이 직접 만드는 건 그대로).',
+    onOk: async ($, err) => {
+      const v = $('pzt').value; if (!v) { err('대상을 골라 주세요'); return false; }
+      const [범위, 대상] = [v.slice(0, v.indexOf('|')), v.slice(v.indexOf('|') + 1)];
+      const on = $('pzon').checked; if (on && 범위 !== '학생') { err('예외 켬은 학생만 돼요'); return false; }
+      const row = { 범위, 대상, 시작: $('pzs').value || today(), 끝: $('pze').value || null, 켬: on, 사유: $('pzw').value.trim() || null };
+      PZ_K.forEach(([k]) => row[k] = $('pzk_' + k).checked);
+      if (!PZ_K.some(([k]) => row[k])) { err('끌 것을 하나 이상 골라 주세요'); return false; }
+      if (row.끝 && row.끝 < row.시작) { err('끝이 시작보다 빨라요'); return false; }
+      if (!await U.rpc(sb, 'auto_pause_add', { p: row }, err)) return false;
+      toast(`${on ? '예외 켬' : '멈춤'} 추가 — ${범위 === '학생' ? stuOf(대상).이름 : 대상}`); setTimeout(() => pauseModal(pre), 50); return true; } });
+  m.sheet.querySelectorAll('[data-pzend]').forEach(b => sure(b, '오늘까지만? 한 번 더', async () => {
+    if (!await U.rpc(sb, 'auto_pause_end', { p_id: +b.dataset.pzend })) return; toast('오늘까지로 바꿈 — 내일부터 다시 켜져요'); pauseModal(pre); }));
+  m.sheet.querySelectorAll('[data-pzdel]').forEach(b => sure(b, '지울까요? 한 번 더', async () => {
+    if (!await U.rpc(sb, 'auto_pause_end', { p_id: +b.dataset.pzdel, p_del: true })) return; toast('지움 — 바로 다시 켜져요'); pauseModal(pre); }));
 }
 
 /* ═══ src/15_roster.js ═══ */
@@ -2957,7 +3013,7 @@ let PREVHW='', PREVHW_MAP={}, PREVHW_DATE={}, RECENT={}, NOTES={}, NEXT=null;
    자동 집계된다. console_auto(schema_v42) 한 번으로 학생별 요약을 받아 이름칸 한 줄 + 빈 칸 자동 채움.
    옛 loop_overdue(구 저녁 루프 미제출 → 이행률 0) 배지는 은퇴 — 구 루프가 끝나 10/07 같은 옛 기록이 2주씩 남았다. */
 let PTOK={};   // (1110) 학생ID → 학생 포털 토큰(유강 계정만)
-let AUTO={}, AUTOB=null, LOOPSTART=null, HWR={}, HWRB=null, HWC={}, NOCLASS=null;   // (1202) NOCLASS = 보는 날이 그 반 수업 없는 날이면 {date,dow} = 다음 수업일   // (1028) HWR = console_hw_rate 학생별 · (1106) HWC = 클리닉 과제 보완(hw_clinic_check, v60)
+let HWPNO={}; let AUTO={}, AUTOB=null, LOOPSTART=null, HWR={}, HWRB=null, HWC={}, NOCLASS=null;   // (1202) NOCLASS = 보는 날이 그 반 수업 없는 날이면 {date,dow} = 다음 수업일   // (1028) HWR = console_hw_rate 학생별 · (1106) HWC = 클리닉 과제 보완(hw_clinic_check, v60)
 /* (1021 유강) '최근 점수' 누적은 새 체계 시작일 이후 기록만 — 이전 체계 점수와 섞이면 비교가 틀린다. 학기 바뀌면 갱신 */
 const CYCLE_START='2026-10-21';   // (1022 유강 "오늘이 스타트") 새 체계 시작일 — 리포트 HISTORY_START 와 같다
 async function loadAuto(cls,day){
@@ -5539,6 +5595,8 @@ async function hwStu(id){
   const J={}; (jobs||[]).forEach(j=>{ const p=j['파라미터']||{}; if((p['과제']||[]).map(Number).includes(id) && !J[p['학생ID']]) J[p['학생ID']]=j; });
   // (1027 v48) 그 잡이 낸 판(PDF No.)의 학생 체크 — hw_progress.판 = 잡 id. 다시 만들어 판이 여럿이면 열린 판
   const jids=Object.values(J).filter(j=>j['상태']==='완료').map(j=>j.id), P={};
+  // (1208 유강 "개별과제 번호가 id로 나오면 안됨") 표시는 학생별 번호(종이 머리 No.) — schema_v117 ind_no_many
+  if(jids.length){ try{ const pn=await sb.rpc('ind_no_many',{p_jobs:jids}); if(!pn.error&&pn.data) HWPNO=Object.assign(HWPNO||{},pn.data); }catch(e){} }
   if(jids.length){ const {data:pp}=await sb.from('hw_progress').select('판,"학생ID",전체,체크,n5,n7,이행률,자력해결률,과제상태').in('판',jids);
     (pp||[]).forEach(r=>{ if(!P[r['학생ID']]||r['과제상태']==='열림') P[r['학생ID']]=r; }); }
   // (1021) 학생별 연장 — hw_extend(schema_v41g). 연장된 학생은 그 마감까지 ⑥으로 안 잡히고, 같은 마감의 다음 과제와 한 부로 묶인다
@@ -5550,7 +5608,7 @@ async function hwStu(id){
   const jcell=sid=>{ const j=J[sid]; if(!j) return '<span class="lbl">—</span>';
     const r=(j['결과']||{})['개별']||{}; const st=j['상태'];
     const pv=P[sid];
-    return `<span class="${st==='실패'?'warn':''}">${esc(st)}</span>${st==='완료'?` <span class="lbl">No.${j.id}</span>`:''}${r['모드']?` <span class="lbl">${esc(r['모드'])} ${r['문항수']||''}문항</span>`:''}`
+    return `<span class="${st==='실패'?'warn':''}">${esc(st)}</span>${st==='완료'?` <span class="lbl" title="잡 id ${j.id}">No.${(HWPNO||{})[j.id]||j.id}</span>`:''}${r['모드']?` <span class="lbl">${esc(r['모드'])} ${r['문항수']||''}문항</span>`:''}`
       +(pv?` <span class="badge" title="개별과제 체크 ${pv['체크']}/${pv['전체']} · ⑤ ${pv.n5}${pv.n7?` · ⑦ 오류 ${pv.n7}`:''} · 자력 ${pv['자력해결률']}%">체크 ${pv['이행률']}%</span>`:'')+`${st==='완료'?' <a href="/dashboard/files/" target="_blank" rel="noopener">파일 ↗</a>':''}${st==='실패'?` <span class="lbl" title="${esc(j['메시지']||'')}">사유</span>`:''}`; };
   tr.firstElementChild.innerHTML=`<table><thead><tr><th>학생</th><th>체크</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>⑥</th><th title="문항 오류 — 이행률에서 뺌">⑦</th><th>이행률</th><th>해결률</th><th>자력</th><th>개별과제</th><th data-nosort>연장</th></tr></thead><tbody>`
     +ps.map(p=>`<tr><td>${esc(p['이름'])}</td><td>${p['체크']}/${p['전체']}</td><td>${p.n1}</td><td>${p.n2}</td><td>${p.n3}</td><td>${p.n4}</td><td>${p.n5}</td><td>${p.n6}</td><td>${p.n7||0}</td><td>${p['이행률']}%</td><td>${p['해결률']}%</td><td>${p['자력해결률']}%</td><td>${jcell(p['학생ID'])}</td><td style="white-space:nowrap">${xcell(p['학생ID'])}</td></tr>`).join('')+`</tbody></table>`
