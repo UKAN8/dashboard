@@ -124,7 +124,7 @@ function render(){
   $('#sub').textContent=`${D.학교} ${D.학년} · 직보 ${J.일?J.일.slice(5).replace('-','/'):''}${J.시험?` · 시험 ${J.시험.slice(5).replace('-','/')}`:''}`;
   const top=(C.top||[]);const mx=top.length?top[0][1]:1;
   const cover=`<section class="card"><div class="kick"><span class="n">표지</span>기말 모의 ${C.n}문항 기준</div>
-    <h2>오늘은 ${T}장만 보면 돼</h2>
+    <h2>시험 전에 잡을 유형 ${T}개</h2>
     <div class="big"><div class="stat"><div class="l">모의 정답률</div><div class="v">${C.acc}%</div><div class="s">맞힌 문항 전체</div></div>
     <div class="stat"><div class="l">실정답률</div><div class="v">${C.real}%</div><div class="s">찍거나 애매하게 맞힌 것 뺌</div></div>
     <div class="stat w"><div><div class="l">확실하다고 했는데 틀린 문항</div><div class="s">시험장에서 제일 아까운 점수</div></div><div class="v">${C.sure_x}</div></div></div>
