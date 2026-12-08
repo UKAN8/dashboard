@@ -3702,6 +3702,7 @@ async function qaLoadPans(rows) {
   (data || []).forEach(j => { const u = ((j.결과 || {}).업로드 || [])[0] || {};
     QA.pan[j.id] = [['문제', u.문제url || u.url], ['해설', u.해설url]].filter(x => x[1]).map(x => ({ k: x[0], url: x[1], p: null })); });
 }
+const qaPanNo = p => (QA.pno && QA.pno[p]) || p;   // (1208) 학생별 번호
 const qaPanPdf = a => (a && a.판 && QA.pan && QA.pan[a.판]) || null;
 async function qaLoad() {
   const body = $('qa-body'); if (!body) return;
@@ -3732,6 +3733,9 @@ async function qaLoad() {
     (s2.data || []).forEach(i => QA.items[i.세트키 + '#' + i.번호] = i);
   }
   await qaLoadPans(QA.rows.concat(QA.done, QA.err || []));
+  // (1208 유강 "개별과제 번호가 id로 나오면 안됨") 판(잡 id) → 학생별 번호(종이 머리 No.) — schema_v117 ind_no_many. 없는 판(v104 전)은 잡 id 그대로
+  try { const pj = [...new Set(QA.rows.concat(QA.done, QA.err || []).map(r => r.hw_assign && r.hw_assign.판).filter(Boolean))];
+    if (pj.length) { const pn = await sb.rpc('ind_no_many', { p_jobs: pj }); if (!pn.error && pn.data) QA.pno = Object.assign(QA.pno || {}, pn.data); } } catch (e) {}
   await qaLoadExtra();
   // (1108 v64) 학생이 올린 사진(온라인 질문)
   QA.photos = {};
@@ -3762,7 +3766,7 @@ function qaGroups(rows) {
     g.qs.push(r);
     if (!g.label) {
       const s = a.세트키 && QA.sets[a.세트키];
-      g.label = a.판 ? `개별과제 No.${a.판}` : s ? `${s.단원명 || s.단원코드} ${s.DAY || ''}`.trim() : `${a.과목 || ''} ${a.단원코드 || ''} ${a.라운드 != null ? a.라운드 + '라운드' : ''}`.trim();
+      g.label = a.판 ? `개별과제 No.${qaPanNo(a.판)}` : s ? `${s.단원명 || s.단원코드} ${s.DAY || ''}`.trim() : `${a.과목 || ''} ${a.단원코드 || ''} ${a.라운드 != null ? a.라운드 + '라운드' : ''}`.trim();
       if (qaPanPdf(a)) g.pdf = qaPanPdf(a);
       g.no = r.번호; g.th = it && it.THEME; g.typ = (it && it.유형) || '';
       // (1024 유강 "pdf 링크 — 패드로 받아서 풀어 준다") 그날 나간 써킷 PDF(자료실 lib.json 정규 행) + 그 문항 쪽
@@ -4002,7 +4006,7 @@ document.addEventListener('change', async ev => {
 const QA_SHORT = n => { n = String(n || '').trim(); if (!n) return ''; if (/T$/.test(n)) return n; return (n.length >= 3 ? n.slice(1) : n) + 'T'; };
 function qaInfo(r) {
   const a = r.hw_assign || {}, it = a.세트키 ? QA.items[a.세트키 + '#' + r.번호] : null, s = a.세트키 && QA.sets[a.세트키];
-  const o = { label: a.판 ? `개별과제 No.${a.판}` : s ? `${s.단원명 || s.단원코드} ${s.DAY || ''}`.trim() : `${a.과목 || ''} ${a.단원코드 || ''} ${a.라운드 != null ? a.라운드 + '라운드' : ''}`.trim(), no: r.번호, pdf: [] };
+  const o = { label: a.판 ? `개별과제 No.${qaPanNo(a.판)}` : s ? `${s.단원명 || s.단원코드} ${s.DAY || ''}`.trim() : `${a.과목 || ''} ${a.단원코드 || ''} ${a.라운드 != null ? a.라운드 + '라운드' : ''}`.trim(), no: r.번호, pdf: [] };
   const lr = ((QA.lib || {}).정규 || []).find(x => x.반 === (a.반 || r.반) && x.날짜 === a.날짜 && x.써킷);
   if (qaPanPdf(a)) o.pdf = qaPanPdf(a);
   if (lr && !a.판) {
@@ -5586,7 +5590,7 @@ let PREVHW='', PREVHW_MAP={}, PREVHW_DATE={}, RECENT={}, NOTES={}, NEXT=null;
    자동 집계된다. console_auto(schema_v42) 한 번으로 학생별 요약을 받아 이름칸 한 줄 + 빈 칸 자동 채움.
    옛 loop_overdue(구 저녁 루프 미제출 → 이행률 0) 배지는 은퇴 — 구 루프가 끝나 10/07 같은 옛 기록이 2주씩 남았다. */
 let PTOK={};   // (1110) 학생ID → 학생 포털 토큰(유강 계정만)
-let AUTO={}, AUTOB=null, LOOPSTART=null, HWR={}, HWRB=null, HWC={}, NOCLASS=null;   // (1202) NOCLASS = 보는 날이 그 반 수업 없는 날이면 {date,dow} = 다음 수업일   // (1028) HWR = console_hw_rate 학생별 · (1106) HWC = 클리닉 과제 보완(hw_clinic_check, v60)
+let HWPNO={}; let AUTO={}, AUTOB=null, LOOPSTART=null, HWR={}, HWRB=null, HWC={}, NOCLASS=null;   // (1202) NOCLASS = 보는 날이 그 반 수업 없는 날이면 {date,dow} = 다음 수업일   // (1028) HWR = console_hw_rate 학생별 · (1106) HWC = 클리닉 과제 보완(hw_clinic_check, v60)
 /* (1021 유강) '최근 점수' 누적은 새 체계 시작일 이후 기록만 — 이전 체계 점수와 섞이면 비교가 틀린다. 학기 바뀌면 갱신 */
 const CYCLE_START='2026-10-21';   // (1022 유강 "오늘이 스타트") 새 체계 시작일 — 리포트 HISTORY_START 와 같다
 async function loadAuto(cls,day){
@@ -8168,6 +8172,8 @@ async function hwStu(id){
   const J={}; (jobs||[]).forEach(j=>{ const p=j['파라미터']||{}; if((p['과제']||[]).map(Number).includes(id) && !J[p['학생ID']]) J[p['학생ID']]=j; });
   // (1027 v48) 그 잡이 낸 판(PDF No.)의 학생 체크 — hw_progress.판 = 잡 id. 다시 만들어 판이 여럿이면 열린 판
   const jids=Object.values(J).filter(j=>j['상태']==='완료').map(j=>j.id), P={};
+  // (1208 유강 "개별과제 번호가 id로 나오면 안됨") 표시는 학생별 번호(종이 머리 No.) — schema_v117 ind_no_many
+  if(jids.length){ try{ const pn=await sb.rpc('ind_no_many',{p_jobs:jids}); if(!pn.error&&pn.data) HWPNO=Object.assign(HWPNO||{},pn.data); }catch(e){} }
   if(jids.length){ const {data:pp}=await sb.from('hw_progress').select('판,"학생ID",전체,체크,n5,n7,이행률,자력해결률,과제상태').in('판',jids);
     (pp||[]).forEach(r=>{ if(!P[r['학생ID']]||r['과제상태']==='열림') P[r['학생ID']]=r; }); }
   // (1021) 학생별 연장 — hw_extend(schema_v41g). 연장된 학생은 그 마감까지 ⑥으로 안 잡히고, 같은 마감의 다음 과제와 한 부로 묶인다
@@ -8179,7 +8185,7 @@ async function hwStu(id){
   const jcell=sid=>{ const j=J[sid]; if(!j) return '<span class="lbl">—</span>';
     const r=(j['결과']||{})['개별']||{}; const st=j['상태'];
     const pv=P[sid];
-    return `<span class="${st==='실패'?'warn':''}">${esc(st)}</span>${st==='완료'?` <span class="lbl">No.${j.id}</span>`:''}${r['모드']?` <span class="lbl">${esc(r['모드'])} ${r['문항수']||''}문항</span>`:''}`
+    return `<span class="${st==='실패'?'warn':''}">${esc(st)}</span>${st==='완료'?` <span class="lbl" title="잡 id ${j.id}">No.${(HWPNO||{})[j.id]||j.id}</span>`:''}${r['모드']?` <span class="lbl">${esc(r['모드'])} ${r['문항수']||''}문항</span>`:''}`
       +(pv?` <span class="badge" title="개별과제 체크 ${pv['체크']}/${pv['전체']} · ⑤ ${pv.n5}${pv.n7?` · ⑦ 오류 ${pv.n7}`:''} · 자력 ${pv['자력해결률']}%">체크 ${pv['이행률']}%</span>`:'')+`${st==='완료'?' <a href="/dashboard/files/" target="_blank" rel="noopener">파일 ↗</a>':''}${st==='실패'?` <span class="lbl" title="${esc(j['메시지']||'')}">사유</span>`:''}`; };
   tr.firstElementChild.innerHTML=`<table><thead><tr><th>학생</th><th>체크</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>⑥</th><th title="문항 오류 — 이행률에서 뺌">⑦</th><th>이행률</th><th>해결률</th><th>자력</th><th>개별과제</th><th data-nosort>연장</th></tr></thead><tbody>`
     +ps.map(p=>`<tr><td>${esc(p['이름'])}</td><td>${p['체크']}/${p['전체']}</td><td>${p.n1}</td><td>${p.n2}</td><td>${p.n3}</td><td>${p.n4}</td><td>${p.n5}</td><td>${p.n6}</td><td>${p.n7||0}</td><td>${p['이행률']}%</td><td>${p['해결률']}%</td><td>${p['자력해결률']}%</td><td>${jcell(p['학생ID'])}</td><td style="white-space:nowrap">${xcell(p['학생ID'])}</td></tr>`).join('')+`</tbody></table>`
