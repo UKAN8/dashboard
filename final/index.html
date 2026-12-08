@@ -9,7 +9,8 @@
 <style>
 /* 파이널체크 (1207 유강) — 직보 때 학생 폰. 포털과 같은 결. 데이터 = portal_final_check(tok) 하나, 저장 = portal_final_check_mark.
    화면 원칙: 숫자는 내 기록만(다른 학생·반 통계 없음).
-   ?t= 없이 열면 쌤 화면(콘솔 로그인 세션 공유): 학교·학년별 [열기]/[닫기] + 학생별 진행(staff_final_check_*). */
+   ?t= 없이 열면 쌤 화면(콘솔 로그인 세션 공유): 학교·학년별 [열기]/[닫기] + 학생별 진행(staff_final_check_*).
+   (1208) 학생 이름을 누르면 그 학생 화면 미리보기(staff_final_check_get, 잠김이어도 보임, 저장 안 함). */
 @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 :root{--bg:#0a0a0f;--sf:rgba(255,255,255,.035);--sf2:rgba(255,255,255,.07);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.18);
@@ -106,9 +107,9 @@ function blk(b){
 }
 const ansTxt=a=>!a?'':a.kind==='choice'?a.value.map(v=>N[v-1]).join(', '):(/\\\(|\\\[/.test(a.s||'')?esc(a.s):`\\(${esc(a.s)}\\)`);
 const nCh=body=>{const c=(body||[]).find(b=>b.t==='choices');return c?c.items.length:5};
-let D,ST,cur=0,slides=[],dots=[];
+let D,ST,cur=0,slides=[],dots=[],PV=null;   // PV = 쌤 미리보기 중인 학생 이름(저장 안 함)
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1900)};
-async function mark(i,v){try{const r=await sb.rpc('portal_final_check_mark',{tok:TOK,p_i:i,p_v:v});if(r.error||(r.data&&r.data.오류))throw 0}catch(e){toast('저장이 안 됐어 — 와이파이 확인')}}
+async function mark(i,v){if(PV)return;try{const r=await sb.rpc('portal_final_check_mark',{tok:TOK,p_i:i,p_v:v});if(r.error||(r.data&&r.data.오류))throw 0}catch(e){toast('저장이 안 됐어 — 와이파이 확인')}}
 function msg(t,d,btn){$('#app').innerHTML=`<div class="msg"><b>${esc(t)}</b>${d}${btn?'<br><button class="btn" id="rl">새로고침</button>':''}</div>`;const b=$('#rl');if(b)b.onclick=load}
 async function load(){
   if(!TOK)return staff();
@@ -145,7 +146,7 @@ function render(){
     <div class="sec"><h3>시간 배분</h3><div class="plan">${(R.plan||[]).map(([t,d])=>`<div class="pl"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></div>
     <div class="sec"><h3>서술형 감점 피하기</h3><ul class="ul">${(R.sw||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
     <div class="sec"><h3>아직 '이제 안다'가 아닌 카드</h3><div class="left" id="left"></div></div></section>`;
-  $('#app').innerHTML=`<div class="prog"><div class="dots" id="dots"></div><div class="cnt">이제 안다 <b id="okn">0</b> / ${T}</div></div>
+  $('#app').innerHTML=(PV?`<div class="note" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><span><b>${esc(PV)}</b> 학생 화면 미리보기 · 눌러도 저장 안 돼요</span><button class="btn" id="pvback">← 목록</button></div>`:'')+`<div class="prog"><div class="dots" id="dots"></div><div class="cnt">이제 안다 <b id="okn">0</b> / ${T}</div></div>
     <main class="deck" id="deck">${cover}${K.map(card).join('')}${routine}</main><div class="nav"><button id="prev">이전</button><button id="next">다음</button></div>`;
   const deck=$('#deck');slides=[...deck.children];
   $('#dots').innerHTML=slides.map((_,i)=>`<button class="dot" data-go="${i}" aria-label="${i+1}번째 장"></button>`).join('');
@@ -155,6 +156,7 @@ function render(){
   slides.forEach(s=>io.observe(s));
   $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
   K.forEach((_,i)=>paintJ(i));paint();math($('#app'));
+  const pb=$('#pvback');if(pb)pb.onclick=()=>{PV=null;D=null;staff();window.scrollTo(0,0)};
 }
 const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})};
 function paintJ(i){slides[i+1].querySelectorAll('[data-j]').forEach(b=>b.classList.toggle('on',b.dataset.v===ST[String(i)]))}
@@ -208,9 +210,15 @@ async function staff(){
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${esc(g.학교)}고 ${esc(g.학년)}</h2>
     <button class="btn ${on?'':'p'}" data-gate="${esc(g.학교)}|${esc(g.학년)}|${on?0:1}">${on?'닫기':some?'전체 열기':'열기'}</button></div>
     <div class="tbl" style="margin:0"><table style="width:100%;font-size:13px"><tr><td>학생</td><td>카드</td><td>안다</td><td>애매</td><td>질문</td><td>열어 봄</td></tr>
-    ${g.s.map(x=>`<tr><td>${esc(nm(x.학생ID))}</td><td>${x.카드}</td><td>${x.안다}</td><td>${x.애매}</td><td style="${x.질문?'color:var(--sl);font-weight:700':''}">${x.질문||''}</td><td>${x.봄?esc(new Date(x.봄).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})):''}</td></tr>`).join('')}</table></div></section>`}).join('')
+    ${g.s.map(x=>`<tr><td><button class="lnk" style="padding:0;margin:0;font-size:13px;text-decoration:underline" data-pv="${esc(x.학생ID)}">${esc(nm(x.학생ID))}</button></td><td>${x.카드}</td><td>${x.안다}</td><td>${x.애매}</td><td style="${x.질문?'color:var(--sl);font-weight:700':''}">${x.질문||''}</td><td>${x.봄?esc(new Date(x.봄).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})):''}</td></tr>`).join('')}</table></div></section>`}).join('')
     +'<button class="btn" id="srl" style="width:100%">새로고침</button>';
   $('#srl').onclick=staff;
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{const r=await sb.rpc('staff_final_check_get',{p_sid:b.dataset.pv});if(r.error||!r.data||r.data.오류)throw r.error||r.data;
+      PV=nm(b.dataset.pv);D=r.data.데이터;ST=r.data.상태||{};cur=0;render();window.scrollTo(0,0)}
+    catch(e){b.disabled=false;toast('불러오지 못했어요: '+((e&&e.message)||(e&&e.오류)||''))}
+  });
   document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=async()=>{
     const [sc,gr,op]=b.dataset.gate.split('|');
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=op==='1'?'열까요? 한 번 더':'닫을까요? 한 번 더';return}
