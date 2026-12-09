@@ -776,6 +776,7 @@ const MENU = [
     ['qame', '내 기록', N(id => viewQame(id))],
     ['sw', '서술형 채점', N(id => viewSw(id))],
     ['files', '자료실', PAGE('/dashboard/files/')],
+    ['bank', '문제은행', PAGE('/dashboard/bank/')],   // (1209 유강 P20) DB2 웹 문제은행 — 골라서 학습지 PDF(관리자·조교)
     ['clinic', '클리닉 예약 ↗', EXT('https://book.ukan.kr/admin')]] },
   { k: 'admin', t: '⚙ 관리', roles: ['admin'], subs: [
     ['portal', '포털', N(id => viewPortal(id))],
