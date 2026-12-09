@@ -1,0 +1,302 @@
+<!doctype html>
+<!-- 문제은행 조판 페이지 (P20 · 1209) — 화면 미리보기(iframe)와 bank.yml 워커(헤드리스 크롬)가 **같은 이 파일**로 지면을 만든다.
+     CSS·수식 간격·선지 열 규칙은 build_bank.py 가 v2 조판기(ind_v2.IND_CSS · mock.SPACING_JS · v2.REFLOW_JS · 문제은행 프로그램 AK_JS · mock.LAYOUT_JS)에서 그대로 끼운다.
+     쓰는 법: await BANK_RENDER({items:[{id,q,ch,sol,ans,type_name,diff,src,course}], opt:{제목,부제,시리즈,배치,표지,꼬리표,출처,이름칸,해설}})
+              → {표지, 문제, 정답, 해설표지, 해설, 넘침, 가로, 수식오류} (쪽 수는 이 순서로 찍힌다)
+              BANK_CARDS(items, {해설}) — 낱장 카드(미리보기 팝업) -->
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>문제은행 조판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/contrib/auto-render.min.js"></script>
+<style>
+
+@font-face{font-family:PL;src:url('assets/Paperlogy-3Light.woff2') format('woff2');font-weight:300}
+@font-face{font-family:PL;src:url('assets/Paperlogy-4Regular.woff2') format('woff2');font-weight:400}
+@font-face{font-family:PL;src:url('assets/Paperlogy-5Medium.woff2') format('woff2');font-weight:500}
+@font-face{font-family:PL;src:url('assets/Paperlogy-7Bold.woff2') format('woff2');font-weight:700}
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:PL,'Noto Sans CJK KR',sans-serif;font-weight:300;font-size:9.6pt;line-height:1.72;color:#000;word-spacing:.18em;word-break:keep-all}
+.katex{font-size:1.02em;white-space:nowrap}.katex .mpunct{margin-right:.16em}
+p{margin:0 0 1.2mm}.m{margin:1.6mm 0 1.6mm 1mm}.katex-display{margin:0;text-align:left}.katex-display>.katex{text-align:left}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always}
+.hdr{position:absolute;left:17mm;right:17mm;top:13mm;display:flex;align-items:baseline;gap:3mm;border-bottom:1.2pt solid #1d2a44;padding-bottom:1.6mm}
+.hdr b{font-weight:700;letter-spacing:.6pt;font-size:9pt;color:#1d2a44}.hdr span{font-size:7pt;color:#555}.hdr .r{margin-left:auto;font-size:7.5pt;color:#333}
+.ftr{position:absolute;left:17mm;right:17mm;bottom:9mm;border-top:.4pt solid #ccc;padding-top:1.6mm;font-size:6.8pt;color:#555;display:flex}
+.ftr b{margin-left:auto;color:#000;font-size:8pt}
+.cols{position:absolute;left:17mm;right:17mm;top:24mm;bottom:18mm;display:grid;grid-template-columns:1fr 1fr;column-gap:7mm}
+.cols:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.4pt solid #ccc}
+.colv{display:flex;flex-direction:column;min-height:0}.slot{flex:1 1 0;overflow:hidden;padding:1mm 1mm 0 0}
+.qn{font-weight:700;font-size:11pt;color:#1d2a44;margin-right:1.6mm}.qt{font-size:6.6pt;color:#666;margin-right:1.6mm}
+.box{border:.36pt solid #000;padding:1.6mm 2.6mm;margin:1.4mm 0 1.6mm 1mm}.box.ctr{text-align:center}.box p{margin:.4mm 0}
+.its{display:grid;grid-template-columns:auto 1fr;column-gap:1.6mm;align-items:baseline}.its .bd p{margin:0}
+.fig{text-align:center;margin:1.4mm 0}.tw{margin:1.4mm 0;display:flex;justify-content:center}.tb{border-collapse:collapse}.tb td{border:.36pt solid #000;padding:.8mm 2.4mm;text-align:center}.tb td p{margin:0}
+.chs{display:grid;gap:0 2mm;margin-top:1mm}.chs.c5{grid-template-columns:repeat(5,1fr)}.chs.c3{grid-template-columns:repeat(3,1fr)}.chs.c2{grid-template-columns:repeat(2,1fr)}.chs.c1{grid-template-columns:1fr}
+.ch b{font-weight:300;margin-right:1.2mm}.ch p{display:inline;margin:0}
+.cover .sym{position:absolute;left:0;right:0;top:78mm;text-align:center}
+.cover .t{position:absolute;left:0;right:0;top:170mm;text-align:center;font-size:24pt;font-weight:700;letter-spacing:.5pt}
+.cover .s{position:absolute;left:0;right:0;top:186mm;text-align:center;font-size:13pt;font-weight:500}
+.cover .d{position:absolute;left:0;right:0;top:196mm;text-align:center;font-size:8.6pt;color:#333}
+.cover .lg{position:absolute;left:0;right:0;bottom:22mm;text-align:center}.cover .lg img{width:30mm}
+.ak{position:absolute;left:17mm;right:17mm;top:26mm}.akk{font-size:7.5pt;letter-spacing:1.2pt;color:#555}.akh{font-size:15pt;font-weight:700;margin:.6mm 0 4mm}
+.akg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.8mm}.akc{background:#EEF0F4;border-radius:1.2mm;padding:1.8mm 3mm;display:flex;align-items:center;font-size:9.4pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.akc b{font-weight:700;width:8mm;flex:none}
+.memo{margin-top:9mm;border-top:1.2pt solid #1d2a44;padding-top:2.6mm}.memo .mh{font-weight:700;font-size:8pt;letter-spacing:1pt}.memo i{display:block;height:8.5mm;border-bottom:.4pt solid #ccc}
+.flow{columns:2;column-gap:7mm;column-rule:.4pt solid #ccc;column-fill:auto}
+.sh{margin:0 0 3mm}.sh b{font-size:13pt;font-weight:700;margin-right:1.6mm}.sh span{font-size:7.5pt;letter-spacing:1.2pt;color:#555}
+.ex{break-inside:avoid-column;margin:0 0 5mm}.exh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.6pt solid #1d2a44;padding-bottom:.6mm;margin-bottom:1.4mm}
+.exh b{font-size:11pt;font-weight:700;color:#1d2a44}.exh span{font-size:8.6pt;font-weight:700}.ex .tag{font-size:6.6pt;color:#777;margin-top:.6mm}
+
+/* ── 문제은행 덧붙임 ── */
+.qs{font-size:6.4pt;color:#999;margin-left:1mm}
+.akg{grid-template-columns:repeat(5,1fr)}.akc{white-space:nowrap;overflow:hidden}.akc b{margin-right:1mm}
+.hdr .nm{margin-left:auto;font-size:7.5pt;color:#333;letter-spacing:.3pt}.hdr .nm i{display:inline-block;width:26mm;border-bottom:.5pt solid #333;margin-left:1.4mm}
+.hdr .nm+.r{margin-left:4mm}
+.colv.ex-col .slot{flex:none}
+.colv.ex-col .slot+.slot{margin-top:var(--gap,9mm)}
+.colv.one .slot{flex:1 1 0}
+.solc{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.solc .ex{margin:0 0 5mm}.solc .ex:last-child{margin-bottom:0}.solc .ex.cont .exh{display:none}.solc .ex.cont:before{content:"(앞 단에서 이어짐)";display:block;font-size:6.4pt;color:#999;margin-bottom:1mm}
+.sh2{position:absolute;left:17mm;top:24mm}
+#measure{position:absolute;left:0;top:0;visibility:hidden;z-index:-1}
+#measure .slot{flex:none;overflow:visible;height:auto}
+@media screen{
+  html{background:#5b6170}
+  body{padding:6mm 0}
+  .pg{margin:0 auto 6mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .pg .over{outline:1.2mm solid rgba(220,40,40,.55);outline-offset:-1.2mm}
+  #cards{width:92mm;margin:0 auto;background:#fff;padding:5mm 6mm 6mm}
+  #cards .card{padding:2mm 0 4mm;border-bottom:.4pt solid #ddd}#cards .card:last-child{border:0}
+  #cards .sol{margin-top:2mm;padding:2mm 2.4mm;background:#f5f6f8;border-radius:1.2mm}
+  #cards .meta{font-size:6.6pt;color:#777;margin-bottom:1mm}
+}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const SYM = `<svg width="44mm" height="44mm" viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="4" fill="#111"/><path d="M50 6v14M50 80v14M6 50h14M80 50h14"/></svg>`;
+const LV = {1: '하', 2: '중', 3: '중상', 4: '상', 5: '최상'};
+const CIRC = '①②③④⑤';
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+
+function PROC() { 
+document.querySelectorAll('.m').forEach(m=>{const k=m.querySelector('.katex');if(!k)return;const W=m.getBoundingClientRect().width;
+ const w=Math.max(...[...m.querySelectorAll('.katex .base')].map(e=>e.getBoundingClientRect().right))-m.getBoundingClientRect().left;
+ if(w>W+1){const s=Math.max(0.72,W/w*0.98);k.style.fontSize=(s*100).toFixed(1)+'%';m.dataset.shrink=s.toFixed(2)}});
+
+(()=>{const H=/^[가-힣]/;
+document.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display'))return;let e=k;   // auto-render 가 감싼 span 밖으로 올라가 다음 글자를 본다
+ while(!e.nextSibling&&e.parentElement&&e.parentElement.tagName==='SPAN'&&!e.parentElement.classList.contains('katex'))e=e.parentElement;
+ const n=e.nextSibling;if(n&&n.nodeType===3&&/^[)\]’”]*[가-힣]/.test(n.textContent)){if(H.test(n.textContent))e.style.marginRight='.2em';
+  const t=n.textContent,mm=t.match(/^[)\]’”]*[가-힣ㄱ-ㅎ]+[,.?)'’”]*/);   // 1209 유강 검토: 수식과 뒤 조사·낱말 사이에서 줄이 바뀌지 않게 묶는다
+  if(mm&&!e.closest('.chs .ch>b')){const w=document.createElement('span');w.style.whiteSpace='nowrap';e.parentNode.insertBefore(w,e);w.appendChild(e);
+   w.appendChild(document.createTextNode(mm[0]));n.textContent=t.slice(mm[0].length);
+   const pv=w.previousSibling;if(pv&&pv.nodeType===3){const q=pv.textContent.match(/[‘“(\[]+$/);if(q){pv.textContent=pv.textContent.slice(0,-q[0].length);w.insertBefore(document.createTextNode(q[0]),w.firstChild)}}}}});   // 여는 따옴표·괄호도 수식에 붙인다(조건 ‘ / x는)   // 1107 유강 "수식 뒤 한글 여백" 
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>(n.parentElement.closest('.katex,script,style')||n.textContent.indexOf(',')<0)?2:1});
+const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ns.forEach(t=>{const parts=t.textContent.split(',');if(parts.length<2)return;const f=document.createDocumentFragment();
+ parts.forEach((p,i)=>{f.appendChild(document.createTextNode(p+(i<parts.length-1?',':'')));if(i<parts.length-1){const s=document.createElement('span');s.style.marginLeft='.16em';f.appendChild(s)}});t.replaceWith(f)});
+// 1107 키 큰 인라인 수식(∫ 위끝·아래끝, 분수, 큰 괄호): 윗줄·아랫줄과 닿지 않게 그 줄만 벌린다(평가원 방식)
+document.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display'))return;let H=0,D=0;
+ k.querySelectorAll('.katex-html>.base>.strut').forEach(s=>{const h=parseFloat(s.style.height)||0,d=-(parseFloat(s.style.verticalAlign)||0);H=Math.max(H,h-d);D=Math.max(D,d)});
+ const pt=Math.max(0,H-0.95),pb=Math.max(0,D-0.32);
+ if(pt>0||pb>0){k.style.display='inline-block';k.style.paddingTop=(pt>0?pt*0.5+0.12:0).toFixed(2)+'em';k.style.paddingBottom=(pb>0?pb*0.5+0.12:0).toFixed(2)+'em';k.classList.add('tall')}});
+// 1112 문장 속 수식 한 덩어리가 단보다 넓으면(해설 g'(x)=… 긴 줄) 그 식만 줄인다 — 최대 72%(조판규칙 §3-4), 단 경계를 넘지 않게
+const _mm=document.createElement('div');_mm.style.width='1mm';document.body.appendChild(_mm);const MM=_mm.getBoundingClientRect().width;_mm.remove();
+document.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display,.chs'))return;const b=k.parentElement&&k.parentElement.closest('div,p');if(!b)return;
+ const W=b.clientWidth,w=k.getBoundingClientRect().width;if(w>W+1){const s=Math.max(0.72,W/w*0.98);k.style.fontSize=(1.02*s).toFixed(3)+'em';k.dataset.shrink=s.toFixed(2)}});
+// 선지 열: 선지 글이 칸에 꼭 차면 다음 선지 번호와 붙는다(16번 ①…갖는다.② 사고) — 칸 안에 2mm 여유가 있어야 그 열 수를 쓴다(조판규칙 §2-6)
+const natW=c=>{const r=document.createRange();r.selectNodeContents(c);return r.getBoundingClientRect().width};
+document.querySelectorAll('.chs').forEach(g=>{if(g.querySelector('.mfrac'))g.classList.add('fr');
+ const lh=parseFloat(getComputedStyle(g).lineHeight)||28;const wraps=()=>[...g.children].some(c=>c.scrollWidth>c.clientWidth+1||natW(c)>c.clientWidth-2*MM||c.getBoundingClientRect().height>lh*1.55*(g.classList.contains('fr')?1.6:1));
+ for(const k of ['c5','c3','c2','c1']){g.classList.remove('c5','c3','c2','c1');g.classList.add(k);if(!wraps())break}});
+})();
+
+document.querySelectorAll('.m').forEach(m=>{const k=m.querySelector('.katex');if(!k)return;const W=m.getBoundingClientRect().right;
+ const over=()=>Math.max(0,...[...m.querySelectorAll('.katex .base')].map(e=>e.getBoundingClientRect().right))>W+1;
+ let s=parseFloat(k.style.fontSize)||100;while(over()&&s>60){s-=4;k.style.fontSize=s+'%'}});
+document.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display,.chs,.akc'))return;const b=k.parentElement&&k.parentElement.closest('div,p');if(!b)return;
+ const R=b.getBoundingClientRect().right;if([...k.querySelectorAll('.base')].some(e=>e.getBoundingClientRect().right>R+2)){k.style.whiteSpace='normal';const h=k.querySelector('.katex-html');if(h)h.style.whiteSpace='normal';k.style.display='inline'}});
+document.querySelectorAll('.akc').forEach(c=>{let s=1;while(c.scrollWidth>c.clientWidth+1&&s<5){s++;c.style.gridColumn='span '+s}});
+const _sw=[];document.querySelectorAll('.ex').forEach((ex,i)=>{const R=ex.getBoundingClientRect().right;if([...ex.querySelectorAll('.katex .base,.fig svg,table')].some(k=>k.getBoundingClientRect().right>R+3))_sw.push(i+1)});document.body.dataset.solwide=JSON.stringify(_sw);
+ }
+function CHECK() { 
+(()=>{const bad=[],wide=[];const mm=document.createElement('div');mm.style.width='1mm';document.body.appendChild(mm);const MM=mm.getBoundingClientRect().width;mm.remove();
+document.querySelectorAll('.slot').forEach(s=>{if(s.scrollHeight>s.clientHeight+2)bad.push(+s.dataset.no);const R=s.getBoundingClientRect().right;
+ let mx=0;s.querySelectorAll('*').forEach(e=>{if(e.closest('.katex-mathml,.hide-tail'))return;const r=e.getBoundingClientRect();if(r.width&&r.right>mx)mx=r.right});if(mx>R+MM)wide.push([+s.dataset.no,+((mx-R)/MM).toFixed(1)])});
+document.body.dataset.over=JSON.stringify(bad);document.body.dataset.wide=JSON.stringify(wide);
+document.body.dataset.kerr=String(document.querySelectorAll('.katex-error').length);})();
+ }
+
+let MM = 3.78;
+function mmOf() { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:100mm;height:1px'; document.body.appendChild(d); MM = d.getBoundingClientRect().width / 100; d.remove(); }
+
+async function fontsReady() {
+  try { await Promise.all(['300', '400', '500', '700'].map(w => document.fonts.load(w + ' 10pt PL', '가1'))); } catch (e) {}
+  await document.fonts.ready;
+}
+function math(el) {
+  renderMathInElement(el, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});
+}
+
+/* 문항 머리: 번호 + [유형 · 난이도] + 출처 — 문제은행 프로그램(1119) build.qh 와 같다 */
+function qhtml(i, it, o) {
+  const t = o.꼬리표 !== false ? `<span class="qt">[${E(it.type_name)} · ${LV[it.diff] || ''}]</span>` : '';
+  const s = o.출처 ? `<span class="qs">${E(it.src || '')}</span>` : '';
+  const lead = `<span class="qn">${pad(i)}</span>${t}${s}`;
+  let h = it.q || '';
+  h = h.startsWith('<p>') ? h.replace('<p>', '<p>' + lead) : `<p>${lead}</p>` + h;
+  return h + (it.ch || '');
+}
+const ansCell = a => a || '';
+
+window.BANK_RENDER = async function (data) {
+  const items = data.items || [], o = Object.assign({배치: 'auto', 표지: true, 꼬리표: true, 출처: false, 이름칸: false, 해설: true}, data.opt || {});
+  const root = document.getElementById('root'); root.innerHTML = ''; document.body.removeAttribute('data-ready');
+  mmOf();
+  const brand = o.시리즈 || 'CUSTOM TRAINING', title = o.제목 || '문제은행 학습지', sub = o.부제 || '';
+  const kick = sub ? `${title} · ${sub}` : title;
+  const course = [...new Set(items.map(x => x.course).filter(Boolean))].join(' · ');
+  const nm = o.이름칸 ? `<span class="nm">이름<i></i></span>` : '';
+  const hdr = (b = brand) => `<div class="hdr"><b>${E(b)}</b><span>${E(kick)}</span>${nm}<span class="r">${E(course)}</span></div>`;
+  const ftr = n => `<div class="ftr">수학은유강 · 필탑학원<b>${n}</b></div>`;
+  const coverPg = s2 => `<div class="pg cover"><div class="sym">${SYM}</div><div class="t">${E(brand)}</div><div class="s">${E(title)}</div><div class="d">${E(s2)}</div><div class="lg"><img src="assets/logo.png"></div></div>`;
+  const colW = (210 - 34 - 7) / 2;        // 84.5mm (slot 은 오른쪽 1mm 여백을 스스로 가진다)
+  const CAP = 297 - 24 - 18 - 2;            // 253mm
+
+  // ① 재기 — 같은 폭에서 수식·간격·선지 열을 다 끝낸 뒤 높이를 잰다(지면으로는 노드를 그대로 옮긴다)
+  const ms = document.createElement('div'); ms.id = 'measure'; root.appendChild(ms);
+  ms.innerHTML = `<div id="mq" style="width:${colW}mm">` + items.map((it, i) => `<div class="slot" data-no="${i + 1}">${qhtml(i + 1, it, o)}</div>`).join('') + '</div>'
+    + (o.해설 ? `<div id="msol" style="width:${colW}mm">` + items.map((it, i) =>
+      `<div class="ex" data-no="${i + 1}"><div class="exh"><b>${pad(i + 1)}</b><span>정답 ${ansCell(it.ans)}</span></div><div class="sol">${it.sol || ''}</div>`
+      + `<div class="tag">${E(it.type_name)} · 난이도 ${LV[it.diff] || ''}</div></div>`).join('') + '</div>' : '');
+  // 빠른정답(80칸/쪽)은 재지 않아도 된다 — 처음부터 지면으로
+  const n = items.length, akPages = [];
+  for (let k0 = 0; k0 < n; k0 += 80) {
+    const cells = items.slice(k0, k0 + 80).map((it, j) => `<div class="akc"><b>${pad(k0 + j + 1)}</b>${ansCell(it.ans)}</div>`).join('');
+    const memo = (k0 + 80 >= n && n - k0 <= 50) ? '<div class="memo"><div class="mh">오답 메모 · 다시 볼 문항</div>' + '<i></i>'.repeat(8) + '</div>' : '';
+    akPages.push(`<div class="pg ak-pg">${hdr()}<div class="ak"><div class="akk">ANSWER KEY</div><div class="akh">빠른정답</div><div class="akg">${cells}</div>${memo}</div>@@FTR@@</div>`);
+  }
+  const akWrap = document.createElement('div'); akWrap.innerHTML = akPages.join(''); root.appendChild(akWrap);
+  await fontsReady(); math(root); void document.body.offsetHeight; await fontsReady();
+  try { PROC(); } catch (e) { console.error('PROC', e); }
+
+  // ② 문항 단 나누기
+  const slots = [...ms.querySelectorAll('#mq > .slot')];
+  const hs = slots.map(s => s.getBoundingClientRect().height / MM);
+  const cols = []; let i = 0;
+  if (o.배치 === 'one') { for (; i < n; i++) cols.push([i]); }
+  else if (o.배치 === 'exam') {          // 시험지형: 위에서부터 들어가는 만큼 (문항 사이 9mm)
+    let cur = [], used = 0;
+    for (; i < n; i++) {
+      const need = hs[i] + (cur.length ? 9 : 0);
+      if (cur.length && used + need > CAP) { cols.push(cur); cur = []; used = 0; i--; continue; }
+      cur.push(i); used += need;
+    }
+    if (cur.length) cols.push(cur);
+  } else {                                // 기본: 단에 두 문항(반 단 안에 들면) — 풀이 공간이 반씩, 길면 혼자
+    while (i < n) {
+      if (i + 1 < n && Math.max(hs[i], hs[i + 1]) <= CAP / 2 - 4) { cols.push([i, i + 1]); i += 2; }
+      else { cols.push([i]); i += 1; }
+    }
+  }
+  const pages = [];
+  if (o.표지) pages.push({ kind: 'cover', html: coverPg(sub || `${n}문항`) });
+  for (let p = 0; p < cols.length; p += 2) pages.push({ kind: 'q', cols: cols.slice(p, p + 2) });
+
+  // 지면 만들기
+  const out = document.createElement('div'); out.id = 'pages';
+  let qno = 0;
+  for (const pg of pages) {
+    if (pg.kind === 'cover') { out.insertAdjacentHTML('beforeend', pg.html); continue; }
+    qno++;
+    const d = document.createElement('div'); d.className = 'pg q-pg';
+    d.innerHTML = hdr() + `<div class="cols"></div>` + ftr(qno);
+    const cc = d.querySelector('.cols');
+    for (const col of pg.cols) {
+      const cv = document.createElement('div'); cv.className = 'colv' + (o.배치 === 'exam' ? ' ex-col' : o.배치 === 'one' ? ' one' : '');
+      for (const j of col) cv.appendChild(slots[j]);
+      cc.appendChild(cv);
+    }
+    out.appendChild(d);
+  }
+  // 빠른정답 쪽 붙이기(쪽 번호 이어서)
+  [...akWrap.children].forEach(a => { qno++; a.innerHTML = a.innerHTML.replace('@@FTR@@', ftr(qno)); out.appendChild(a); });
+  akWrap.remove();
+  const counts = { 표지: o.표지 ? 1 : 0, 문제: cols.length ? Math.ceil(cols.length / 2) : 0, 정답: akPages.length, 해설표지: 0, 해설: 0 };
+
+  // ③ 해설 — 2단 흐름. 들어갈 자리가 없으면 다음 단, 문항 하나가 단보다 길면 블록(문단·식·그림) 경계에서 다음 단으로 이어 쓴다
+  root.appendChild(out);
+  if (o.해설) {
+    if (o.표지) { out.insertAdjacentHTML('beforeend', coverPg('해설')); counts.해설표지 = 1; }
+    const exs = [...ms.querySelectorAll('#msol > .ex')];
+    const SOLCAP = 297 - 24 - 18;       // 255mm
+    let spg = 0, col = null, colIdx = 0, page = null;
+    const used = () => { const l = col.lastElementChild; return l ? (l.getBoundingClientRect().bottom - col.getBoundingClientRect().top) / MM : 0; };
+    const newPage = () => {
+      spg++; page = document.createElement('div'); page.className = 'pg sol-pg';
+      page.innerHTML = hdr('SOLUTIONS') + `<div class="cols"><div class="solc"></div><div class="solc"></div></div>` + ftr('해설 ' + spg);
+      out.appendChild(page); colIdx = 0; col = page.querySelectorAll('.solc')[0];
+      if (spg === 1) col.insertAdjacentHTML('beforeend', '<div class="sh"><b>해설</b><span>SOLUTIONS</span></div>');
+    };
+    const nextCol = () => { if (colIdx === 0) { colIdx = 1; col = page.querySelectorAll('.solc')[1]; } else newPage(); };
+    newPage();
+    for (const ex of exs) {
+      const h = ex.getBoundingClientRect().height / MM;
+      col.appendChild(ex);
+      if (used() <= SOLCAP) continue;
+      if (h <= SOLCAP - 14) { nextCol(); col.appendChild(ex); continue; }
+      // 단보다 긴 해설 — 쪼갠다
+      ex.remove();
+      if (SOLCAP - used() < 40) nextCol();
+      const kids = [...ex.querySelector('.sol').children], tag = ex.querySelector('.tag');
+      let part = ex.cloneNode(false); part.appendChild(ex.querySelector('.exh'));
+      let ps = document.createElement('div'); ps.className = 'sol'; part.appendChild(ps); col.appendChild(part);
+      for (const k of kids) {
+        ps.appendChild(k);
+        if (used() > SOLCAP && ps.children.length > 1) {
+          k.remove(); nextCol();
+          part = ex.cloneNode(false); part.classList.add('cont');
+          ps = document.createElement('div'); ps.className = 'sol'; part.appendChild(ps); col.appendChild(part);
+          ps.appendChild(k);
+        }
+      }
+      part.appendChild(tag);
+    }
+    counts.해설 = spg;
+  }
+  ms.remove();
+  void document.body.offsetHeight;
+  // ④ 점검 — 넘친 칸(빨간 테두리)·가로 넘침·수식 오류 (mock.LAYOUT_JS)
+  try { CHECK(); } catch (e) { console.error('CHECK', e); }
+  const solOver = [...out.querySelectorAll('.solc')].filter(c => c.scrollHeight > c.clientHeight + 2).length;
+  out.querySelectorAll('.slot').forEach(s => { if (s.scrollHeight > s.clientHeight + 2) s.classList.add('over'); });
+  const res = Object.assign(counts, {
+    넘침: JSON.parse(document.body.dataset.over || '[]'), 가로: JSON.parse(document.body.dataset.wide || '[]').map(w => w[0]),
+    수식오류: +(document.body.dataset.kerr || 0), 해설넘침: solOver, 문항: n });
+  document.body.dataset.ready = 1;
+  window.BANK_RESULT = res;
+  return res;
+};
+
+/* 낱장 카드 — 목록에서 한 문항 미리보기(정답·해설 같이) */
+window.BANK_CARDS = async function (items, opt) {
+  opt = opt || {};
+  const root = document.getElementById('root'); mmOf();
+  root.innerHTML = '<div id="cards">' + items.map(it => `<div class="card"><div class="meta">${E(it.course || '')} · ${E(it.type_name || '')} · ${LV[it.diff] || ''} · ${E(it.src_full || '')}</div>`
+    + `<div class="slot" style="padding:0">${qhtml(1, it, { 꼬리표: false })}</div>`
+    + (opt.해설 !== false ? `<div class="sol"><b>정답 ${ansCell(it.ans)}</b>${it.sol || ''}</div>` : '') + '</div>').join('') + '</div>';
+  root.querySelectorAll('.qn').forEach(q => q.remove());
+  await fontsReady(); math(root); void document.body.offsetHeight; await fontsReady();
+  try { PROC(); } catch (e) {}
+  document.body.style.zoom = opt.zoom || 1.3;
+  document.body.dataset.ready = 1;
+  return true;
+};
+window.BANK_ZOOM = z => { document.body.style.zoom = z; };
+document.body.dataset.loaded = 1;
+</script>
+</body></html>
