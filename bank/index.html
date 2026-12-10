@@ -388,6 +388,7 @@ const AUTO = Object.assign({ n: 20, r: [2, 4, 3, 1, 0], spread: 'even', novar: t
 let SORT = [], PAGE = 0, PER = 100;
 const HTML = new Map();               // id → {q, ch, sol, ans, src_full, …}
 let STUDENTS = null, ME = '';
+const OPEN = new Set(LS.get('open', []));   // 펼친 단원·소단원 — 체크해도 열리지 않게 따로 기억(1210 유강)
 const save = () => { LS.set('filter', F); LS.set('cart', CART); LS.set('opt', OPT); LS.set('target', TARGET); LS.set('exclHist', EXCL_HIST); LS.set('setId', SET_ID); LS.set('auto', AUTO); LS.set('tab', TAB); LS.set('mode', MODE); };
 
 /* ── 색인 (IndexedDB 캐시 — 판이 같으면 다시 안 받는다) ── */
@@ -471,9 +472,11 @@ function sideHTML() {
       const sk = s.types.map(t => u + '|' + t), son = sk.filter(k => sel.has(k)).length;
       const tys = s.types.map(t => { const k = u + '|' + t, tn = (TN[F.course + '|' + u + '|' + t] || {}).tn || t;
         return `<label class="ty"><input type="checkbox" data-ty="${k}" ${sel.has(k) ? 'checked' : ''}><span>${E(tn)}</span><span class="n">${cnt[k] || 0}</span></label>`; }).join('');
-      return `<details class="u2" ${son ? 'open' : ''}><summary><input type="checkbox" data-grp="${sk.join(',')}" ${son && son === sk.length ? 'checked' : ''}>${E(s.name)}<span class="n">${sk.reduce((a, k) => a + (cnt[k] || 0), 0)}</span></summary>${tys}</details>`;
+      const k2 = F.course + '|' + u + '|' + s.name;
+      return `<details class="u2" data-ok="${E(k2)}" ${OPEN.has(k2) ? 'open' : ''}><summary><input type="checkbox" data-grp="${sk.join(',')}" ${son && son === sk.length ? 'checked' : ''}>${E(s.name)}<span class="n">${sk.reduce((a, k) => a + (cnt[k] || 0), 0)}</span></summary>${tys}</details>`;
     }).join('');
-    return `<details class="u1" ${uon ? 'open' : ''}><summary><input type="checkbox" data-grp="${uk.join(',')}" ${uon && uon === uk.length ? 'checked' : ''}>${E(u)} ${E(node.name)}<span class="n">${un}</span></summary>${subs}</details>`;
+    const k1 = F.course + '|' + u;
+    return `<details class="u1" data-ok="${E(k1)}" ${OPEN.has(k1) ? 'open' : ''}><summary><input type="checkbox" data-grp="${uk.join(',')}" ${uon && uon === uk.length ? 'checked' : ''}>${E(u)} ${E(node.name)}<span class="n">${un}</span></summary>${subs}</details>`;
   }).join('');
   const dcnt = {}; base.forEach(r => dcnt[r.d] = (dcnt[r.d] || 0) + 1);
   const kcnt = {}; base.forEach(r => kcnt[r.k] = (kcnt[r.k] || 0) + 1);
@@ -493,6 +496,7 @@ function tgtHTML() {
     ${TARGET ? `<label style="display:flex;gap:6px;font-size:12px;margin-top:6px;cursor:pointer"><input type="checkbox" id="exh" ${EXCL_HIST ? 'checked' : ''}>나간 문항 ${n}개 빼고 보기·뽑기</label>` : ''}`;
 }
 function drawPick() {
+  const sc = document.querySelector('.bk-side'), keep = sc ? sc.scrollTop : 0, wy = window.scrollY;
   const list = filtered();
   $('#app').innerHTML = `<div class="bk"><aside class="bk-side u-card">${sideHTML()}</aside><section>
     <div class="bk-top"><input type="search" id="q" placeholder="본문 검색 — 글자·수식 (띄어 쓰면 모두 포함)" value="${E(F.q)}">
@@ -500,12 +504,14 @@ function drawPick() {
       <span style="flex:1"></span><div class="seg"><button data-mode="auto" class="${MODE === 'auto' ? 'on' : ''}">자동 출제</button><button data-mode="list" class="${MODE === 'list' ? 'on' : ''}">직접 고르기</button></div></div>
     <div id="main"></div></section></div>`;
   wireSide();
+  $('.bk-side').scrollTop = keep; window.scrollTo(0, wy);
   $('#q').onkeydown = async ev => { if (ev.key === 'Enter') { F.q = ev.target.value; save(); await runSearch(); PAGE = 0; drawPick(); } };
   $('#q').onsearch = async ev => { if (!ev.target.value) { F.q = ''; SEARCH = null; save(); drawPick(); } };
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { MODE = b.dataset.mode; save(); drawPick(); });
   if (MODE === 'auto') drawAuto(); else drawList(list);
 }
 function wireSide() {
+  document.querySelectorAll('details[data-ok]').forEach(d => d.ontoggle = () => { d.open ? OPEN.add(d.dataset.ok) : OPEN.delete(d.dataset.ok); LS.set('open', [...OPEN]); });
   $('#course').onchange = async ev => { F.course = ev.target.value; F.types = []; PAGE = 0; save(); if (F.q) await runSearch(); drawPick(); };
   const c = $('#clrTy'); if (c) c.onclick = () => { F.types = []; save(); drawPick(); };
   document.querySelectorAll('[data-ty]').forEach(i => i.onchange = () => { const k = i.dataset.ty; F.types = i.checked ? [...new Set([...F.types, k])] : F.types.filter(x => x !== k); PAGE = 0; save(); drawPick(); });
