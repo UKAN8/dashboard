@@ -783,7 +783,8 @@ const MENU = [
     ['staff', '조교 관리', N(id => viewStaff(id))],
     ['survey', '설문', N(id => viewSurvey(id))],
     ['ct', '커스텀 트레이닝', N(id => viewCt(id))],
-    ['lt', '레벨테스트', PAGE('/dashboard/lt/admin/')]] },
+    ['lt', '레벨테스트', PAGE('/dashboard/lt/admin/')],
+    ['winter', '윈터특강', PAGE('/dashboard/winter/')]] },   // (1210 유강) 윈터특강 커리·매출 — 회차·인원·유강 몫 계산(admin_plan, schema_v120)
 ];
 const mine = () => MENU.filter(m => m.roles.includes(ROLE));
 let CUR = { m: 'home', s: '' }, NEXT = null, RENDER_ID = 0;
