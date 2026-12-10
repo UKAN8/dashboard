@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윈터특강 커리·매출</title>
+<meta name="claude:search" content="겨울 특강 반별 수업 회차와 매출을 계산하고 회차별 커리큘럼을 편집하는 도구. 요일, 개강일, 인원, 수강료, 휴강일을 바꾸면 회차와 총 매출, 강사 몫이 바로 다시 계산되고 달력에 수업일이 표시된다. 어두운 바탕에 학년별 색 칩과 큰 숫자 요약. 수강료 계산기이자 커리큘럼 플래너.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<meta name="robots" content="noindex">
+<style>
+/* VOICE: 학원 강사의 업무 도구 — 숫자가 먼저, 군더더기 없이
+   IDEA: 수학은유강 윈터 시간표 포스터가 계산기로 살아난 것
+   PICTURE: 1/11~2/28 달력에 반별 색 칩, 옆에 큰 유강 몫
+   COLOUR+TYPE: 시간표의 먹색 바탕·연분홍 포인트·학년색(초록/보라/빨강), Pretendard
+   LAYOUT: 요약+달력 한 화면 → 공통 설정 → 반별 카드(설정·커리) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#0f0f13);--pn:light-dark(#fff,#18181e);--sf:light-dark(#efede8,#202027);--ln:light-dark(#e0ddd6,#2c2c35);--ink:light-dark(#17171b,#f2f1ee);--mu:light-dark(#6c6b72,#9b9aa5);--ac:light-dark(#d8605c,#f4a3a0);--g1:light-dark(#178a5e,#7fd8b0);--g2:light-dark(#6650d6,#b9a8ff);--g3:light-dark(#cf4c46,#f0948f);--g1s:light-dark(#dcf3e8,#16271f);--g2s:light-dark(#e8e3ff,#221f37);--g3s:light-dark(#fbe1df,#33201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+input,select,button{font:inherit;color:inherit}
+input,select{font-size:16px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--mu)}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hd .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;font-weight:800;font-size:20px;gap:2px}.brand i{width:18px;height:18px;border-radius:50%;background:var(--ac)}.brand i+i{background:var(--ink);margin-left:-6px;margin-right:8px}
+.acts{display:flex;gap:8px}.sv{margin-left:auto;font-size:14px;color:var(--mu)}.sv.bad{color:var(--ac);font-weight:700}
+#gate{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:28px;margin-top:18px}#gate p{color:var(--mu);margin:6px 0 0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mu);margin:8px 0 0}
+</style>
+<header class="band hd"><div class="wrap">
+<div class="row"><div class="brand"><i></i><i></i>수학은유강</div>
+<span class="sv" id="sv"></span><div class="acts"><button data-a="copy">표 복사</button><button data-a="reload">다시 불러오기</button></div></div>
+<h1>2026 윈터특강 커리·매출</h1><p class="sub" id="sub"></p><div id="gate" hidden></div>
+</div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.sum{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:clamp(18px,2.5vw,28px)}
+.lbl{color:var(--mu);font-size:15px}
+.big{font-size:clamp(46px,7vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--ac);margin:6px 0 18px}
+.kv,.mos{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-bottom:14px}
+.kv div,.mos div{background:var(--sf);border-radius:12px;padding:10px 12px}.kv span,.mos span{display:block;font-size:13px;color:var(--mu)}.kv b,.mos b{font-size:18px}
+.br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--ln)}
+.br .nm{display:flex;align-items:center;gap:8px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.br small{grid-column:1/-1;color:var(--mu);font-size:13px}
+.tr{grid-column:1/-1;height:8px;background:var(--sf);border-radius:4px;overflow:hidden}.fl{display:block;height:100%;border-radius:4px;transition:width .3s}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.g1.dot,.g1.fl{background:var(--g1)}.g2.dot,.g2.fl{background:var(--g2)}.g3.dot,.g3.fl{background:var(--g3)}
+.cal{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:clamp(12px,2vw,20px)}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ch{text-align:center;font-weight:700;font-size:14px;padding:2px 0 6px}.ch.we{color:var(--ac)}
+.cc{background:var(--sf);border-radius:8px;min-height:74px;padding:5px;display:flex;flex-direction:column;gap:3px}
+.cc.out{opacity:.35}.cc.hol{background:repeating-linear-gradient(135deg,var(--sf) 0 6px,var(--ln) 6px 8px)}
+.dn{font-size:12px;color:var(--mu);font-weight:600}.hl{font-size:11px;color:var(--ac);font-weight:700}
+.pl{font-size:11px;font-weight:700;border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl.g1{background:var(--g1s);color:var(--g1)}.pl.g2{background:var(--g2s);color:var(--g2)}.pl.g3{background:var(--g3s);color:var(--g3)}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+@media(max-width:520px){.cc{min-height:52px;padding:3px}.pl{font-size:0;height:6px;padding:0}.hl{font-size:9px}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap top">
+<div class="sum"><div class="lbl">유강 몫</div><div class="big num" id="mine"></div>
+<div class="kv" id="kv"></div><div class="mos" id="mos"></div><div id="bars"></div></div>
+<div class="cal" id="cal"></div>
+</div></section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,160px)) minmax(0,1fr);gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:16px 18px;align-items:end}
+.offs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.offs input{width:auto;flex:1 1 150px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--sf);border-radius:10px;padding-left:10px;font-size:14px;white-space:nowrap}
+.chip button{border:0;background:none;padding:0;color:var(--mu)}
+h2{font-size:20px;margin:0 0 10px}
+@media(max-width:760px){.set{grid-template-columns:repeat(3,minmax(0,1fr))}.set .wide{grid-column:1/-1}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>공통 설정</h2><div class="set" id="set"></div></div></section>
+
+<style>
+.lecs{display:grid;gap:18px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:clamp(14px,2vw,22px)}
+.h1r{display:flex;gap:10px;align-items:center}
+.gr{width:auto;font-weight:800;border:0;padding:0 10px}.gr.g1{background:var(--g1s);color:var(--g1)}.gr.g2{background:var(--g2s);color:var(--g2)}.gr.g3{background:var(--g3s);color:var(--g3)}
+.nm{font-size:22px;font-weight:800;background:none;border-color:transparent;padding-left:4px}.nm:hover{border-color:var(--ln)}
+.x{color:var(--mu);flex:none}
+.ctl{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}
+.days{display:flex;gap:3px}.days button{flex:1;padding:0;min-width:0;font-weight:700}.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step{display:flex;gap:3px}.step input{text-align:center;padding:8px 2px}.step button{padding:0;flex:none}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding:10px 14px;background:var(--sf);border-radius:12px;color:var(--mu)}
+.stats b{color:var(--ink);font-size:17px}.stats .me b{color:var(--ac)}
+.curr{margin-top:10px}
+.r{display:grid;grid-template-columns:36px 82px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--ln)}
+.r input{background:transparent;border-color:transparent}.r input:hover{border-color:var(--ln)}.r input:focus{background:var(--sf)}
+.no{color:var(--mu);text-align:right;font-size:14px}.dt{font-size:14px;color:var(--mu)}
+.r.hol{color:var(--ac);min-height:36px}.r.hol .dt{color:var(--ac)}.hx{font-weight:700;font-size:14px}
+.r.ov .dt{color:var(--ac);font-weight:700}
+.tools{display:flex;gap:2px}.tools button{border:0;background:none;color:var(--mu);padding:0}
+.cf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}.warn{font-size:14px;color:var(--mu)}.warn.bad{color:var(--ac);font-weight:700}
+.addl{width:100%;border-style:dashed;font-weight:700;min-height:56px}
+@media(max-width:1000px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}.ctl .dw{grid-column:1/-1}}
+@media(max-width:600px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.r{grid-template-columns:28px 68px minmax(0,1fr)}.tools{display:none;grid-column:1/-1;justify-content:flex-end}.r:focus-within .tools{display:flex}.nm{font-size:19px}}
+details{margin-top:18px}summary{cursor:pointer;color:var(--mu);min-height:44px;display:flex;align-items:center}textarea{width:100%;min-height:260px;font:13px/1.5 ui-monospace,monospace;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>특강별 설정 · 커리큘럼</h2>
+<div class="lecs" id="lecs"></div>
+<button class="addl" data-a="addLec" style="margin-top:18px">+ 특강 추가</button>
+<details id="mdBox"><summary>마크다운으로 보기 (복사가 안 될 때)</summary><textarea id="mdOut" readonly></textarea></details>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const UNITS={'공통수학1':['다항식의 연산','항등식과 나머지정리','인수분해','복소수','이차방정식','이차함수와 이차방정식','여러가지방정식','부등식','순열과 조합','행렬'],'공통수학2':['평면좌표','직선의 방정식','원의 방정식','도형의 이동','집합의 뜻','집합의 연산','명제의 형식','명제의 증명','함수의 정의','합성함수와 역함수','유리식과 유리함수','무리식과 무리함수'],'대수':['지수','로그','지수함수','로그함수','삼각함수의 정의','삼각함수의 그래프','삼각함수의 활용','등차수열','등비수열','수열의합','수학적귀납법'],'미적분1':['함수의 극한','함수의 연속성','미분계수와 도함수','접선의 방정식','함수의 증가와 감소','방부등식과 직선운동','부정적분','정적분','정적분의 활용'],'확률과 통계':['여러가지순열','중복조합','이항정리','확률의 뜻과 활용','조건부 확률','사건의 독립과 종속','이산확률분포','정규분포','통계적 추정'],'미적분2':['수열의 극한','급수','지수·로그함수의 미분','삼각함수의 덧셈정리','삼각함수의 미분','여러 가지 함수의 미분법','여러 가지 미분법','접선의 방정식','극대·극소와 최대·최소','방부등식에의 활용과 평면운동','부정적분','정적분','정적분의 활용'],'기하':['포물선','타원','쌍곡선','이차곡선과 접선','공간도형','공간좌표','벡터의 연산','위치벡터와 벡터의 성분','벡터의 내적','평면 또는 공간도형의 방정식']};
+const EXTRA=['단원 종합','전 범위 고난도','총정리 테스트','중간 점검 테스트'];
+const SHORT={'공통수학1':'공수1','공통수학2':'공수2','대수':'대수','미적분1':'미적1','미적분2':'미적2','확률과 통계':'확통','기하':'기하'};
+const G={g1:'고1',g2:'고2',g3:'고3'};
+const BLANK={end:'2027-02-28',off:[],rate:1.5,share:0,lec:[]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+/* 데이터 = admin_plan 표(key='winter2026', 관리자만 — schema_v120). 숫자는 이 파일에 두지 않는다(저장소가 공개라서) */
+const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co',SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk',PLAN='winter2026';
+const sb=supabase.createClient(SB_URL,SB_ANON);
+let S=clone(BLANK),ST=null,LOADED=false;
+const sv=(t,bad)=>{const e=document.getElementById('sv');e.textContent=t;e.className='sv'+(bad?' bad':'')};
+const hm=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+async function push(){ST=null;if(!LOADED)return;sv('저장 중…');const r=await sb.from('admin_plan').upsert({key:PLAN,data:S,updated_at:new Date().toISOString()});r.error?sv('저장 실패 — '+(r.error.message||''),1):sv('저장됨 '+hm())}
+const save=()=>{if(!LOADED)return;sv('저장 대기…');clearTimeout(ST);ST=setTimeout(push,700)};
+window.addEventListener('beforeunload',e=>{if(ST){push();e.preventDefault()}});
+async function load(){sv('불러오는 중…');let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+if(!ses)return gate('대시보드 로그인이 필요해요','같은 브라우저에서 ukan.kr/dashboard 에 로그인한 뒤 다시 열어 주세요.');
+const r=await sb.from('admin_plan').select('data,updated_at').eq('key',PLAN).maybeSingle();
+if(r.error)return gate('불러오지 못했어요',(r.error.message||'')+' — 관리자 계정인지, schema_v120 을 돌렸는지 확인해 주세요.');
+S=Object.assign(clone(BLANK),r.data&&r.data.data||{});LOADED=true;$('#gate').hidden=true;renderAll();
+sv(r.data?'저장된 판 '+new Date(r.data.updated_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'새 계획')}
+function gate(t,d){$('#gate').hidden=false;$('#gate').innerHTML=`<b>${esc(t)}</b><p>${esc(d)}</p>`;sv('')}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='월화수목금토일';
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const K=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const wd=d=>(d.getDay()+6)%7;
+const md=s=>{const d=P(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[wd(d)]})`};
+const f2=x=>(Math.round(x*100)/100).toLocaleString('ko-KR',{maximumFractionDigits:2});
+const won=x=>f2(x)+'만';
+const card=L=>document.querySelector(`.card[data-id="${L.id}"]`);
+const tl=L=>{const o=[];if(!/^\d{4}-\d\d-\d\d$/.test(L.start||'')||!/^\d{4}-\d\d-\d\d$/.test(S.end||''))return o;const d=P(L.start),e=P(S.end);let g=0;while(d<=e&&g++<500){if(L.days.includes(wd(d))){const k=K(d);o.push({date:k,off:S.off.includes(k)})}d.setDate(d.getDate()+1)}return o};
+const fee=L=>{const v=parseFloat(L.fee);return L.fee!==''&&L.fee!=null&&isFinite(v)?v:S.rate*(+L.hours||0)};
+const st=L=>{const t=tl(L),c=t.filter(x=>!x.off),per=fee(L),n=+L.n||0,mo={};c.forEach(x=>{const m=x.date.slice(0,7);mo[m]=(mo[m]||0)+1});const rev=per*c.length*n;return{t,cnt:c.length,per,n,one:per*c.length,rev,mine:rev*S.share/100,mo}};
+const lastFilled=L=>{let i=L.topics.length;while(i>0&&!(L.topics[i-1]||'').trim())i--;return i};
+
+function renderSum(){const A=S.lec.map(L=>({L,s:st(L)}));const rev=A.reduce((a,x)=>a+x.s.rev,0),mine=rev*S.share/100;
+$('#mine').textContent=won(mine);
+$('#kv').innerHTML=`<div><span>총 매출</span><b class="num">${won(rev)}</b></div><div><span>수강생</span><b class="num">${A.reduce((a,x)=>a+x.s.n,0)}명</b></div><div><span>수업</span><b class="num">${A.reduce((a,x)=>a+x.s.cnt,0)}회</b></div>`;
+const mo={};A.forEach(x=>{for(const m in x.s.mo)mo[m]=(mo[m]||0)+x.s.mo[m]*x.s.per*x.s.n*S.share/100});
+$('#mos').innerHTML=Object.keys(mo).sort().map(m=>`<div><span>${+m.slice(5)}월 유강</span><b class="num">${won(mo[m])}</b></div>`).join('');
+const mx=Math.max(...A.map(x=>x.s.mine),1);
+$('#bars').innerHTML=A.map(({L,s})=>`<div class="br"><span class="nm"><i class="dot ${L.grade}"></i>${esc(L.name)}</span><b class="num">${won(s.mine)}</b><span class="tr"><span class="fl ${L.grade}" style="width:${s.mine/mx*100}%"></span></span><small class="num">${s.n}명 × ${s.cnt}회 × ${f2(s.per)}만 = ${won(s.rev)}</small></div>`).join('');
+const starts=S.lec.map(l=>l.start).filter(Boolean).sort();
+$('#sub').textContent=starts.length?`${md(starts[0])} 개강 ~ ${md(S.end)} 종강 · 휴강 ${S.off.length}일 · 유강 ${S.share}%`:'';
+renderCal(starts);if($('#mdBox').open)$('#mdOut').value=mdText()}
+
+function renderCal(starts){if(!starts.length||!S.end){$('#cal').innerHTML='';return}
+const d=P(starts[0]);d.setDate(d.getDate()-wd(d));const e=P(S.end);e.setDate(e.getDate()+6-wd(e));
+const map={};S.lec.forEach(L=>tl(L).forEach(t=>{if(!t.off)(map[t.date]=map[t.date]||[]).push(L)}));
+let h=[...WD].map((w,i)=>`<div class="ch${i>4?' we':''}">${w}</div>`).join(''),g=0;
+while(d<=e&&g++<300){const k=K(d),inR=k>=starts[0]&&k<=S.end,off=S.off.includes(k);
+h+=`<div class="cc${inR?'':' out'}${off&&inR?' hol':''}"><span class="dn">${d.getDate()===1||g===1?(d.getMonth()+1)+'/':''}${d.getDate()}</span>${off&&inR?'<span class="hl">휴강</span>':''}${(map[k]||[]).map(L=>`<span class="pl ${L.grade}" title="${esc(L.name)}">${esc(SHORT[L.subj]||L.name)}</span>`).join('')}</div>`;d.setDate(d.getDate()+1)}
+$('#cal').innerHTML=`<div class="cg">${h}</div>`}
+
+function renderSet(){$('#set').innerHTML=`<div><label for="gEnd">종강일</label><input id="gEnd" type="date" data-g="end" value="${esc(S.end)}"></div>
+<div><label for="gRate">시간당 수강료(만)</label><input id="gRate" type="number" step="0.1" min="0" inputmode="decimal" data-g="rate" value="${S.rate}"></div>
+<div><label for="gShare">유강 비율(%)</label><input id="gShare" type="number" min="0" max="100" inputmode="numeric" data-g="share" value="${S.share}"></div>
+<div class="wide"><label for="offIn">휴강일</label><div class="offs">${S.off.map(d=>`<span class="chip num">${md(d)}<button data-a="offDel" data-d="${d}" aria-label="${md(d)} 휴강 빼기">✕</button></span>`).join('')}<input id="offIn" type="date" aria-label="휴강일 고르기"><button data-a="offAdd">추가</button></div></div>`}
+
+function cardHTML(L){const subjIdx=Object.keys(UNITS).indexOf(L.subj);
+return `<article class="card" data-id="${esc(L.id)}"><div class="h1r">
+<select class="gr ${L.grade}" data-f="grade" aria-label="학년">${Object.entries(G).map(([k,v])=>`<option value="${k}"${k===L.grade?' selected':''}>${v}</option>`).join('')}</select>
+<input class="nm" data-f="name" value="${esc(L.name)}" aria-label="특강 이름"><button class="x" data-a="delLec">삭제</button></div>
+<div class="ctl"><div class="dw"><label>요일</label><div class="days">${[...WD].map((w,i)=>`<button data-a="day" data-k="${i}" class="${L.days.includes(i)?'on':''}" aria-pressed="${L.days.includes(i)}">${w}</button>`).join('')}</div></div>
+<div><label>시간대</label><input data-f="time" value="${esc(L.time)}" placeholder="예: 15–17" aria-label="시간대"></div>
+<div><label>회당 시간(h)</label><input type="number" min="0.5" step="0.5" inputmode="decimal" data-f="hours" value="${L.hours}" aria-label="회당 시간"></div>
+<div><label>개강일</label><input type="date" data-f="start" value="${esc(L.start)}" aria-label="개강일"></div>
+<div><label>인원</label><div class="step"><button data-a="dec" aria-label="한 명 빼기">−</button><input type="number" min="0" inputmode="numeric" data-f="n" value="${L.n}" aria-label="인원"><button data-a="inc" aria-label="한 명 더하기">+</button></div></div>
+<div><label>회당 수강료(만)</label><input type="number" min="0" step="0.5" inputmode="decimal" data-f="fee" value="${esc(L.fee)}" aria-label="회당 수강료"></div>
+<div><label>과목</label><select data-f="subj" aria-label="과목">${Object.keys(UNITS).map(k=>`<option${k===L.subj?' selected':''}>${k}</option>`).join('')}</select></div></div>
+<div class="stats"></div><div class="curr"></div>
+<div class="cf"><button data-a="add">+ 내용 추가</button><span class="warn"></span></div></article>`}
+
+function renderCard(L){const el=card(L);if(!el)return;const s=st(L);
+el.querySelector('.stats').innerHTML=`<b class="num">${s.cnt}회</b><span>1인 <b class="num">${won(s.one)}</b></span><span>매출 <b class="num">${won(s.rev)}</b></span><span class="me">유강 <b class="num">${won(s.mine)}</b></span>`;
+el.querySelector('[data-f=fee]').placeholder=`${f2(S.rate*(+L.hours||0))} (자동)`;
+const dl='dl'+Math.max(0,Object.keys(UNITS).indexOf(L.subj));let i=0,h='';
+const row=(k,date)=>`<div class="r${date?'':' ov'}"><span class="no num">${k+1}</span><span class="dt num">${date?md(date):'넘침'}</span><input data-t="${k}" value="${esc(L.topics[k]??'')}" placeholder="내용 입력" list="${dl}" aria-label="${k+1}회 내용"><span class="tools"><button data-a="up" data-k="${k}" aria-label="위로">↑</button><button data-a="down" data-k="${k}" aria-label="아래로">↓</button><button data-a="ins" data-k="${k+1}" aria-label="아래에 한 칸 추가">＋</button><button data-a="del" data-k="${k}" aria-label="지우기">✕</button></span></div>`;
+s.t.forEach(t=>{h+=t.off?`<div class="r hol"><span></span><span class="dt num">${md(t.date)}</span><span class="hx">휴강</span></div>`:row(i++,t.date)});
+while(i<L.topics.length)h+=row(i++,null);
+el.querySelector('.curr').innerHTML=h||'<p class="warn">요일과 개강일을 정하면 회차가 나와요.</p>';
+const lf=lastFilled(L),over=lf-s.cnt,empty=s.cnt-L.topics.slice(0,s.cnt).filter(x=>(x||'').trim()).length,w=el.querySelector('.warn');
+w.textContent=over>0?`내용이 ${over}개 넘쳐요 — 합치거나 지우세요`:empty>0?`${empty}회 비어 있어요`:'회차와 내용이 딱 맞아요';w.className='warn'+(over>0?' bad':'')}
+
+function renderAll(){renderSet();$('#lecs').innerHTML=S.lec.map(cardHTML).join('');S.lec.forEach(renderCard);renderSum()}
+const refresh=()=>{S.lec.forEach(renderCard);renderSum()};
+function upd(L,focus){save();renderCard(L);renderSum();if(focus!=null){const x=card(L)?.querySelector(`[data-t="${focus}"]`);x&&x.focus()}}
+
+function mdText(){let o=`# 2026 윈터특강 커리·매출\n\n종강 ${md(S.end)} · 휴강 ${S.off.map(md).join(', ')} · 유강 ${S.share}%\n\n| 특강 | 시간 | 인원 | 회차 | 회당 | 매출 | 유강 |\n|---|---|---|---|---|---|---|\n`,R=0;
+S.lec.forEach(L=>{const s=st(L);R+=s.rev;o+=`| ${L.name} | ${L.days.map(i=>WD[i]).join('·')} ${L.time} | ${s.n}명 | ${s.cnt}회 | ${won(s.per)} | ${won(s.rev)} | ${won(s.mine)} |\n`});
+o+=`| 합계 | | | | | ${won(R)} | ${won(R*S.share/100)} |\n`;
+S.lec.forEach(L=>{const s=st(L);o+=`\n## ${L.name} — ${s.cnt}회\n\n| 회 | 날짜 | 내용 |\n|---|---|---|\n`;let i=0;s.t.forEach(t=>{if(t.off)o+=`| — | ${md(t.date)} | 휴강 |\n`;else{o+=`| ${i+1} | ${md(t.date)} | ${L.topics[i]||''} |\n`;i++}});while(i<lastFilled(L)){o+=`| ${i+1} | 넘침 | ${L.topics[i]||''} |\n`;i++}});return o}
+
+const sure=(b,label,fn)=>{if(b.dataset.sure){fn()}else{const t=b.textContent;b.dataset.sure=1;b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t}},3000)}};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,el=b.closest('.card'),L=el&&S.lec.find(l=>l.id===el.dataset.id),k=+b.dataset.k;
+if(L&&['up','down','del','ins'].includes(a))while(L.topics.length<k)L.topics.push('');
+switch(a){
+case'day':{const i=L.days.indexOf(k);i<0?L.days.push(k):L.days.splice(i,1);L.days.sort((x,y)=>x-y);b.classList.toggle('on');b.setAttribute('aria-pressed',L.days.includes(k));upd(L);break}
+case'inc':case'dec':L.n=Math.max(0,(+L.n||0)+(a==='inc'?1:-1));el.querySelector('[data-f=n]').value=L.n;upd(L);break;
+case'up':if(k>0){[L.topics[k-1],L.topics[k]]=[L.topics[k]??'',L.topics[k-1]??''];upd(L,k-1)}break;
+case'down':if(k<L.topics.length-1){[L.topics[k+1],L.topics[k]]=[L.topics[k]??'',L.topics[k+1]??''];upd(L,k+1)}break;
+case'ins':L.topics.splice(k,0,'');upd(L,k);break;
+case'add':{const at=lastFilled(L);L.topics.splice(at,0,'');upd(L,at);break}
+case'del':L.topics.splice(k,1);upd(L);break;
+case'delLec':sure(b,'한 번 더 누르면 삭제',()=>{S.lec=S.lec.filter(l=>l!==L);save();renderAll()});break;
+case'addLec':{const id='l'+Date.now();S.lec.push({id,name:'새 특강',grade:'g1',subj:'공통수학2',days:[],time:'',hours:2,start:S.lec[0]?.start||'2027-01-11',n:0,fee:'',topics:[]});save();renderAll();card({id})?.scrollIntoView({behavior:'smooth',block:'center'});break}
+case'offDel':S.off=S.off.filter(x=>x!==b.dataset.d);save();renderSet();refresh();break;
+case'offAdd':{const v=$('#offIn').value;if(v&&!S.off.includes(v)){S.off.push(v);S.off.sort();save();renderSet();refresh()}break}
+case'reload':if(ST)clearTimeout(ST),ST=null;load();break;
+case'copy':{const t='표 복사';try{await navigator.clipboard.writeText(mdText());b.textContent='복사됨'}catch(err){b.textContent='복사 안 됨';$('#mdBox').open=true;$('#mdOut').value=mdText()}setTimeout(()=>b.textContent=t,1800);break}}});
+
+document.addEventListener('input',e=>{const t=e.target;
+if(t.dataset.g){S[t.dataset.g]=t.type==='number'?(+t.value||0):t.value;save();refresh();return}
+const el=t.closest('.card');if(!el)return;const L=S.lec.find(l=>l.id===el.dataset.id);if(!L)return;
+if(t.dataset.t!=null){const k=+t.dataset.t;while(L.topics.length<=k)L.topics.push('');L.topics[k]=t.value;save();if($('#mdBox').open)$('#mdOut').value=mdText();return}
+const f=t.dataset.f;if(!f)return;
+L[f]=(f==='hours'||f==='n')?(+t.value||0):t.value;
+if(f==='grade')t.className='gr '+t.value;
+save();if(f==='time')return;
+if(f==='subj'){renderCard(L);return}
+upd(L)});
+document.addEventListener('change',e=>{if(e.target.dataset.t==null)return;const el=e.target.closest('.card'),L=el&&S.lec.find(l=>l.id===el.dataset.id);if(!L)return;
+const s=st(L),lf=lastFilled(L),over=lf-s.cnt,empty=s.cnt-L.topics.slice(0,s.cnt).filter(x=>(x||'').trim()).length,w=el.querySelector('.warn');
+w.textContent=over>0?`내용이 ${over}개 넘쳐요 — 합치거나 지우세요`:empty>0?`${empty}회 비어 있어요`:'회차와 내용이 딱 맞아요';w.className='warn'+(over>0?' bad':'')});
+$('#mdBox').addEventListener('toggle',()=>{if($('#mdBox').open)$('#mdOut').value=mdText()});
+
+document.body.insertAdjacentHTML('beforeend',Object.values(UNITS).map((arr,i)=>`<datalist id="dl${i}">${arr.map((u,j)=>`<option value="${String(j+1).padStart(2,'0')} ${esc(u)}">`).join('')}${EXTRA.map(x=>`<option value="${x}">`).join('')}</datalist>`).join(''));
+load();
+}
+</script>
+</body></html>
