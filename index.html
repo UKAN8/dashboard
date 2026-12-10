@@ -770,7 +770,8 @@ const MENU = [
     ['ability', '실력·과제 옵션', N(id => viewAbility(id))],
     ['exam', '내신', N(id => viewExam(id))],
     ['sched', '시험일정', N(id => viewSched(id))],
-    ['final', '파이널체크', PAGE('/dashboard/final/')]] },   // (1208 유강) 직보 파이널체크 — 학교별 열기·학생별 진행(schema_v115)
+    ['final', '파이널체크', PAGE('/dashboard/final/')],
+    ['comment', '시험 후 코멘트', PAGE('/dashboard/comment/')]] },   // (1210 유강) 학생·학부모 코멘트 고치고 말풍선 단위 복사 → 톡방(admin_plan key=comment) · 파이널체크(1208, schema_v115)
   { k: 'tutor', t: '조교', roles: ['admin', 'staff'], subs: [
     ['qa', '질문', N(id => viewQa(id))],
     ['qame', '내 기록', N(id => viewQame(id))],
