@@ -58,6 +58,7 @@ p{margin:0 0 1.2mm}.m{margin:1.6mm 0 1.6mm 1mm}.katex-display{margin:0;text-alig
 .colv.ex-col .slot+.slot{margin-top:var(--gap,9mm)}
 .colv.one .slot{flex:1 1 0}
 .solc{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.exh{flex-wrap:wrap;column-gap:3mm;row-gap:.4mm}.exh span{margin-left:auto;text-align:right}   /* (1211) 정답이 길면(09 (1)(2)(3)) 번호와 겹치지 않게 다음 줄로 */
 .solc .ex{margin:0 0 5mm}.solc .ex:last-child{margin-bottom:0}.solc .ex.cont .exh{display:none}.solc .ex.cont:before{content:"(앞 단에서 이어짐)";display:block;font-size:6.4pt;color:#999;margin-bottom:1mm}
 .sh2{position:absolute;left:17mm;top:24mm}
 #measure{position:absolute;left:0;top:0;visibility:hidden;z-index:-1}
@@ -233,7 +234,7 @@ window.BANK_RENDER = async function (data) {
   if (o.해설) {
     if (o.표지) { out.insertAdjacentHTML('beforeend', coverPg('해설')); counts.해설표지 = 1; }
     const exs = [...ms.querySelectorAll('#msol > .ex')];
-    const SOLCAP = 297 - 24 - 18;       // 255mm
+    const SOLCAP = 297 - 24 - 18 - 2;   // 253mm — (1211) 워커 크롬과 글꼴 줄높이가 조금 달라 넘침 1건 → 2mm 여유
     let spg = 0, col = null, colIdx = 0, page = null;
     const used = () => { const l = col.lastElementChild; return l ? (l.getBoundingClientRect().bottom - col.getBoundingClientRect().top) / MM : 0; };
     const newPage = () => {
