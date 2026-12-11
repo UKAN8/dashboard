@@ -343,14 +343,25 @@ const TG={pa:'학부모 (팀톡)',st:'학생 (개인톡)'};
 const LOCAL=window.__LOCAL_PLAN__||null,LKEY='ukang-comment-v1';
 const sb=LOCAL?null:supabase.createClient('https://bkgerndnwukvuuqdgnxt.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk');
 let S=clone(BLANK),ST=null,READY=false,SET=null,STU=null,TAB='pa';
+const DIRTY=new Set(),DK=(a,b)=>a+'\u0001'+b;   /* 1211: 고친 학생만 서버 최신본에 합쳐 저장 — 예전 탭이 다른 묶음을 덮어쓰지 않게 */
 const sv=(t,bad)=>{const e=$('#sv');e.textContent=t;e.className='sv'+(bad?' bad':'')};
 const hm=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
 const stamp=()=>new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 async function push(){ST=null;if(!READY)return;
   if(LOCAL){try{localStorage.setItem(LKEY,JSON.stringify(S));sv('저장됨 '+hm())}catch(e){sv('이 브라우저엔 저장 안 됨',1)}return}
-  sv('저장 중…');const r=await sb.from('admin_plan').upsert({key:PLAN,data:S,updated_at:new Date().toISOString()});
-  r.error?sv('저장 실패 — '+(r.error.message||''),1):sv('저장됨 '+hm())}
-const save=()=>{if(!READY)return;sv('저장 대기…');clearTimeout(ST);ST=setTimeout(push,700)};
+  sv('저장 중…');
+  const g=await sb.from('admin_plan').select('data').eq('key',PLAN).maybeSingle();
+  if(g.error){sv('저장 실패 — '+(g.error.message||''),1);return}
+  const srv=Object.assign(clone(BLANK),g.data&&g.data.data||{});if(!Array.isArray(srv.sets))srv.sets=[];
+  const before=S.sets.map(x=>x.id).join('|');
+  for(const k of [...DIRTY]){const [sid,pid]=k.split('\u0001');const ls=S.sets.find(x=>x.id===sid),lp=ls&&ls.students.find(x=>x.id===pid);if(!lp)continue;
+    let ss=srv.sets.find(x=>x.id===sid);if(!ss){ss=Object.assign({},ls,{students:[]});srv.sets.push(ss)}
+    const i=ss.students.findIndex(x=>x.id===pid);if(i>=0)ss.students[i]=lp;else ss.students.push(lp)}
+  DIRTY.clear();S=srv;
+  const r=await sb.from('admin_plan').upsert({key:PLAN,data:S,updated_at:new Date().toISOString()});
+  r.error?sv('저장 실패 — '+(r.error.message||''),1):sv('저장됨 '+hm());
+  const ae=document.activeElement;if(S.sets.map(x=>x.id).join('|')!==before&&!(ae&&/TEXTAREA|INPUT/.test(ae.tagName)))start()}
+const save=()=>{if(!READY)return;if(SET&&STU)DIRTY.add(DK(SET,STU));sv('저장 대기…');clearTimeout(ST);ST=setTimeout(push,700)};
 window.addEventListener('beforeunload',e=>{if(ST&&!LOCAL){push();e.preventDefault()}});
 async function load(){
   if(LOCAL){let x=null;try{x=JSON.parse(localStorage.getItem(LKEY))}catch(e){}S=Object.assign(clone(BLANK),x&&Array.isArray(x.sets)?x:clone(LOCAL));READY=true;sv('이 브라우저에 저장');return start()}
