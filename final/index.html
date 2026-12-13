@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>파이널체크</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <style>
 /* 파이널체크 (1207 유강) — 직보 때 학생 폰. 포털과 같은 결. 데이터 = portal_final_check(tok) 하나, 저장 = portal_final_check_mark.
    화면 원칙: 숫자는 내 기록만(다른 학생·반 통계 없음).
@@ -80,19 +79,22 @@ h3{font-size:13px;color:var(--tx2);font-weight:600;margin:0 0 8px}
 </div>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+/* (1213 준수 폰 사파리 '불러오는 중'에서 멈춤) 어떤 오류든 화면에 띄워서 캡처로 받는다 */
+window.addEventListener('error',function(e){var a=document.getElementById('app');if(a&&/불러오는 중/.test(a.textContent))a.innerHTML='<div class="msg"><b>화면을 못 띄웠어요</b>'+String((e&&e.message)||'').replace(/[<>&]/g,'')+'<br>새로고침해 보고, 그래도 안 되면 이 화면을 캡처해서 쌤한테 보내 줘.<br><button class="btn" onclick="location.reload()">새로고침</button></div>'});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
 <script>
 {
 const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
+if(!window.supabase)throw new Error('연결 모듈을 못 받았어요(와이파이·데이터 확인)');
 const sb=supabase.createClient(SB_URL,SB_ANON);
 const TOK=new URLSearchParams(location.search).get('t')||'';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=['①','②','③','④','⑤','⑥'];
-const math=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}};
+const math=el=>{if(!window.renderMathInElement||!el)return;try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}};
 const bl=a=>(a||[]).map(blk).join('');
 function blk(b){
   if(!b)return '';
@@ -113,7 +115,7 @@ async function mark(i,v){if(PV)return;try{const r=await sb.rpc('portal_final_che
 function msg(t,d,btn){$('#app').innerHTML=`<div class="msg"><b>${esc(t)}</b>${d}${btn?'<br><button class="btn" id="rl">새로고침</button>':''}</div>`;const b=$('#rl');if(b)b.onclick=load}
 async function load(){
   if(!TOK)return staff();
-  let r;try{r=await sb.rpc('portal_final_check',{tok:TOK})}catch(e){return msg('불러오지 못했어요','잠시 뒤 다시 시도해 줘.',1)}
+  let r;try{r=await Promise.race([sb.rpc('portal_final_check',{tok:TOK}),new Promise((_,no)=>setTimeout(()=>no(new Error('시간 초과')),15000))])}catch(e){return msg('불러오지 못했어요','연결이 느려요. 잠시 뒤 새로고침해 줘.',1)}
   const x=r&&r.data;if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 시도해 줘.',1);
   if(!x){$('#sub').textContent='';return msg('아직 파이널체크가 없어요','시험 직전보강 때 쌤이 만들어 줘요.')}
   $('#sub').textContent=`${x.학교}고 ${x.학년.replace('고','')}학년 · ${x.과목||''}`;
@@ -228,7 +230,14 @@ async function staff(){
     staff();
   });
 }
-if(window.renderMathInElement)load();else window.addEventListener('load',load);
+/* (1213) KaTeX 는 화면을 막지 않게 나중에 받는다 — 못 받아도 카드는 뜨고, 받으면 수식만 다시 그린다 */
+function kx(){
+  const K='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/';
+  const l=document.createElement('link');l.rel='stylesheet';l.href=K+'katex.min.css';document.head.appendChild(l);
+  const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  add(K+'katex.min.js').then(()=>add(K+'contrib/auto-render.min.js')).then(()=>{math($('#app'));if(ov.classList.contains('on'))math(sh)}).catch(()=>{});
+}
+load();kx();
 }
 </script>
 </body>
