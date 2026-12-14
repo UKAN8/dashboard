@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2026 겨울방학 수업 안내</title>
+<title>2027 윈터 수업 안내</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -30,7 +30,7 @@ h2{font-size:22px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 </style></head><body>
 <div class="wrap">
   <div class="brand"><i></i><i></i>수학은유강</div>
-  <div id="app"><h1>2026 겨울방학 수업 안내</h1><div class="who">불러오는 중…</div></div>
+  <div id="app"><h1>2027 윈터 수업 안내</h1><div class="who">불러오는 중…</div></div>
 </div>
 
 <style>
@@ -202,7 +202,7 @@ function applyHTML(){const card=o=>{const on=SEL.has(o.key),dis=D.닫힘?' disab
 const curHTML=()=>`<div class="sec"><div class="kick r">특강 커리큘럼</div><h2>회차별 진도</h2>${[...D.과목].sort((a,b)=>(a.key==='l4'?0:1)-(b.key==='l4'?0:1)).map(o=>`<div class="card"><div class="ttl">${E(o.이름)} 특강 <span class="muted" style="font-weight:500;font-size:12.5px">${E(o.요일시간)}</span></div><div class="cl">${(o.커리||[]).map((x,i)=>{const t=/테스트/.test(x[1]);return `<div class="${t?'t':''}"><span class="num">${i+1}</span><span class="num d">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join('')}</div></div>`).join('')}</div>`;
 
 function render(){const T=D.반==='고1T';
-  $('#app').innerHTML=`<h1>${E(D.제목||'2026 겨울방학 수업 안내')}</h1><div class="who">${E(D.이름)} · ${E(D.반)}${D.마감?` · 특강 신청 마감 ${E(fmt(D.마감))}`:''}</div>
+  $('#app').innerHTML=`<h1>${E(D.제목||'2027 윈터 수업 안내')}</h1><div class="who">${E(D.이름)} · ${E(D.반)}${D.마감?` · 특강 신청 마감 ${E(fmt(D.마감))}`:''}</div>
    <p class="lead">이번 겨울엔 <b>정규에서 대수</b>를, <b>특강에서 확통·미적1</b>을 미리 끝내 2학년 1년을 준비해요.</p>
    ${T?'<a class="note-t" href="#reg"><b>T반 안내</b> 1/11부터 평일 S·A반으로 바뀌어요 <span>자세히 ↓</span></a>':''}
    ${applyHTML()}<div class="dv"><span>상세 정보</span></div>${whyHTML()}${planHTML()}${regHTML()}${curHTML()}`;
