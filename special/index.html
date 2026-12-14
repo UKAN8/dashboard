@@ -30,13 +30,21 @@ h2{font-size:21px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 .dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:14px;max-width:360px}
 .dots i{aspect-ratio:1;border-radius:2px;background:var(--line)}.dots i.a{background:var(--navy)}.dots i.b{background:#8ea0bd}
 .lg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px;flex-wrap:wrap}.lg span{display:inline-flex;align-items:center;gap:5px}.lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.cyc{position:relative;padding-left:4px}
-.cyc .st{position:relative;display:grid;grid-template-columns:18px 64px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0}
-.cyc .st:not(:last-child)::after{content:'';position:absolute;left:5px;top:30px;bottom:-9px;width:2px;background:var(--line)}
-.cyc .st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:#fff;z-index:1}
-.cyc .st.v i{border-color:var(--navy);background:var(--navy2)}.cyc .st.now i{border-color:var(--navy);background:var(--navy)}
-.cyc .st small{font-size:12.5px;color:var(--mute)}.cyc .st b{font-size:15px}.cyc .st.v b{color:var(--navy)}
-.cyc em{font-style:normal;font-size:11px;font-weight:700;background:var(--pink);color:#fff;border-radius:8px;padding:1px 8px}
+.gt{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.gt .ph{font-size:11.5px;color:var(--mute);text-align:center;padding-bottom:2px;position:relative}.gt .ph.now{color:var(--ink);font-weight:700}
+.gt .ph em{display:block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--pink);border-radius:8px;width:max-content;margin:2px auto 0;padding:0 6px}
+.gt .tk{writing-mode:vertical-rl;font-size:12px;font-weight:800;display:grid;place-items:center;border-radius:3px;color:#fff}.gt .tk.r{background:var(--navy)}.gt .tk.s{background:#c9605c}
+.gt .bk{border-radius:4px;padding:9px 4px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.25;min-height:58px;display:flex;flex-direction:column;justify-content:center}
+.gt .bk small{display:block;font-weight:500;font-size:10.5px;opacity:.85;margin-top:2px}
+.gt .r1{background:var(--navy);color:#fff}.gt .r2{background:var(--navy2);color:var(--navy);border:1px solid #c9d3e4}
+.gt .s1{background:#c9605c;color:#fff}.gt .s2{background:#f8e3e1;color:#a2433f;border:1px solid #efc9c6}
+.gt .e{border:1px dashed var(--line);background:transparent}
+.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px}
+.cmp th,.cmp td{border-top:1px solid var(--line);padding:9px 6px;text-align:center;vertical-align:middle}
+.cmp thead th{border-top:0;font-size:12px;color:var(--mute);font-weight:600}.cmp tbody th{text-align:left;font-weight:700;white-space:nowrap}
+.cmp td.y{color:var(--navy);font-weight:800;font-size:16px}.cmp td.y small{display:block;font-size:11px;font-weight:500;color:var(--sub);line-height:1.35}
+.cmp td.n{color:var(--mute);font-size:12px;line-height:1.35}
+.cmp tr.hl th,.cmp tr.hl td{background:#fdf1f0}.cmp tr.hl td.y{color:#a2433f}
 .recl{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--sub)}.recl .num{font-size:30px;font-weight:700;color:var(--navy)}.recl small{font-size:14px}
 .rec-note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
 /* 대수 로드맵 */
@@ -137,10 +145,17 @@ async function load(){
 
 /* 방학 공식 (1214 유강 "겨울방학 = 1년치 학습 완료 · 여름방학 = 2학기 심화") — REC 에 지난 겨울특강 기록이 들어오면 아래에 숫자 줄이 붙는다 */
 const REC=null;   // 예: {n:수강생 수, a:2학기 1등급 수, note:'기준 설명'}
-function recHTML(){const st=[['겨울방학','1년치 학습 완료','지금',1],['1학기','내신 1등급','',0],['여름방학','2학기 심화','',1],['2학기','1등급 굳히기','',0]];
-  return `<div class="sec"><div class="kick">수학은유강의 방학 공식</div><h2>겨울에 1년치를 끝내고,<br>여름에 심화로 굳힙니다</h2>
-  <div class="card"><div class="cyc">${st.map(x=>`<div class="st${x[3]?' v':''}${x[2]?' now':''}"><i></i><small>${x[0]}</small><b>${x[1]}</b>${x[2]?'<em>지금</em>':''}</div>`).join('')}</div>
-  <div class="muted" style="margin-top:12px">학기 중엔 내신 대비로 새 진도를 깊게 나가기 어려워요. 방학에 <b style="color:var(--ink)">다음 학기 범위를 개념부터 심화까지</b> 미리 끝내 둬야 학기 중 1등급이 흔들리지 않아요.</div>
+function recHTML(){
+  return `<div class="sec"><div class="kick">수학은유강의 방학 공식</div><h2>정규는 1학기를,<br>특강은 2학기를 준비해요</h2>
+  <div class="card"><div class="gt">
+    <span></span><span class="ph now">겨울방학<em>지금</em></span><span class="ph">1학기</span><span class="ph">여름방학</span><span class="ph">2학기</span>
+    <span class="tk r">정규</span><span class="bk r1">대수<small>1학기 범위 완성</small></span><span class="bk r2">대수 내신<small>1등급</small></span><span class="bk e"></span><span class="bk e"></span>
+    <span class="tk s">특강</span><span class="bk s1">미적1·확통<small>2학기 범위 미리</small></span><span class="bk e"></span><span class="bk s1">심화<small>2학기 범위</small></span><span class="bk s2">2학기 내신<small>1등급</small></span>
+  </div>
+  <table class="cmp"><thead><tr><th></th><th>1학기 대비</th><th>2학기 대비</th></tr></thead><tbody>
+    <tr><th>정규만</th><td class="y">✓</td><td class="n">학기 중에<br>처음 배움</td></tr>
+    <tr class="hl"><th>정규 + 특강</th><td class="y">✓</td><td class="y">✓<small>겨울에 끝내고<br>여름에 심화</small></td></tr></tbody></table>
+  <div class="muted" style="margin-top:12px">학기 중엔 내신 대비로 새 진도를 깊게 나가기 어려워요. <b style="color:var(--ink)">2학기 과목까지 겨울에 미리 끝내 둬야</b> 1년 내내 1등급이 흔들리지 않아요.</div>
   ${REC?`<div class="recl"><span class="num">${REC.a}<small>/${REC.n}명</small></span><span>${E(REC.note)}</span></div>`:''}</div></div>`}
 
 function algebraHTML(){const T=D.반==='고1T',me=D.반.slice(-1);
