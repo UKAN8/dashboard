@@ -1,358 +1,184 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>겨울방학 수업·특강 안내</title>
+<title>2026 겨울방학 수업 안내</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>/* ── UI 키트 (00_대시보드/_ui) ── */
-/* 수학은유강 UI 토큰 (1118) — Meta Astryx 의 "토큰 층" 벤치마킹: 부품은 그대로, 토큰만 바꾸면 테마가 바뀐다.
-   테마 2개:  light = 직원·관리 화면(클리닉 예약 시스템 결)   dark = 학생 폰·수업 화면(모의테스트·포털 결)
-   쓰는 법:  <html data-theme="light|dark">  — 부품(kit.css)은 var(--u-*) 만 쓴다. 색 값을 부품에 직접 쓰지 않는다. */
-:root, [data-theme="light"] {
-  color-scheme: light;
-  /* 색 */
-  --u-bg: #f6f7f9;          --u-surface: #ffffff;     --u-surface-2: #f3f4f7;
-  --u-line: #e3e6eb;        --u-line-strong: #cfd4dc;
-  --u-text: #16191f;        --u-text-2: #4b5260;      --u-muted: #6b7280;    --u-faint: #9aa1ad;
-  --u-accent: #1f5eff;      --u-accent-soft: #e8efff; --u-on-accent: #ffffff;
-  --u-ok: #0f8a5f;          --u-ok-soft: #e3f5ee;
-  --u-warn: #b45309;        --u-warn-soft: #fdf1e1;
-  --u-bad: #c62828;         --u-bad-soft: #fde8e8;
-  --u-slip: #d9730d;        --u-slip-soft: #fff0e0;
-  --u-overlay: rgba(15, 20, 30, .38);
-  --u-shadow-pop: 0 20px 50px rgba(15, 20, 30, .18);
-}
-[data-theme="dark"] {
-  color-scheme: dark;
-  --u-bg: #0a0a0f;          --u-surface: rgba(255,255,255,.03); --u-surface-2: rgba(255,255,255,.06);
-  --u-line: rgba(255,255,255,.08); --u-line-strong: rgba(255,255,255,.16);
-  --u-text: #f5f5fa;        --u-text-2: #b8b8c5;      --u-muted: #8a8a98;    --u-faint: #5d5d6b;
-  --u-accent: #f5a0a0;      --u-accent-soft: rgba(245,160,160,.16); --u-on-accent: #2a0d0d;
-  --u-ok: #c8f0da;          --u-ok-soft: rgba(200,240,218,.12);
-  --u-warn: #ffd59a;        --u-warn-soft: rgba(255,213,154,.12);
-  --u-bad: #ff8f8f;         --u-bad-soft: rgba(255,143,143,.10);
-  --u-slip: #ffb46b;        --u-slip-soft: rgba(255,180,107,.10);
-  --u-overlay: rgba(0, 0, 0, .6);
-  --u-shadow-pop: 0 20px 50px rgba(0, 0, 0, .5);
-}
-/* (1119 유강 "화이트가 눈 아프다") 직원 화면 어두운 테마 = dark 와 같은 색, 면만 불투명 — 고정 머리글·고정 열·팝업 뒤가 비치지 않게.
-   쓰는 법: <html data-theme="dark" class="solid"> (대시보드·학생 페이지) */
-html.solid[data-theme="dark"] {
-  --u-bg: #0b0b10; --u-surface: #13131a; --u-surface-2: #1b1b23;
-  --u-line: #262630; --u-line-strong: #383844;
-}
-:root {
-  /* 글꼴 — 1110 유강: 제목·큰 숫자 = 페이퍼로지, 본문 = Pretendard */
-  --u-font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --u-font-display: 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
-  --u-fs-xs: 12px; --u-fs-sm: 13px; --u-fs-md: 14px; --u-fs-lg: 16px; --u-fs-xl: 21px; --u-fs-num: 24px;
-  /* 모서리·간격·움직임 */
-  --u-r-sm: 8px; --u-r-md: 12px; --u-r-lg: 16px; --u-r-pill: 999px;
-  --u-sp-1: 4px; --u-sp-2: 8px; --u-sp-3: 12px; --u-sp-4: 16px; --u-sp-5: 20px; --u-sp-6: 28px;
-  --u-h-control: 36px; --u-h-control-sm: 28px;     /* 폰 화면은 kit.css 가 44px 로 키운다 */
-  --u-motion: 160ms ease;
-}
-
-/* 수학은유강 UI 부품 (1118) — 모든 부품은 u- 접두어, 색은 tokens.css 의 var(--u-*) 만 쓴다.
-   목록·쓰는 법·예시는 manifest.json (사람·AI 같은 기준). 바꿀 땐 토큰 먼저, 그래도 안 되면 그 페이지에서 덮어쓴다(부품 원본은 그대로). */
-@font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
-*{box-sizing:border-box}
-body.u{margin:0;background:var(--u-bg);color:var(--u-text);font:var(--u-fs-md)/1.5 var(--u-font);-webkit-font-smoothing:antialiased}
-.u-num,.u-display{font-family:var(--u-font-display);font-weight:600;font-variant-numeric:tabular-nums}
-.u-muted{color:var(--u-muted)} .u-ok{color:var(--u-ok)} .u-warn{color:var(--u-warn)} .u-bad{color:var(--u-bad)}
-
-/* 머리 막대 + 탭 (navigation) */
-.u-bar{position:sticky;top:0;z-index:8;background:var(--u-surface);border-bottom:1px solid var(--u-line);backdrop-filter:blur(8px)}
-.u-bar>.in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 22px}
-.u-logo{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
-.u-logo i{width:26px;height:26px;border-radius:var(--u-r-sm);background:var(--u-accent);color:var(--u-on-accent);font-style:normal;font-size:13px;display:grid;place-items:center}
-.u-logo small{color:var(--u-muted);font-weight:500;font-size:12.5px}
-.u-tabs{display:flex;gap:2px;flex-wrap:wrap}
-.u-tabs button{border:0;background:none;color:var(--u-muted);padding:7px 12px;border-radius:var(--u-r-sm);font:inherit;font-weight:500;cursor:pointer}
-.u-tabs button:hover{background:var(--u-surface-2);color:var(--u-text)}
-.u-tabs button.on{background:var(--u-accent-soft);color:var(--u-accent);font-weight:700}
-.u-bar .u-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:var(--u-fs-sm);color:var(--u-muted)}
-
-/* 페이지 틀 */
-.u-main{max-width:1400px;margin:0 auto;padding:20px 22px 60px}
-.u-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.u-head h1{font-size:var(--u-fs-xl);font-weight:800;margin:0;letter-spacing:-.01em}
-.u-head .sub{color:var(--u-muted);font-size:var(--u-fs-sm)}
-.u-head .sp{flex:1}
-.u-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.u-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
-.u-split>aside{position:sticky;top:70px}
-@media (max-width:980px){.u-split{grid-template-columns:1fr}.u-split>aside{position:static}}
-.u-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:760px){.u-grid2{grid-template-columns:1fr}}
-.u-section-title{font-weight:800;font-size:var(--u-fs-sm);color:var(--u-muted);margin:18px 2px 8px}
-
-/* 카드 · 숫자 타일 · 빈 상태 */
-.u-card{background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r-md);padding:16px 18px;margin-bottom:14px}
-.u-card.on{border-color:var(--u-ok);box-shadow:0 0 0 3px var(--u-ok-soft)}
-.u-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
-.u-kpi{background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r-md);padding:12px 14px}
-.u-kpi b{display:block;font-size:var(--u-fs-num);font-weight:800;font-variant-numeric:tabular-nums}
-.u-kpi span{color:var(--u-muted);font-size:12.5px}
-.u-empty{color:var(--u-faint);font-size:var(--u-fs-sm);padding:14px 4px}
-
-/* 입력 */
-.u input[type=text],.u input[type=date],.u input[type=time],.u input[type=tel],.u select,.u textarea{font:inherit;color:var(--u-text);background:var(--u-surface);border:1px solid var(--u-line-strong);border-radius:var(--u-r-sm);height:var(--u-h-control);padding:0 10px}
-.u textarea{height:auto;padding:8px 10px}
-.u input:focus,.u select:focus,.u textarea:focus{outline:2px solid var(--u-accent-soft);border-color:var(--u-accent)}
-
-/* 버튼 */
-.u-btn{font:inherit;color:var(--u-text);background:var(--u-surface);border:1px solid var(--u-line-strong);border-radius:var(--u-r-sm);height:var(--u-h-control);padding:0 12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:filter var(--u-motion),border-color var(--u-motion)}
-.u-btn:hover{border-color:var(--u-muted)}
-.u-btn.pri{background:var(--u-accent);border-color:var(--u-accent);color:var(--u-on-accent);font-weight:700}
-.u-btn.pri:hover{filter:brightness(1.06)}
-.u-btn.ghost{border-color:transparent;background:none;color:var(--u-muted)}
-.u-btn.ghost:hover{background:var(--u-surface-2);color:var(--u-text)}
-.u-btn.danger{color:var(--u-bad)}
-.u-btn.sure{background:var(--u-bad);border-color:var(--u-bad);color:#fff;font-weight:700}   /* 두 번 누르기 확인 중 */
-.u-btn.sm{height:var(--u-h-control-sm);padding:0 9px;font-size:12.5px}
-.u-btn.block{width:100%;justify-content:center;height:46px;font-size:var(--u-fs-lg)}
-.u-btn:disabled{opacity:.5;cursor:default}
-
-/* 꼬리표 */
-.u-tag{display:inline-block;font-size:12px;border-radius:var(--u-r-pill);padding:1px 9px;font-weight:600;white-space:nowrap;background:var(--u-surface-2);color:var(--u-muted)}
-.u-tag.ok{background:var(--u-ok-soft);color:var(--u-ok)} .u-tag.accent{background:var(--u-accent-soft);color:var(--u-accent)}
-.u-tag.warn{background:var(--u-warn-soft);color:var(--u-warn)} .u-tag.bad{background:var(--u-bad-soft);color:var(--u-bad)}
-.u-tag.slip{background:var(--u-slip-soft);color:var(--u-slip)}
-
-/* 표 — 정렬(누른 순서 우선순위)·# 열은 kit.js U.table 이 만든다 */
-.u-table{overflow-x:auto;background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r-md)}
-.u-table table{border-collapse:collapse;width:100%;font-size:13.5px;white-space:nowrap}
-.u-table th,.u-table td{padding:8px 10px;border-bottom:1px solid var(--u-line);text-align:center}
-.u-table tr:last-child td{border-bottom:0}
-.u-table th{position:sticky;top:0;background:var(--u-surface-2);color:var(--u-muted);font-weight:600;font-size:12.5px;cursor:pointer;user-select:none}
-.u-table th.ns{cursor:default}
-.u-table th .k{color:var(--u-accent);font-size:11px;margin-left:2px}
-.u-table td.l,.u-table th.l{text-align:left}
-.u-table td.n{color:var(--u-muted);font-size:12px}
-.u-table tbody tr:hover td{background:var(--u-surface-2)}
-.u-table tbody tr.click{cursor:pointer}
-.u-table-foot{text-align:right;margin-top:4px}
-
-/* 막대 · 분포 */
-.u-bars .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:var(--u-fs-sm)}
-.u-bars .nm{width:150px;color:var(--u-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.u-bars .bg{flex:1;height:10px;background:var(--u-surface-2);border-radius:5px;overflow:hidden}
-.u-bars .bg i{display:block;height:100%;background:var(--u-accent)}
-.u-bars .v{width:64px;text-align:right;font-variant-numeric:tabular-nums}
-
-/* 옆 목록 (aside 안 줄들) */
-.u-list .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--u-line)}
-.u-list .row:first-child{border-top:0}
-.u-list .row .t{font-size:12px;color:var(--u-muted)}
-
-/* 팝업 (detail · form) */
-.u-modal{position:fixed;inset:0;background:var(--u-overlay);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px;z-index:9}
-.u-modal.on{display:flex}
-.u-modal .sheet{background:var(--u-bg);border:1px solid var(--u-line);border-radius:var(--u-r-lg);max-width:560px;width:100%;padding:24px 26px;box-shadow:var(--u-shadow-pop)}
-[data-theme="light"] .u-modal .sheet{background:#fff}
-.u-modal .sheet.wide{max-width:880px}
-.u-modal h2{font-size:19px;font-weight:800;margin:0 0 14px}
-.u-modal .act{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.u-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
-.u-form .f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--u-muted)}
-.u-form .f.wide{grid-column:1 / -1}
-.u-form .f input,.u-form .f select,.u-form .f textarea{width:100%}
-.u-hint{margin-top:14px;font-size:12.5px;color:var(--u-muted);background:var(--u-surface-2);border-radius:var(--u-r-sm);padding:9px 12px}
-.u-err{color:var(--u-bad);font-size:var(--u-fs-sm);margin-top:8px;min-height:1px}
-@media (max-width:560px){.u-form{grid-template-columns:1fr}}
-
-/* 알림 토스트 */
-.u-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#16191f;color:#fff;border-radius:10px;padding:10px 18px;z-index:20;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}
-.u-toast.on{display:block}
-
-/* ── 폰 입력 (data-entry flow, 학생 화면) ── */
-.u-phone{max-width:560px;margin:0 auto;padding:16px clamp(12px,4vw,24px) calc(130px + env(safe-area-inset-bottom))}
-.u-phone h1{font-family:var(--u-font-display);font-weight:600;font-size:22px;margin:6px 0 2px}
-.u-phone .brand{font-family:var(--u-font-display);color:var(--u-accent);font-size:15px}
-.u-note{color:var(--u-muted);font-size:12.5px;line-height:1.6;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--u-line);border-radius:var(--u-r-md);background:var(--u-surface)}
-.u-note b{color:var(--u-text-2)}
-.u-q{background:var(--u-surface);border:1px solid var(--u-line);border-radius:14px;padding:11px 12px;margin-bottom:9px;scroll-margin-top:12px}
-.u-q.done{border-color:var(--u-ok-soft)} .u-q.miss{border-color:var(--u-bad);background:var(--u-bad-soft)}
-.u-q .no{font-family:var(--u-font-display);font-weight:600;font-size:17px;color:var(--u-accent)}
-.u-q .lab{font-size:11.5px;color:var(--u-muted);margin:6px 0 5px}
-.u-seg{display:flex;gap:6px;flex-wrap:wrap}
-.u-seg button{flex:1 1 0;min-width:46px;min-height:44px;font:inherit;font-size:14px;color:var(--u-text-2);background:var(--u-surface-2);border:1px solid var(--u-line);border-radius:10px;padding:8px 4px;cursor:pointer}
-.u-seg button.on{background:var(--u-accent-soft);border-color:var(--u-accent);color:var(--u-text);font-weight:700}
-.u-seg.big button{font-size:21px}
-.u-seg.col{flex-direction:column} .u-seg.col button{text-align:left;padding:10px 12px;flex:none}
-.u-seg.off{opacity:.35;pointer-events:none}
-.u-bottombar{position:fixed;left:0;right:0;bottom:0;background:var(--u-bg);border-top:1px solid var(--u-line);padding:10px clamp(12px,4vw,24px) calc(10px + env(safe-area-inset-bottom));z-index:7}
-.u-bottombar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.u-bottombar .cnt{flex:1;font-size:var(--u-fs-sm);color:var(--u-text-2)}
-.u-score{text-align:center;padding:28px 12px 8px}
-.u-score b{font-family:var(--u-font-display);font-weight:600;font-size:52px;line-height:1.1}
-.u-score small{font-size:20px;color:var(--u-muted)}
-
-@media print{ .u-bar,.u-acts,.u-modal .act,.u-bottombar{display:none!important} body.u{background:#fff} }
-
-.u-sortbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--u-muted);margin:0 0 6px}
-</style>
 <style>
-/* 방학 특강 신청 (1214 유강) — 학생·학부모가 팀톡 링크로 들어와 특강을 고른다. 표는 직접 안 읽고 RPC 둘만(special_apply_open·set) */
-.wrap{max-width:560px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
-.brand{display:flex;align-items:center;gap:0;font-weight:800;font-size:15px;color:var(--u-text-2)}
-.brand i{width:14px;height:14px;border-radius:50%;background:var(--u-accent);display:inline-block}.brand i+i{background:var(--u-text);margin-left:-5px;margin-right:8px}
-h1{font-size:26px;font-weight:800;margin:18px 0 4px;letter-spacing:-.01em}
-.who{color:var(--u-muted);font-size:15px;margin-bottom:18px}
-.opt{display:block;background:var(--u-surface);border:1.5px solid var(--u-line);border-radius:var(--u-r-lg);padding:16px 16px 14px;margin-bottom:12px;cursor:pointer;transition:border-color var(--u-motion)}
-.opt.on{border-color:var(--u-accent);background:var(--u-accent-soft)}
-.opt .top{display:flex;align-items:center;gap:12px}
-.opt input{width:24px;height:24px;accent-color:var(--u-accent);flex:none;margin:0}
-.opt b{font-size:18px}
-.opt dl{margin:10px 0 0 36px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
-.opt dt{color:var(--u-muted)}.opt dd{margin:0;color:var(--u-text-2)}
-.note{font-size:13.5px;color:var(--u-muted);margin:4px 2px 16px;line-height:1.6}
-textarea{width:100%;min-height:84px;font:inherit;font-size:16px;color:var(--u-text);background:var(--u-surface);border:1px solid var(--u-line-strong);border-radius:var(--u-r-md);padding:12px}
-label.l{display:block;font-size:14px;color:var(--u-muted);margin:18px 2px 6px}
-.done{background:var(--u-ok-soft);color:var(--u-ok);border-radius:var(--u-r-md);padding:12px 14px;font-size:14.5px;margin:14px 0 0;line-height:1.5}
-.err{color:var(--u-bad);font-size:14px;min-height:20px;margin-top:10px}
-.u-btn.block{margin-top:16px;height:52px;font-size:17px}
-.hi{font-size:15.5px;line-height:1.65;color:var(--u-text-2);margin:0 0 6px}
-.sec{margin-top:26px}.sec h2{font-size:18px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.sec h2::before{content:'';width:4px;height:18px;border-radius:2px;background:var(--u-accent)}
-.sec ul{margin:0;padding:0;list-style:none}.sec li{position:relative;padding:0 0 8px 14px;font-size:15px;line-height:1.6;color:var(--u-text-2)}
-.sec li::before{content:'';position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--u-muted)}
-.pick{font-size:14px;color:var(--u-muted);margin:16px 2px 10px}
-.opt .ref{margin:8px 0 0 36px;font-size:13.5px;color:var(--u-accent)}
-</style></head><body class="u">
+/* 겨울방학 수업 안내·특강 신청 (1214 유강 "리뉴얼 데일리리포트처럼 산뜻하게 · 글 줄이고 비주얼로 · T반 S·A 배정 잘 보이게 · 특강 듣고 싶게")
+   결 = 예비고1 데일리리포트 A안: 밝은 종이 + 잉크 + 남색 포인트 하나 · 숫자 페이퍼로지 · 얇은 선·각진 모서리
+   표는 직접 안 읽는다 — RPC special_apply_open·set 둘만 */
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2) format('woff2');font-weight:500;font-display:swap}
+:root{--bg:#f4f1ea;--paper:#fffdf8;--ink:#1c1e23;--sub:#5f6168;--mute:#8d8f96;--line:#e3ddd0;--navy:#23395b;--navy2:#e8ecf3;--good:#2f7d5a;--pink:#e98f8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Pretendard Variable',Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:600px;margin:0 auto;padding:26px 18px 130px}
+.num{font-family:Paperlogy,'Pretendard Variable',sans-serif;font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;font-weight:800;font-size:14px;color:var(--sub)}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--pink)}.brand i+i{background:var(--ink);margin-left:-4px;margin-right:7px}
+h1{font-size:29px;line-height:1.2;letter-spacing:-.02em;margin:18px 0 6px;font-weight:800}
+.who{color:var(--mute);font-size:14px}
+.sec{margin-top:34px}
+.kick{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px}
+h2{font-size:21px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-weight:800}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
+.muted{color:var(--sub);font-size:14px}
+/* 기록 */
+.rec{display:block}
+.rec .big{font-size:54px;line-height:1;font-weight:700;color:var(--navy)}.rec .big small{font-size:20px;margin-left:2px}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:14px;max-width:360px}
+.dots i{aspect-ratio:1;border-radius:2px;background:var(--line)}.dots i.a{background:var(--navy)}.dots i.b{background:#8ea0bd}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px;flex-wrap:wrap}.lg span{display:inline-flex;align-items:center;gap:5px}.lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.rec-note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
+/* 대수 로드맵 */
+.road{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:14px 0 6px}
+.road i{height:30px;border-radius:3px;background:var(--navy2);position:relative}
+.road i.c1{background:#cdd6e5}.road i.c2{background:#a9b8d1}.road i.c3{background:#7f93b5}.road i.c4{background:var(--navy)}
+.chap{display:grid;grid-template-columns:2fr 2fr 3fr 4fr;gap:3px;font-size:12px;color:var(--sub);text-align:center}
+.chap b{display:block;color:var(--ink);font-size:13px}
+.steps{display:flex;gap:6px;margin-top:16px}
+.steps div{flex:1;border:1px solid var(--line);border-radius:4px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600;background:#fff}
+.steps div:last-child{background:var(--navy);color:#fff;border-color:var(--navy)}
+.steps small{display:block;font-weight:500;color:var(--mute);font-size:11.5px}.steps div:last-child small{color:#c9d3e4}
+/* 반 시간 */
+.tt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.slot{border:1px solid var(--line);border-radius:4px;padding:12px;background:#fff}
+.slot b{font-size:16px}.slot .t{font-size:15px;margin-top:2px}.slot small{display:block;color:var(--mute);font-size:12px}
+.slot.me{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.25fr);align-items:stretch;gap:6px;margin-top:12px}
+.flow .arr{display:grid;place-items:center;color:var(--navy);font-weight:800}
+.fbox{border:1px solid var(--line);border-radius:4px;padding:12px;background:#fff}
+.fbox .d{font-size:12px;font-weight:700;color:var(--navy)}.fbox b{display:block;font-size:15px;margin-top:2px}.fbox .t{font-size:13.5px;color:var(--sub);margin-top:4px;line-height:1.5}
+.fbox .sa{display:grid;gap:5px;margin-top:6px}.fbox .sa div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;border-top:1px solid var(--line);padding-top:5px}
+.why{margin-top:12px;display:grid;gap:6px}
+.why div{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--sub)}.why b{color:var(--ink)}
+.why .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:2px}
+/* 특강 */
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.pts div{background:#fff;border:1px solid var(--line);border-radius:4px;padding:9px 10px;font-size:13.5px;font-weight:600}.pts small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.sp{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.sp.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.sp .hd{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 0;cursor:pointer}
+.sp .hd input{width:24px;height:24px;accent-color:var(--navy);margin:3px 0 0;flex:none}
+.sp h3{margin:0;font-size:20px;font-weight:800}.sp .sub{font-size:13.5px;color:var(--sub)}
+.sp .fee{margin-left:auto;text-align:right;white-space:nowrap}.sp .fee b{font-size:17px;color:var(--navy)}.sp .fee small{display:block;font-size:11.5px;color:var(--mute)}
+.sp .meta{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.sp .meta div{background:var(--paper);padding:9px 12px}.sp .meta div:first-child{grid-column:1/-1}.sp .meta small{display:block;font-size:11.5px;color:var(--mute)}.sp .meta b{font-size:13.5px;font-weight:600}
+.sp .bar{display:flex;gap:3px;padding:12px 16px 4px}.sp .bar i{flex:1;height:6px;border-radius:2px;background:var(--navy2)}
+.sp .bl{display:flex;padding:0 16px;font-size:11.5px;color:var(--mute)}.sp .bl span{flex:1;text-align:center}
+.sp .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 14px}
+.sp .ft .ref{font-size:12.5px;color:var(--sub)}
+.btn{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;height:38px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn:focus-visible,.sp input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.hol{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
+textarea{width:100%;min-height:80px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px}
+label.l{display:block;font-size:13.5px;color:var(--sub);margin:22px 2px 6px}
+.done{background:#e9f3ee;color:var(--good);border-radius:4px;padding:12px 14px;font-size:14px;margin-top:14px}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:8px}
+/* 아래 고정 막대 */
+.cta{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,248,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.cta .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.cta .s{flex:1;font-size:13.5px;color:var(--sub);line-height:1.35}.cta .s b{color:var(--ink);font-size:14.5px}
+.cta button{height:48px;padding:0 22px;border:0;border-radius:4px;background:var(--navy);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.cta button:disabled{opacity:.5}
+/* 팝업 */
+.md{position:fixed;inset:0;background:rgba(20,22,28,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.md.on{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:600px;max-height:86vh;border-radius:10px 10px 0 0;display:flex;flex-direction:column}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px;border-bottom:1px solid var(--line)}
+.sheet h4{margin:0;font-size:19px}.sheet .x{border:0;background:none;font-size:22px;width:44px;height:44px;cursor:pointer;color:var(--sub)}
+.sheet .body{overflow:auto;padding:6px 18px 24px}
+.cr{display:grid;grid-template-columns:30px 76px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.cr .k{color:var(--mute);text-align:right;font-size:13px}.cr .dt{color:var(--sub);font-size:13px;white-space:nowrap}
+.cr.t b{color:var(--navy)}
+.cr.ph{grid-template-columns:1fr;padding:14px 0 4px;border:0;font-size:12px;font-weight:700;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:10px 16px;font-size:14px;display:none;z-index:20}
+@media(max-width:380px){.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg);height:20px}.sp .meta{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
 <div class="wrap">
   <div class="brand"><i></i><i></i>수학은유강</div>
-  <div id="app"><h1>겨울방학 수업·특강 안내</h1><div class="who">불러오는 중…</div></div>
+  <div id="app"><h1>2026 겨울방학 수업 안내</h1><div class="who">불러오는 중…</div></div>
 </div>
+<div class="cta" id="cta" hidden><div class="in"><div class="s" id="ctaS"></div><button id="go">특강 신청하기</button></div></div>
+<div class="md" id="md"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="top"><h4 id="mdT"></h4><button class="x" id="mdX" aria-label="닫기">✕</button></div><div class="body" id="mdB"></div></div></div>
+<div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
-<script>/* ── UI 키트 (00_대시보드/_ui/kit.js) ── */
-/* 수학은유강 UI 도우미 (1118) — window.U. 단일 파일 페이지에 ui_inline.py 가 그대로 넣는다(빌드 도구 없음).
-   유강 규칙을 코드로 박아 둔 것: 모든 표 = 정렬 + 첫 열 번호, 정렬은 머리글 누른 순서대로 우선순위(1031) ·
-   되돌릴 수 없는 버튼 = 두 번 누르기 · 시각은 KST · 목록은 manifest.json 에 같은 이름으로 적혀 있다. */
-(function () {
-  'use strict';
-  const U = {};
-  U.E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const z2 = n => String(n).padStart(2, '0');
-  U.kst = t => new Date(new Date(t).getTime() + 9 * 3600e3);                       // getUTC* 로 읽는다
-  U.fmt = (t, withDate = true) => { if (!t) return ''; const d = U.kst(t);
-    return (withDate ? (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' : '') + z2(d.getUTCHours()) + ':' + z2(d.getUTCMinutes()); };
-  U.day = t => { const d = U.kst(t); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'[d.getUTCDay()] + ')'; };
-  U.today = () => { const d = U.kst(Date.now()); return d.getUTCFullYear() + '-' + z2(d.getUTCMonth() + 1) + '-' + z2(d.getUTCDate()); };
-  U.pct = (a, b) => b ? Math.round(a / b * 100) : null;
-
-  /* 토스트 */
-  U.toast = msg => { let el = document.querySelector('.u-toast'); if (!el) { el = document.createElement('div'); el.className = 'u-toast'; document.body.appendChild(el); }
-    el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2500); };
-
-  /* 두 번 누르기 확인 — 첫 번째는 빨갛게 '정말요?', 두 번째에 실행 */
-  U.sure = (btn, label, fn) => { btn.onclick = async ev => { ev.stopPropagation();
-    if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.dataset.orig = btn.textContent; btn.classList.add('sure'); btn.textContent = label || '정말요? 한 번 더';
-      clearTimeout(btn._t); btn._t = setTimeout(() => { btn.dataset.sure = ''; btn.classList.remove('sure'); btn.textContent = btn.dataset.orig; }, 4000); return; }
-    btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }; };
-
-  /* 표 — U.table(key, cols, rows, {rowAttr, foot}) → HTML 문자열
-     cols: [{h:'머리글', v:row=>정렬값, f:row=>칸 HTML(없으면 v), l:true 왼쪽 정렬, num:true 숫자(첫 클릭 내림차순), ns:true 정렬 안 함, tip:'설명'}]
-     정렬 상태는 U.SORT[key] — 누른 순서대로 우선순위, 같은 머리글을 다시 누르면 방향이 바뀌고 한 번 더 누르면 그 칸 정렬이 풀린다. 다시 그리려면 opts.redraw 를 넘긴다. */
-  U.SORT = {}; U.COLS = {}; U.REDRAW = {};
-  function sorted(key, rows, cols) {
-    const ks = U.SORT[key] || []; if (!ks.length) return rows;
-    const val = (r, c) => { const v = cols[c].v(r); return v == null || v === '' ? null : v; };
-    return rows.map((r, i) => [r, i]).sort((A, B) => {
-      for (const { c, d } of ks) { const x = val(A[0], c), y = val(B[0], c);
-        if (x === y) continue; if (x == null) return 1; if (y == null) return -1;
-        const r = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), 'ko');
-        if (r) return d * r; }
-      return A[1] - B[1]; }).map(x => x[0]);
-  }
-  U.table = (key, cols, rows, opts = {}) => {
-    U.COLS[key] = cols; if (opts.redraw) U.REDRAW[key] = opts.redraw;
-    const ks = U.SORT[key] || [], E = U.E;
-    const head = '<thead><tr><th class="ns">#</th>' + cols.map((c, i) => { const k = ks.findIndex(x => x.c === i);
-      return '<th class="' + (c.l ? 'l ' : '') + (c.ns ? 'ns' : '') + '" data-u-sk="' + key + '" data-u-ci="' + i + '" title="' + E(c.tip || '') + '">' + E(c.h)
-        + (k >= 0 ? '<span class="k">' + (k + 1) + (ks[k].d > 0 ? '▲' : '▼') + '</span>' : '') + '</th>'; }).join('') + '</tr></thead>';
-    const body = sorted(key, rows, cols).map((r, i) => '<tr ' + (opts.rowAttr ? opts.rowAttr(r) : '') + '><td class="n">' + (i + 1) + '</td>'
-      + cols.map(c => '<td class="' + (c.l ? 'l' : '') + '">' + (c.f ? c.f(r) : E(c.v(r) == null ? '—' : c.v(r))) + '</td>').join('') + '</tr>').join('');
-    // 정렬 중이면 표 위에 무엇으로 정렬했는지 + [정렬 풀기] — 표가 길면 아래 버튼이 안 보였다(1121)
-    const sbar = ks.length ? '<div class="u-sortbar">정렬: ' + ks.map((x, n) => E((cols[x.c] || {}).h || '') + (x.d > 0 ? ' ▲' : ' ▼')).join(' → ')
-      + ' <button class="u-btn ghost sm" data-u-sreset="' + key + '">정렬 풀기</button></div>' : '';
-    return sbar + '<div class="u-table"><table>' + head + '<tbody>' + body + '</tbody></table></div>'
-      + (opts.foot || '');
-  };
-  document.addEventListener('click', ev => {
-    const th = ev.target.closest('th[data-u-sk]');
-    if (th && !th.classList.contains('ns')) { const k = th.dataset.uSk, c = +th.dataset.uCi, ks = U.SORT[k] = U.SORT[k] || [], i = ks.findIndex(x => x.c === c);
-      // (1121 유강 "필터 안 풀려") 같은 머리글을 누를 때마다 처음 방향 → 반대 방향 → 정렬 풀기. 숫자 칸은 큰 것부터 시작
-      const d0 = (U.COLS[k] && U.COLS[k][c] && U.COLS[k][c].num) ? -1 : 1;
-      if (i < 0) ks.push({ c, d: d0, d0 }); else if (ks[i].d === (ks[i].d0 || d0)) ks[i].d *= -1; else ks.splice(i, 1);
-      (U.REDRAW[k] || U.redraw || (() => {}))(); return; }
-    const rs = ev.target.closest('[data-u-sreset]'); if (rs) { U.SORT[rs.dataset.uSreset] = []; (U.REDRAW[rs.dataset.uSreset] || U.redraw || (() => {}))(); }
-  });
-
-  /* 팝업 — U.modal({title, body, ok:'저장', wide, danger:{label, fn}, hint, onOk: async ($, err) => true면 닫힘})
-     body 안 입력칸은 id 로 찾는다: $('id'). 실패 메시지는 err('…') — 팝업 안에 빨갛게. */
-  U.modal = o => {
-    let m = document.querySelector('.u-modal'); if (!m) { m = document.createElement('div'); m.className = 'u-modal'; m.innerHTML = '<div class="sheet"></div>'; document.body.appendChild(m);
-      m.addEventListener('click', ev => { if (ev.target === m) U.close(); }); document.addEventListener('keydown', ev => { if (ev.key === 'Escape') U.close(); }); }
-    const sh = m.querySelector('.sheet'); sh.classList.toggle('wide', !!o.wide);
-    sh.innerHTML = (o.title ? '<h2>' + U.E(o.title) + '</h2>' : '') + (o.body || '') + (o.hint ? '<div class="u-hint">' + o.hint + '</div>' : '') + '<div class="u-err"></div>'
-      + (o.onOk || o.danger ? '<div class="act">' + (o.danger ? '<button class="u-btn danger" data-u-del style="margin-right:auto">' + U.E(o.danger.label) + '</button>' : '')
-        + '<button class="u-btn" data-u-cancel>' + (o.onOk ? '취소' : '닫기') + '</button>' + (o.onOk ? '<button class="u-btn pri" data-u-ok>' + U.E(o.ok || '저장') + '</button>' : '') + '</div>' : '');
-    m.classList.add('on');
-    const $ = id => sh.querySelector('#' + id), err = t => { sh.querySelector('.u-err').textContent = t || ''; };
-    const c = sh.querySelector('[data-u-cancel]'); if (c) c.onclick = U.close;
-    const ok = sh.querySelector('[data-u-ok]'); if (ok) ok.onclick = async () => { ok.disabled = true; err(''); try { if (await o.onOk($, err)) U.close(); } finally { ok.disabled = false; } };
-    const d = sh.querySelector('[data-u-del]'); if (d) U.sure(d, '정말요? 한 번 더', async () => { if (await o.danger.fn($, err)) U.close(); });
-    const f = sh.querySelector('input:not([type=checkbox]),select,textarea'); if (f) f.focus();
-    return { $, err, sheet: sh };
-  };
-  U.close = () => { const m = document.querySelector('.u-modal'); if (m) m.classList.remove('on'); };
-  U.field = (label, inner, wide) => '<label class="f' + (wide ? ' wide' : '') + '"><span>' + label + '</span>' + inner + '</label>';
-
-  /* RPC — U.rpc(sb, 'fn', {…}) → data 또는 null(실패면 err/토스트로 알림). DB 함수가 {오류:'…'} 를 돌려주는 우리 관례를 그대로 처리 */
-  U.rpc = async (sb, fn, args, err) => { let data = null, error = null;
-    try { ({ data, error } = await sb.rpc(fn, args || {})); } catch (e) { error = e; }
-    if (error || data == null || (data && data.오류)) { const m = (data && data.오류) || (error && error.message) || '실패했어요'; (err || U.toast)(m); return null; }
-    return data; };
-
-  window.U = U;
-})();
-</script>
 <script>
 {
 const sb=supabase.createClient('https://bkgerndnwukvuuqdgnxt.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk');
 const TOK=new URLSearchParams(location.search).get('t')||'',$=s=>document.querySelector(s);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
-let D=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)};
+let D=null,SEL=new Set();
 function msg(t,d){$('#app').innerHTML=`<h1>${E(t)}</h1><div class="who">${d}</div>`}
 async function load(){
-  if(TOK.length<16)return msg('링크를 다시 확인해 주세요','팀톡으로 받은 신청 링크로 들어와 주세요.');
+  if(TOK.length<16)return msg('링크를 다시 확인해 주세요','팀톡으로 받은 링크로 들어와 주세요.');
   const r=await sb.rpc('special_apply_open',{tok:TOK});
   if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 열어 주세요.');
-  if(!r.data)return msg('신청 대상이 아니에요','링크가 맞는지 확인해 주시거나 선생님께 문의해 주세요.');
-  D=r.data;render()}
-function render(){const mine=new Set(D.내신청?.과목||[]),closed=D.닫힘;
-  const card=o=>`<label class="opt${mine.has(o.key)?' on':''}"><div class="top"><input type="checkbox" value="${E(o.key)}"${mine.has(o.key)?' checked':''}${closed?' disabled':''}><b>${E(o.이름)}</b></div>
-    <dl><dt>시간</dt><dd>${E(o.요일시간)}</dd><dt>기간</dt><dd>${E(o.기간)}</dd><dt>횟수</dt><dd>${E(o.횟수)}</dd><dt>내용</dt><dd>${E(o.내용)}</dd></dl>${o.참고?`<div class="ref">${E(o.참고)}</div>`:''}</label>`;
-  const secs=(D.안내||[]).filter(x=>!x.반||x.반.includes(D.반));let cardsShown=false;
-  const body=secs.map(x=>{let h=`<div class="sec"><h2>${E(x.제목)}</h2><ul>${(x.줄||[]).map(l=>`<li>${E(l)}</li>`).join('')}</ul>`;
-    if(x.특강){cardsShown=true;h+=`<div class="pick">${closed?'신청한 특강':'듣고 싶은 특강을 모두 골라 주세요'}${D.마감?` · 마감 ${E(fmt(D.마감))}`:''}</div>${D.과목.map(card).join('')}`}return h+'</div>'}).join('');
-  $('#app').innerHTML=`<h1>${E(D.제목)}</h1><div class="who">${E(D.이름)} · ${E(D.반)}</div>${D.인사?`<p class="hi">${E(D.인사)}</p>`:''}${body}
-  ${cardsShown?'':`<div class="sec"><h2>특강 신청</h2>${D.과목.map(card).join('')}</div>`}
-  <label class="l" for="memo">문의·요청 (선택)</label><textarea id="memo" maxlength="500"${closed?' disabled':''} placeholder="궁금한 점이나 일정 관련 요청을 남겨 주세요">${E(D.내신청?.메모||'')}</textarea>
-  ${closed?'<div class="done" style="background:var(--u-surface-2);color:var(--u-muted)">신청이 마감됐어요. 변경은 선생님께 문의해 주세요.</div>':`<button class="u-btn pri block" id="go">${D.내신청?'신청 내용 저장':'특강 신청하기'}</button><div class="note" style="margin-top:8px;text-align:center">마감 전까지는 언제든 다시 들어와 바꿀 수 있어요.</div>`}
-  <div class="err" id="err"></div>
-  ${D.내신청?`<div class="done">${D.내신청.과목.length?'신청: '+E(D.과목.filter(o=>D.내신청.과목.includes(o.key)).map(o=>o.이름).join(', ')):'특강을 듣지 않는 것으로 저장됐어요'} · ${E(fmt(D.내신청.수정일))} 저장</div>`:''}`;
-  document.querySelectorAll('.opt input').forEach(i=>i.onchange=()=>i.closest('.opt').classList.toggle('on',i.checked));
-  const go=$('#go');if(go)go.onclick=save}
-async function save(){const b=$('#go');const items=[...document.querySelectorAll('.opt input:checked')].map(i=>i.value);
-  if(!items.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='특강을 안 듣는 것으로 저장할까요? 한 번 더 누르기';return}
+  if(!r.data)return msg('안내 대상이 아니에요','링크가 맞는지 확인해 주시거나 선생님께 문의해 주세요.');
+  D=r.data;SEL=new Set(D.내신청?.과목||[]);render()}
+
+/* 기록 — 2026 여름방학 공수2(2학기 범위) 수업 10일 이상 고1 30명의 2학기 중간 결과 (school_exam·daily_log, 1214 집계) */
+const REC={n:30,a:10,b:5};
+function recHTML(){const dots=Array.from({length:REC.n},(_,i)=>`<i class="${i<REC.a?'a':i<REC.a+REC.b?'b':''}"></i>`).join('');
+  return `<div class="sec"><div class="kick">지난 여름의 기록</div><h2>방학에 미리 쌓은 만큼,<br>학기 중 1등급이 버팁니다</h2>
+  <div class="card"><div class="rec"><div><div class="muted">여름방학에 2학기 범위를 먼저 쌓은 고1</div><div class="big num">${REC.a+REC.b}<small>/${REC.n}명</small></div><div class="muted" style="margin-top:6px">2학기 중간고사 1등급·1등급권</div></div><div class="dots" aria-hidden="true">${dots}</div></div>
+  <div class="lg"><span><i style="background:var(--navy)"></i>1등급 ${REC.a}명</span><span><i style="background:#8ea0bd"></i>1등급권 ${REC.b}명</span><span><i style="background:var(--line)"></i>그 외</span></div>
+  <div class="rec-note">2026 여름방학 공통수학2 수업 10일 이상 · 성적표 확인 기준(1등급권 = 점수로 본 추정)</div></div></div>`}
+
+function algebraHTML(){const T=D.반==='고1T',me=D.반.slice(-1);
+  const road=Array.from({length:11},(_,i)=>`<i class="c${i<2?1:i<4?2:i<7?3:4}"></i>`).join('');
+  const reg=T?`<div class="flow"><div class="fbox"><div class="d num">12/21 ~ 1/10</div><b>주말반 그대로</b><div class="t">토 15–18 · 일 18–21</div></div><div class="arr">→</div>
+     <div class="fbox"><div class="d num">1/11부터</div><b>평일반으로 이동</b><div class="sa"><div><span>S반</span><span class="num">월수금 18–20</span></div><div><span>A반</span><span class="num">월수금 20–22</span></div></div></div></div>
+     <div class="why"><div><span class="n num">1</span><span><b>실력에 맞춰 S·A반 중 한 반</b>으로 배정돼요. 배정 결과는 따로 안내드려요.</span></div>
+     <div><span class="n num">2</span><span>평일반 친구들과 <b>같은 진도로</b> 대수를 이어가요.</span></div>
+     <div><span class="n num">3</span><span>비게 되는 주말 시간엔 <b>확률과 통계 특강</b>이 열려요.</span></div></div>`
+   :`<div class="tt"><div class="slot${me==='S'?' me':''}"><small>S반</small><b class="num">월·수·금</b><div class="t num">18:00–20:00</div></div><div class="slot${me==='A'?' me':''}"><small>A반</small><b class="num">월·수·금</b><div class="t num">20:00–22:00</div></div></div>
+     <div class="muted" style="margin-top:10px">지금과 같은 시간이에요. 1/11부터 주말반(T반) 친구들이 실력에 맞춰 S·A반으로 합류해요.</div>`;
+  return `<div class="sec"><div class="kick">정규 수업 · 12/21 시작</div><h2>대수, 3월까지<br>한 주에 한 단원씩 깊게</h2>
+  <div class="card"><div class="muted">11단원을 한 주에 하나씩 — 단원마다 기본 개념부터 심화까지</div>
+   <div class="road" aria-hidden="true">${road}</div>
+   <div class="chap"><div><b>지수·로그</b>12월 말</div><div><b>지수·로그함수</b>1월 초</div><div><b>삼각함수</b>1월 중순~2월</div><div><b>수열</b>2월~3월 초</div></div>
+   <div class="steps"><div>기본 개념<small>정의·성질</small></div><div>대표 유형<small>손에 익히기</small></div><div>심화<small>내신 고난도</small></div></div></div>
+  <div class="card" style="margin-top:10px"><div style="font-weight:800">${T?'T반은 1/11부터 평일반으로 바뀌어요':'수업 시간'}</div>${reg}</div></div>`}
+
+function spHTML(){const card=o=>{const on=SEL.has(o.key),dis=D.닫힘?' disabled':'';
+  return `<div class="sp${on?' on':''}" data-k="${E(o.key)}"><label class="hd"><input type="checkbox" value="${E(o.key)}"${on?' checked':''}${dis} aria-label="${E(o.이름)} 특강 신청"><div><h3>${E(o.이름)}</h3><div class="sub">${E(o.부제||'')}</div></div><div class="fee"><b class="num">${E(o.수강료||'')}</b><small>총 ${o.횟수}회</small></div></label>
+   <div class="meta"><div><small>요일·시간</small><b class="num">${E(o.요일시간)}</b></div><div><small>기간</small><b class="num">${E(o.기간)}</b></div><div><small>횟수</small><b>${E(o.주)}</b></div></div>
+   <div class="bar" aria-hidden="true">${(o.단계||[]).map(()=>'<i></i>').join('')}</div><div class="bl">${(o.단계||[]).map(s=>`<span>${E(s)}</span>`).join('')}</div>
+   <div class="ft"><span class="ref">${E(o.참고||'')}</span><button class="btn" data-cur="${E(o.key)}">커리큘럼 보기</button></div></div>`};
+  return `<div class="sec"><div class="kick">방학 특강 · 선택 수강</div><h2>2학년 과목을<br>방학 7주 만에 끝까지</h2>
+  <div class="pts"><div>개념 + 기본 유형 체화<small>가볍게 훑는 수업이 아니에요</small></div><div>특강 전용 교재<small>회차별로 딱 맞춘 구성</small></div><div>수업마다 복습 과제<small>배운 날 바로 다지기</small></div><div>정규와 함께 수강<small>시간이 겹치지 않아요</small></div></div>
+  ${D.과목.map(card).join('')}<div class="hol">설 연휴 2/6(토) ~ 2/9(화)는 휴강이에요.</div>
+  <label class="l" for="memo">문의·요청 (선택)</label><textarea id="memo" maxlength="500"${D.닫힘?' disabled':''} placeholder="궁금한 점이나 일정 관련 요청을 남겨 주세요">${E(D.내신청?.메모||'')}</textarea>
+  <div class="err" id="err"></div><div id="saved"></div></div>`}
+
+function render(){
+  $('#app').innerHTML=`<h1>${E(D.제목||'겨울방학 수업 안내')}</h1><div class="who">${E(D.이름)} · ${E(D.반)}${D.마감?` · 신청 마감 ${E(fmt(D.마감))}`:''}</div>${recHTML()}${algebraHTML()}${spHTML()}`;
+  document.querySelectorAll('.sp input').forEach(i=>i.onchange=()=>{i.checked?SEL.add(i.value):SEL.delete(i.value);i.closest('.sp').classList.toggle('on',i.checked);cta()});
+  document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>openCur(b.dataset.cur));
+  saved();cta()}
+function saved(){$('#saved').innerHTML=D.내신청?`<div class="done">${D.내신청.과목.length?'신청: '+E(D.과목.filter(o=>D.내신청.과목.includes(o.key)).map(o=>o.이름+' 특강').join(', ')):'특강을 듣지 않는 것으로 저장됐어요'} · ${E(fmt(D.내신청.수정일))}</div>`:''}
+function cta(){const c=$('#cta');c.hidden=false;const names=D.과목.filter(o=>SEL.has(o.key)).map(o=>o.이름);
+  if(D.닫힘){$('#ctaS').innerHTML='<b>신청이 마감됐어요</b><br>변경은 선생님께 문의해 주세요';$('#go').hidden=true;return}
+  $('#ctaS').innerHTML=names.length?`<b>${E(names.join(' · '))}</b><br>선택했어요`:'<b>듣고 싶은 특강을 골라 주세요</b><br>마감 전까지 언제든 바꿀 수 있어요';
+  $('#go').textContent=D.내신청?'저장하기':'특강 신청하기';delete $('#go').dataset.sure}
+function openCur(k){const o=D.과목.find(x=>x.key===k);if(!o)return;
+  $('#mdT').textContent=o.이름+' 특강 커리큘럼';
+  $('#mdB').innerHTML=`<div class="muted" style="padding:12px 0 4px">${E(o.요일시간)} · ${E(o.기간)} · 총 ${o.횟수}회</div>`+(o.커리||[]).map((x,i)=>`<div class="cr${/테스트/.test(x[1])?' t':''}"><span class="k num">${i+1}</span><span class="dt num">${E(x[0])}</span>${/테스트/.test(x[1])?`<b>${E(x[1])}</b>`:`<span>${E(x[1])}</span>`}</div>`).join('')+'<div class="muted" style="padding-top:12px">진도는 반 상황에 따라 조금 달라질 수 있어요.</div>';
+  $('#md').classList.add('on');$('#mdX').focus()}
+const closeMd=()=>$('#md').classList.remove('on');
+$('#mdX').onclick=closeMd;$('#md').onclick=e=>{if(e.target.id==='md')closeMd()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMd()});
+$('#go').onclick=async()=>{const b=$('#go'),items=[...SEL];
+  if(!items.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='안 듣는 걸로 저장?';return}
   b.disabled=true;$('#err').textContent='';
   const r=await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:$('#memo').value});
-  if(r.error||r.data?.오류){b.disabled=false;$('#err').textContent=(r.data&&r.data.오류)||'저장하지 못했어요. 다시 눌러 주세요.';return}
-  D.내신청={과목:items,메모:$('#memo').value,수정일:r.data.수정일};render();window.U&&U.toast&&U.toast('저장했어요')}
+  b.disabled=false;
+  if(r.error||r.data?.오류){$('#err').textContent=(r.data&&r.data.오류)||'저장하지 못했어요. 다시 눌러 주세요.';return}
+  D.내신청={과목:items,메모:$('#memo').value,수정일:r.data.수정일};saved();cta();toast(items.length?'신청했어요':'저장했어요')};
 load();
 }
 </script>
