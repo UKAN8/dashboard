@@ -257,7 +257,7 @@ body.u{margin:0;background:var(--u-bg);color:var(--u-text);font:var(--u-fs-md)/1
 <div class="u-bar"><div class="in">
   <div class="u-logo"><i>W</i>윈터특강 <small id="period"></small></div>
   <div class="u-tabs" id="tabs">
-    <button data-tab="cal">일정</button><button data-tab="curr">커리큘럼</button><button data-tab="set">특강 설정</button><button data-tab="money">매출</button>
+    <button data-tab="cal">일정</button><button data-tab="curr">커리큘럼</button><button data-tab="set">특강 설정</button><button data-tab="money">매출</button><button data-tab="apply" id="tabApply">신청</button>
   </div>
   <div class="u-right"><span class="sv" id="sv"></span><button class="u-btn ghost sm" data-a="copy">표 복사</button><button class="u-btn ghost sm" data-a="reload" id="reloadBtn">다시 불러오기</button></div>
 </div></div>
@@ -267,6 +267,7 @@ body.u{margin:0;background:var(--u-bg);color:var(--u-text);font:var(--u-fs-md)/1
   <section class="view" id="v-curr" hidden></section>
   <section class="view" id="v-set" hidden></section>
   <section class="view" id="v-money" hidden></section>
+  <section class="view" id="v-apply" hidden></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
 <script>/* ── UI 키트 (00_대시보드/_ui/kit.js) ── */
@@ -367,7 +368,7 @@ body.u{margin:0;background:var(--u-bg);color:var(--u-text);font:var(--u-fs-md)/1
 const UNITS={'공통수학1':['다항식의 연산','항등식과 나머지정리','인수분해','복소수','이차방정식','이차함수와 이차방정식','여러가지방정식','부등식','순열과 조합','행렬'],'공통수학2':['평면좌표','직선의 방정식','원의 방정식','도형의 이동','집합의 뜻','집합의 연산','명제의 형식','명제의 증명','함수의 정의','합성함수와 역함수','유리식과 유리함수','무리식과 무리함수'],'대수':['지수','로그','지수함수','로그함수','삼각함수의 정의','삼각함수의 그래프','삼각함수의 활용','등차수열','등비수열','수열의합','수학적귀납법'],'미적분1':['함수의 극한','함수의 연속성','미분계수와 도함수','접선의 방정식','함수의 증가와 감소','방부등식과 직선운동','부정적분','정적분','정적분의 활용'],'확률과 통계':['여러가지순열','중복조합','이항정리','확률의 뜻과 활용','조건부 확률','사건의 독립과 종속','이산확률분포','정규분포','통계적 추정'],'미적분2':['수열의 극한','급수','지수·로그함수의 미분','삼각함수의 덧셈정리','삼각함수의 미분','여러 가지 함수의 미분법','여러 가지 미분법','접선의 방정식','극대·극소와 최대·최소','방부등식에의 활용과 평면운동','부정적분','정적분','정적분의 활용'],'기하':['포물선','타원','쌍곡선','이차곡선과 접선','공간도형','공간좌표','벡터의 연산','위치벡터와 벡터의 성분','벡터의 내적','평면 또는 공간도형의 방정식']};
 const EXTRA=['단원 종합','전 범위 고난도','중간 점검 테스트','총정리 테스트'];
 const SHORT={'공통수학1':'공수1','공통수학2':'공수2','대수':'대수','미적분1':'미적1','미적분2':'미적2','확률과 통계':'확통','기하':'기하'};
-const G={g1:'고1',g2:'고2',g3:'고3'},WD='월화수목금토일',TABS=['cal','curr','set','money'];
+const G={g1:'고1',g2:'고2',g3:'고3'},WD='월화수목금토일',TABS=['cal','curr','set','money','apply'];
 const BLANK={end:'2027-02-28',off:[],rate:1.5,share:0,lec:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -395,7 +396,7 @@ async function load(){
   S=Object.assign(clone(BLANK),r.data&&r.data.data||{});READY=true;
   sv(r.data?'저장된 판 '+new Date(r.data.updated_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'새 계획');start()}
 function gate(t,d){$('#gate').hidden=false;$('#gate').innerHTML=`<b>${E(t)}</b><div class="u-muted" style="margin-top:6px">${E(d)}</div>`;sv('');document.querySelectorAll('.view').forEach(v=>v.hidden=true)}
-function start(){$('#gate').hidden=true;if(LOCAL)$('#reloadBtn').hidden=true;if(!CUR||!S.lec.some(l=>l.id===CUR))CUR=S.lec[0]?.id||null;route()}
+function start(){$('#gate').hidden=true;if(LOCAL){$('#reloadBtn').hidden=true;$('#tabApply').hidden=true}if(!CUR||!S.lec.some(l=>l.id===CUR))CUR=S.lec[0]?.id||null;route()}
 
 /* ── 계산 ── */
 const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -417,7 +418,7 @@ const fit=L=>{const s=st(L),over=lastFilled(L)-s.cnt,empty=s.cnt-L.topics.slice(
 /* ── 탭 ── */
 function route(){const h=location.hash.slice(1);TAB=TABS.includes(h)?h:'cal';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
-  TABS.forEach(t=>$('#v-'+t).hidden=t!==TAB);head();({cal:vCal,curr:vCurr,set:vSet,money:vMoney})[TAB]()}
+  TABS.forEach(t=>$('#v-'+t).hidden=t!==TAB);head();({cal:vCal,curr:vCurr,set:vSet,money:vMoney,apply:vApply})[TAB]()}
 window.addEventListener('hashchange',()=>READY&&route());
 function head(){const s=S.lec.map(l=>l.start).filter(ok).sort();$('#period').textContent=s.length&&ok(S.end)?`${md(s[0])} ~ ${md(S.end)}`:''}
 
@@ -497,6 +498,23 @@ function moneyRow(L){const r=document.querySelector(`#v-money [data-row="${CSS.e
   r.querySelector('[data-mv=rev]').textContent=won(s.rev);r.querySelector('[data-mv=mine]').textContent=won(s.mine);
   const rev=S.lec.reduce((a,l)=>a+st(l).rev,0);$('#tot').textContent=`합계 — 매출 ${won(rev)} · 유강 몫 ${won(rev*S.share/100)}`}
 
+/* 신청 — 학생 신청 페이지(/dashboard/special/?t=토큰, schema_v122)에서 들어온 것. 관리자만 읽힌다 */
+let AP=null;
+async function vApply(){const box=$('#v-apply');if(LOCAL){box.innerHTML='<div class="u-empty">신청 현황은 대시보드에서 볼 수 있어요.</div>';return}
+  box.innerHTML='<div class="u-empty">불러오는 중…</div>';
+  const [a,c,s]=await Promise.all([sb.from('special_apply').select('"학생ID",과목,메모,수정일').eq('시즌',PLAN),sb.from('special_apply_config').select('과목,대상학년,마감').eq('시즌',PLAN).maybeSingle(),sb.from('students').select('"학생ID",이름,학년,반,학교').eq('상태','재원')]);
+  if(a.error||c.error||s.error){box.innerHTML=`<div class="u-empty">불러오지 못했어요 — ${E((a.error||c.error||s.error).message)}</div>`;return}
+  const cfg=c.data||{과목:[]},opts=cfg.과목||[],nm=k=>(opts.find(o=>o.key===k)||{}).이름||k;
+  const stu=Object.fromEntries((s.data||[]).map(x=>[x.학생ID,x])),rows=(a.data||[]).map(r=>({...r,s:stu[r.학생ID]||{이름:String(r.학생ID).split('_')[0]}}));
+  const done=new Set(rows.map(r=>r.학생ID)),left=(s.data||[]).filter(x=>x.학년===cfg.대상학년&&!done.has(x.학생ID));
+  AP={opts,cnt:Object.fromEntries(opts.map(o=>[o.key,rows.filter(r=>r.과목.includes(o.key)).length]))};
+  const kp=`<div class="u-kpis">${opts.map(o=>`<div class="u-kpi"><b>${AP.cnt[o.key]}</b><span>${E(o.이름)}</span></div>`).join('')}<div class="u-kpi"><b>${rows.length}</b><span>응답</span></div><div class="u-kpi"><b>${left.length}</b><span>미응답 (${E(cfg.대상학년||'')})</span></div></div>`;
+  const t=U.table('ap',[{h:'이름',l:1,v:r=>r.s.이름},{h:'반',v:r=>(r.s.학년||'')+(r.s.반||'')},{h:'학교',v:r=>r.s.학교||''},
+    {h:'신청',l:1,v:r=>r.과목.length,f:r=>r.과목.length?r.과목.map(k=>`<span class="u-tag accent">${E(nm(k))}</span>`).join(' '):'<span class="u-tag">안 들음</span>'},
+    {h:'문의',l:1,v:r=>r.메모||'',f:r=>E(r.메모||'')},{h:'저장',v:r=>r.수정일,f:r=>E(new Date(r.수정일).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}],rows,{redraw:vApply});
+  box.innerHTML=`<div class="u-head"><div><h1>특강 신청</h1><div class="sub">학생 링크: ukan.kr/dashboard/special/?t=포털 토큰${cfg.마감?' · 마감 '+E(new Date(cfg.마감).toLocaleString('ko-KR')):''}</div></div><span class="sp"></span><button class="u-btn" data-a="applyN">신청 인원을 매출 인원에 넣기</button></div>${kp}${rows.length?t:'<div class="u-empty">아직 신청이 없어요.</div>'}
+    ${left.length?`<div class="u-section-title">미응답 ${left.length}명</div><div class="u-card" style="font-size:13.5px;color:var(--u-text-2)">${left.map(x=>E(x.이름)+' <span class="u-muted">'+E((x.학년||'')+(x.반||''))+'</span>').join(' · ')}</div>`:''}`}
+
 /* ── 마크다운 ── */
 function mdText(){let o=`# 2026 윈터특강\n\n종강 ${md(S.end)} · 휴강 ${S.off.map(md).join(', ')}\n\n| 특강 | 시간 | 인원 | 회차 | 회당 | 매출 | 유강 |\n|---|---|---|---|---|---|---|\n`,R=0;
   S.lec.forEach(L=>{const s=st(L);R+=s.rev;o+=`| ${L.name} | ${when(L)} | ${s.n}명 | ${s.cnt}회 | ${won(s.per)} | ${won(s.rev)} | ${won(s.mine)} |\n`});
@@ -527,6 +545,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[
   case'addLec':{const nid='l'+Date.now();S.lec.push({id:nid,name:'새 특강',grade:'g1',subj:'공통수학2',days:[],time:'',hours:2,start:S.lec[0]?.start||S.end,n:0,fee:'',topics:[]});save();vSet();document.querySelector(`#v-set [data-id="${nid}"] [data-f=name]`)?.select();break}
   case'offDel':S.off=S.off.filter(x=>x!==b.dataset.d);save();vSet();head();break;
   case'offAdd':{const v=$('#offIn').value;if(v&&!S.off.includes(v)){S.off.push(v);S.off.sort();save();vSet()}break}
+  case'applyN':if(AP){let n=0;AP.opts.forEach(o=>{const L=lec(o.key);if(L){L.n=AP.cnt[o.key];n++}});save();toast(n?`${n}개 특강 인원을 신청 수로 바꿨어요`:'맞는 특강이 없어요')}break;
   case'reload':clearTimeout(ST);ST=null;READY=false;load();break;
   case'copy':try{await navigator.clipboard.writeText(mdText());toast('표를 복사했어요')}catch(err){U.modal({title:'마크다운',body:`<textarea style="width:100%;height:320px">${E(mdText())}</textarea>`,ok:'닫기',onOk:()=>true,wide:true})}break}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.t!=null)LASTF=+t.dataset.t});
