@@ -30,6 +30,14 @@ h2{font-size:21px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 .dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:14px;max-width:360px}
 .dots i{aspect-ratio:1;border-radius:2px;background:var(--line)}.dots i.a{background:var(--navy)}.dots i.b{background:#8ea0bd}
 .lg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px;flex-wrap:wrap}.lg span{display:inline-flex;align-items:center;gap:5px}.lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.cyc{position:relative;padding-left:4px}
+.cyc .st{position:relative;display:grid;grid-template-columns:18px 64px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0}
+.cyc .st:not(:last-child)::after{content:'';position:absolute;left:5px;top:30px;bottom:-9px;width:2px;background:var(--line)}
+.cyc .st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:#fff;z-index:1}
+.cyc .st.v i{border-color:var(--navy);background:var(--navy2)}.cyc .st.now i{border-color:var(--navy);background:var(--navy)}
+.cyc .st small{font-size:12.5px;color:var(--mute)}.cyc .st b{font-size:15px}.cyc .st.v b{color:var(--navy)}
+.cyc em{font-style:normal;font-size:11px;font-weight:700;background:var(--pink);color:#fff;border-radius:8px;padding:1px 8px}
+.recl{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--sub)}.recl .num{font-size:30px;font-weight:700;color:var(--navy)}.recl small{font-size:14px}
 .rec-note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
 /* 대수 로드맵 */
 .road{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:14px 0 6px}
@@ -41,6 +49,11 @@ h2{font-size:21px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 .steps div{flex:1;border:1px solid var(--line);border-radius:4px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600;background:#fff}
 .steps div:last-child{background:var(--navy);color:#fff;border-color:var(--navy)}
 .steps small{display:block;font-weight:500;color:var(--mute);font-size:11.5px}.steps div:last-child small{color:#c9d3e4}
+.seg{margin-top:10px}.seg .row{display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.seg .mo{font-size:12.5px;color:var(--mute)}.seg b{font-size:15px}.seg .bk{display:flex;gap:3px}.seg .bk i{width:14px;height:14px;border-radius:3px}
+.seg .b0{background:#8ea0bd}.seg .b1{background:#6c82a6}.seg .b2{background:#4a6189}.seg .b3{background:var(--navy)}
+.wk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.wk .lb{color:var(--mute);font-size:12.5px;margin-right:2px}.wk .c{border:1px solid var(--line);background:#fff;border-radius:4px;padding:4px 10px;font-weight:600}.wk .a{color:var(--mute)}
 /* 반 시간 */
 .tt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .slot{border:1px solid var(--line);border-radius:4px;padding:12px;background:#fff}
@@ -72,6 +85,7 @@ h2{font-size:21px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 .btn{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;height:38px;font-size:14px;font-weight:600;white-space:nowrap}
 .btn:focus-visible,.sp input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .hol{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
+.kko{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding:14px 16px;background:#fee500;color:#191600;border-radius:6px;text-decoration:none;font-size:14px}.kko b{white-space:nowrap;font-size:14px}
 textarea{width:100%;min-height:80px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px}
 label.l{display:block;font-size:13.5px;color:var(--sub);margin:22px 2px 6px}
 .done{background:#e9f3ee;color:var(--good);border-radius:4px;padding:12px 14px;font-size:14px;margin-top:14px}
@@ -121,16 +135,16 @@ async function load(){
   if(!r.data)return msg('안내 대상이 아니에요','링크가 맞는지 확인해 주시거나 선생님께 문의해 주세요.');
   D=r.data;SEL=new Set(D.내신청?.과목||[]);render()}
 
-/* 기록 — 2026 여름방학 공수2(2학기 범위) 수업 10일 이상 고1 30명의 2학기 중간 결과 (school_exam·daily_log, 1214 집계) */
-const REC={n:30,a:10,b:5};
-function recHTML(){const dots=Array.from({length:REC.n},(_,i)=>`<i class="${i<REC.a?'a':i<REC.a+REC.b?'b':''}"></i>`).join('');
-  return `<div class="sec"><div class="kick">지난 여름의 기록</div><h2>방학에 미리 쌓은 만큼,<br>학기 중 1등급이 버팁니다</h2>
-  <div class="card"><div class="rec"><div><div class="muted">여름방학에 2학기 범위를 먼저 쌓은 고1</div><div class="big num">${REC.a+REC.b}<small>/${REC.n}명</small></div><div class="muted" style="margin-top:6px">2학기 중간고사 1등급·1등급권</div></div><div class="dots" aria-hidden="true">${dots}</div></div>
-  <div class="lg"><span><i style="background:var(--navy)"></i>1등급 ${REC.a}명</span><span><i style="background:#8ea0bd"></i>1등급권 ${REC.b}명</span><span><i style="background:var(--line)"></i>그 외</span></div>
-  <div class="rec-note">2026 여름방학 공통수학2 수업 10일 이상 · 성적표 확인 기준(1등급권 = 점수로 본 추정)</div></div></div>`}
+/* 방학 공식 (1214 유강 "겨울방학 = 1년치 학습 완료 · 여름방학 = 2학기 심화") — REC 에 지난 겨울특강 기록이 들어오면 아래에 숫자 줄이 붙는다 */
+const REC=null;   // 예: {n:수강생 수, a:2학기 1등급 수, note:'기준 설명'}
+function recHTML(){const st=[['겨울방학','1년치 학습 완료','지금',1],['1학기','내신 1등급','',0],['여름방학','2학기 심화','',1],['2학기','1등급 굳히기','',0]];
+  return `<div class="sec"><div class="kick">수학은유강의 방학 공식</div><h2>겨울에 1년치를 끝내고,<br>여름에 심화로 굳힙니다</h2>
+  <div class="card"><div class="cyc">${st.map(x=>`<div class="st${x[3]?' v':''}${x[2]?' now':''}"><i></i><small>${x[0]}</small><b>${x[1]}</b>${x[2]?'<em>지금</em>':''}</div>`).join('')}</div>
+  <div class="muted" style="margin-top:12px">학기 중엔 내신 대비로 새 진도를 깊게 나가기 어려워요. 방학에 <b style="color:var(--ink)">다음 학기 범위를 개념부터 심화까지</b> 미리 끝내 둬야 학기 중 1등급이 흔들리지 않아요.</div>
+  ${REC?`<div class="recl"><span class="num">${REC.a}<small>/${REC.n}명</small></span><span>${E(REC.note)}</span></div>`:''}</div></div>`}
 
 function algebraHTML(){const T=D.반==='고1T',me=D.반.slice(-1);
-  const road=Array.from({length:11},(_,i)=>`<i class="c${i<2?1:i<4?2:i<7?3:4}"></i>`).join('');
+  const ch=[['지수·로그',2,'12월 말'],['지수·로그함수',2,'1월 초'],['삼각함수',3,'1월 중순~2월'],['수열',4,'2월~3월']];
   const reg=T?`<div class="flow"><div class="fbox"><div class="d num">12/21 ~ 1/10</div><b>주말반 그대로</b><div class="t">토 15–18 · 일 18–21</div></div><div class="arr">→</div>
      <div class="fbox"><div class="d num">1/11부터</div><b>평일반으로 이동</b><div class="sa"><div><span>S반</span><span class="num">월수금 18–20</span></div><div><span>A반</span><span class="num">월수금 20–22</span></div></div></div></div>
      <div class="why"><div><span class="n num">1</span><span><b>실력에 맞춰 S·A반 중 한 반</b>으로 배정돼요. 배정 결과는 따로 안내드려요.</span></div>
@@ -139,10 +153,9 @@ function algebraHTML(){const T=D.반==='고1T',me=D.반.slice(-1);
    :`<div class="tt"><div class="slot${me==='S'?' me':''}"><small>S반</small><b class="num">월·수·금</b><div class="t num">18:00–20:00</div></div><div class="slot${me==='A'?' me':''}"><small>A반</small><b class="num">월·수·금</b><div class="t num">20:00–22:00</div></div></div>
      <div class="muted" style="margin-top:10px">지금과 같은 시간이에요. 1/11부터 주말반(T반) 친구들이 실력에 맞춰 S·A반으로 합류해요.</div>`;
   return `<div class="sec"><div class="kick">정규 수업 · 12/21 시작</div><h2>대수, 3월까지<br>한 주에 한 단원씩 깊게</h2>
-  <div class="card"><div class="muted">11단원을 한 주에 하나씩 — 단원마다 기본 개념부터 심화까지</div>
-   <div class="road" aria-hidden="true">${road}</div>
-   <div class="chap"><div><b>지수·로그</b>12월 말</div><div><b>지수·로그함수</b>1월 초</div><div><b>삼각함수</b>1월 중순~2월</div><div><b>수열</b>2월~3월 초</div></div>
-   <div class="steps"><div>기본 개념<small>정의·성질</small></div><div>대표 유형<small>손에 익히기</small></div><div>심화<small>내신 고난도</small></div></div></div>
+  <div class="card"><div class="muted">11단원 · 한 주에 한 단원</div>
+   <div class="seg">${ch.map((c,i)=>`<div class="row"><span class="mo">${c[2]}</span><b>${c[0]}</b><span class="bk">${('<i class="b'+i+'"></i>').repeat(c[1])}</span></div>`).join('')}</div>
+   <div class="wk"><span class="lb">매 단원</span><span class="c">기본 개념</span><span class="a">→</span><span class="c">대표 유형</span><span class="a">→</span><span class="c">심화</span></div></div>
   <div class="card" style="margin-top:10px"><div style="font-weight:800">${T?'T반은 1/11부터 평일반으로 바뀌어요':'수업 시간'}</div>${reg}</div></div>`}
 
 function spHTML(){const card=o=>{const on=SEL.has(o.key),dis=D.닫힘?' disabled':'';
@@ -153,7 +166,7 @@ function spHTML(){const card=o=>{const on=SEL.has(o.key),dis=D.닫힘?' disabled
   return `<div class="sec"><div class="kick">방학 특강 · 선택 수강</div><h2>2학년 과목을<br>방학 7주 만에 끝까지</h2>
   <div class="pts"><div>개념 + 기본 유형 체화<small>가볍게 훑는 수업이 아니에요</small></div><div>특강 전용 교재<small>회차별로 딱 맞춘 구성</small></div><div>수업마다 복습 과제<small>배운 날 바로 다지기</small></div><div>정규와 함께 수강<small>시간이 겹치지 않아요</small></div></div>
   ${D.과목.map(card).join('')}<div class="hol">설 연휴 2/6(토) ~ 2/9(화)는 휴강이에요.</div>
-  <label class="l" for="memo">문의·요청 (선택)</label><textarea id="memo" maxlength="500"${D.닫힘?' disabled':''} placeholder="궁금한 점이나 일정 관련 요청을 남겨 주세요">${E(D.내신청?.메모||'')}</textarea>
+  <a class="kko" href="https://pf.kakao.com/_xeqibn/chat" target="_blank" rel="noopener"><span>궁금한 점은 카카오톡 채널로 편하게 물어봐 주세요</span><b>채팅 열기</b></a>
   <div class="err" id="err"></div><div id="saved"></div></div>`}
 
 function render(){
@@ -175,10 +188,10 @@ $('#mdX').onclick=closeMd;$('#md').onclick=e=>{if(e.target.id==='md')closeMd()};
 $('#go').onclick=async()=>{const b=$('#go'),items=[...SEL];
   if(!items.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='안 듣는 걸로 저장?';return}
   b.disabled=true;$('#err').textContent='';
-  const r=await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:$('#memo').value});
+  const r=await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:D.내신청?.메모||''});
   b.disabled=false;
   if(r.error||r.data?.오류){$('#err').textContent=(r.data&&r.data.오류)||'저장하지 못했어요. 다시 눌러 주세요.';return}
-  D.내신청={과목:items,메모:$('#memo').value,수정일:r.data.수정일};saved();cta();toast(items.length?'신청했어요':'저장했어요')};
+  D.내신청={과목:items,메모:D.내신청?.메모||'',수정일:r.data.수정일};saved();cta();toast(items.length?'신청했어요':'저장했어요')};
 load();
 }
 </script>
