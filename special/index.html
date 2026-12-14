@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>겨울방학 특강 신청</title>
+<title>겨울방학 수업·특강 안내</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>/* ── UI 키트 (00_대시보드/_ui) ── */
@@ -213,10 +213,17 @@ label.l{display:block;font-size:14px;color:var(--u-muted);margin:18px 2px 6px}
 .done{background:var(--u-ok-soft);color:var(--u-ok);border-radius:var(--u-r-md);padding:12px 14px;font-size:14.5px;margin:14px 0 0;line-height:1.5}
 .err{color:var(--u-bad);font-size:14px;min-height:20px;margin-top:10px}
 .u-btn.block{margin-top:16px;height:52px;font-size:17px}
+.hi{font-size:15.5px;line-height:1.65;color:var(--u-text-2);margin:0 0 6px}
+.sec{margin-top:26px}.sec h2{font-size:18px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:'';width:4px;height:18px;border-radius:2px;background:var(--u-accent)}
+.sec ul{margin:0;padding:0;list-style:none}.sec li{position:relative;padding:0 0 8px 14px;font-size:15px;line-height:1.6;color:var(--u-text-2)}
+.sec li::before{content:'';position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--u-muted)}
+.pick{font-size:14px;color:var(--u-muted);margin:16px 2px 10px}
+.opt .ref{margin:8px 0 0 36px;font-size:13.5px;color:var(--u-accent)}
 </style></head><body class="u">
 <div class="wrap">
   <div class="brand"><i></i><i></i>수학은유강</div>
-  <div id="app"><h1>겨울방학 특강 신청</h1><div class="who">불러오는 중…</div></div>
+  <div id="app"><h1>겨울방학 수업·특강 안내</h1><div class="who">불러오는 중…</div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
 <script>/* ── UI 키트 (00_대시보드/_ui/kit.js) ── */
@@ -327,12 +334,15 @@ async function load(){
   if(!r.data)return msg('신청 대상이 아니에요','링크가 맞는지 확인해 주시거나 선생님께 문의해 주세요.');
   D=r.data;render()}
 function render(){const mine=new Set(D.내신청?.과목||[]),closed=D.닫힘;
-  $('#app').innerHTML=`<h1>${E(D.제목)}</h1><div class="who">${E(D.이름)} · ${E(D.반)}${D.마감?` · 마감 ${E(fmt(D.마감))}`:''}</div>
-  <div class="note">듣고 싶은 특강을 모두 골라 주세요. 정규 수업과 함께 들을 수 있어요.${closed?'':' 마감 전까지는 언제든 바꿀 수 있어요.'}</div>
-  ${D.과목.map(o=>`<label class="opt${mine.has(o.key)?' on':''}"><div class="top"><input type="checkbox" value="${E(o.key)}"${mine.has(o.key)?' checked':''}${closed?' disabled':''}><b>${E(o.이름)}</b></div>
-    <dl><dt>시간</dt><dd>${E(o.요일시간)}</dd><dt>기간</dt><dd>${E(o.기간)}</dd><dt>횟수</dt><dd>${E(o.횟수)}</dd><dt>내용</dt><dd>${E(o.내용)}</dd></dl></label>`).join('')}
+  const card=o=>`<label class="opt${mine.has(o.key)?' on':''}"><div class="top"><input type="checkbox" value="${E(o.key)}"${mine.has(o.key)?' checked':''}${closed?' disabled':''}><b>${E(o.이름)}</b></div>
+    <dl><dt>시간</dt><dd>${E(o.요일시간)}</dd><dt>기간</dt><dd>${E(o.기간)}</dd><dt>횟수</dt><dd>${E(o.횟수)}</dd><dt>내용</dt><dd>${E(o.내용)}</dd></dl>${o.참고?`<div class="ref">${E(o.참고)}</div>`:''}</label>`;
+  const secs=(D.안내||[]).filter(x=>!x.반||x.반.includes(D.반));let cardsShown=false;
+  const body=secs.map(x=>{let h=`<div class="sec"><h2>${E(x.제목)}</h2><ul>${(x.줄||[]).map(l=>`<li>${E(l)}</li>`).join('')}</ul>`;
+    if(x.특강){cardsShown=true;h+=`<div class="pick">${closed?'신청한 특강':'듣고 싶은 특강을 모두 골라 주세요'}${D.마감?` · 마감 ${E(fmt(D.마감))}`:''}</div>${D.과목.map(card).join('')}`}return h+'</div>'}).join('');
+  $('#app').innerHTML=`<h1>${E(D.제목)}</h1><div class="who">${E(D.이름)} · ${E(D.반)}</div>${D.인사?`<p class="hi">${E(D.인사)}</p>`:''}${body}
+  ${cardsShown?'':`<div class="sec"><h2>특강 신청</h2>${D.과목.map(card).join('')}</div>`}
   <label class="l" for="memo">문의·요청 (선택)</label><textarea id="memo" maxlength="500"${closed?' disabled':''} placeholder="궁금한 점이나 일정 관련 요청을 남겨 주세요">${E(D.내신청?.메모||'')}</textarea>
-  ${closed?'<div class="done" style="background:var(--u-surface-2);color:var(--u-muted)">신청이 마감됐어요. 변경은 선생님께 문의해 주세요.</div>':`<button class="u-btn pri block" id="go">${D.내신청?'신청 내용 저장':'신청하기'}</button>`}
+  ${closed?'<div class="done" style="background:var(--u-surface-2);color:var(--u-muted)">신청이 마감됐어요. 변경은 선생님께 문의해 주세요.</div>':`<button class="u-btn pri block" id="go">${D.내신청?'신청 내용 저장':'특강 신청하기'}</button><div class="note" style="margin-top:8px;text-align:center">마감 전까지는 언제든 다시 들어와 바꿀 수 있어요.</div>`}
   <div class="err" id="err"></div>
   ${D.내신청?`<div class="done">${D.내신청.과목.length?'신청: '+E(D.과목.filter(o=>D.내신청.과목.includes(o.key)).map(o=>o.이름).join(', ')):'특강을 듣지 않는 것으로 저장됐어요'} · ${E(fmt(D.내신청.수정일))} 저장</div>`:''}`;
   document.querySelectorAll('.opt input').forEach(i=>i.onchange=()=>i.closest('.opt').classList.toggle('on',i.checked));
