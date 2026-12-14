@@ -1724,9 +1724,10 @@ const EXM_SV = [{ key: 'ex26m2_s', y: '2026', sem: '2', kind: '중간' }, { key:
 let EXM = { k: null, ban: '*' };
 
 async function viewExam(id) {
-  const [stu, se, meta, sv] = await Promise.all([students(),
+  const [stu, se, meta, sv, cm] = await Promise.all([students(),
     all(() => sb.from('school_exam').select('*')), all(() => sb.from('exam_meta').select('*')),
-    soft(sb.from('survey_response').select('설문키,"학생ID",반,답').in('설문키', EXM_SV.map(x => x.key)).limit(5000))]);
+    soft(sb.from('survey_response').select('설문키,"학생ID",반,답').in('설문키', EXM_SV.map(x => x.key)).limit(5000)),
+    soft(sb.from('admin_plan').select('data').eq('key', 'comment').maybeSingle())]);
   if (!alive(id)) return;
   const byName = {}; stu.forEach(s => byName[s.이름] = s);
   const ex = {}, key = (y, s, k) => `${y}-${s}-${k === '중간' ? 0 : 1}`;
@@ -1738,13 +1739,30 @@ async function viewExam(id) {
     const gg = grade(sc, r.학교, String(r.학년 || '').replace(/\D/g, ''), r.시행년, r.학기, r.시험구분);
     get(r.시행년, r.학기, r.시험구분, '성적표').rows[nm] = { nm, sid: s && s.학생ID, ban: s ? s.ban : (r.반 || ''), sch: r.학교 || '', sc, g: real ? Math.round(+real) : gg.g, gsrc: real ? '실측' : '추정', gap: gg.gap };
   });
+  /* (1214 유강) 시험 후 코멘트 페이지(admin_plan key=comment)의 가채점 — 성적표 나오기 전 점수가 제일 많이 모이는 곳.
+     세트 id 앞머리 ex26f2 = 2026 · 2학기 · 기말(f)/중간(m). 성적표 행이 있으면 성적표가 정본. 숫자 없으면 '확인'. */
+  ((cm && cm.data && cm.data.sets) || []).forEach(set => {
+    const m = String(set.id || '').match(/^ex(\d\d)([fm])(\d)/); if (!m) return;
+    const y = '20' + m[1], sem = m[3], kind = m[2] === 'f' ? '기말' : '중간', X = get(y, sem, kind, '코멘트 가채점');
+    (set.students || []).forEach(c => {
+      const nm = String(c.name || '').trim(); if (!nm || set.skip || c.skip) return;
+      if (X.rows[nm] && !X.rows[nm].svOnly && !X.rows[nm].cmt) return;   // 성적표 정본
+      const raw = String(c.score || '').trim(), s = byName[nm] || {};
+      const hit = raw.match(/(?:가채점|본인)[^\d(]*?(\d{2,3}(?:\.\d+)?)/) || raw.match(/\((?:[^)\d]*?)(\d{2,3}(?:\.\d+)?)/);
+      const sc = hit && +hit[1] <= 100 ? +hit[1] : null, approx = /약|~|안팎|\+/.test(raw);
+      const gg = grade(sc, s.학교, String(s.학년 || '').replace(/\D/g, ''), y, sem, kind);
+      X.rows[nm] = { nm, sid: s.학생ID, ban: s.ban || c.ban || '', sch: s.학교 || '', sc, g: gg.g, gsrc: '추정', gap: gg.gap, cmt: true, approx, raw, chk: sc == null && raw ? raw : '' };
+    });
+  });
   EXM_SV.forEach(S => {
     const X = get(S.y, S.sem, S.kind, '시험 후 설문');
     (sv || []).filter(r => r.설문키 === S.key).forEach(r => {
       const a = r.답 || {}, s = stu.find(x => x.학생ID === r.학생ID) || {}, nm = s.이름 || String(r.학생ID || '').split('_')[0];
       let sc = num(a.점수); if (sc == null && a.점수대 === '100점') sc = 100; const bad = sc != null && (sc > 100 || sc < 0) ? String(a.점수) : ''; if (bad) sc = null;
-      const extra = { guess: a.찍음 || '', miss: [].concat(a.놓친이유 || []).join(', '), sat: a.만족 || '', chg: a.변화 || '' };
-      if (X.rows[nm]) { Object.assign(X.rows[nm], extra); return; }   // 성적표 점수가 정본 — 설문은 곁가지만
+      const extra = { guess: a.찍음 || '', miss: [].concat(a.놓친이유 || []).join(', '), sat: a.만족 || '', chg: a.변화 || '', band: sc == null && a.점수대 ? String(a.점수대) : '' };
+      if (X.rows[nm]) { const R = X.rows[nm];   // 성적표 · 코멘트 점수가 먼저 — 설문은 곁가지만(코멘트에 숫자가 없을 때만 설문 점수로 채움)
+        if (R.cmt && R.sc == null && sc != null) { const gg = grade(sc, s.학교, String(s.학년 || '').replace(/\D/g, ''), S.y, S.sem, S.kind); Object.assign(R, { sc, g: gg.g, gap: gg.gap, cmt: false, svOnly: true, chk: '' }); }
+        Object.assign(R, extra, R.sc != null ? { band: '' } : {}); return; }
       const gg = grade(sc, s.학교, String(s.학년 || '').replace(/\D/g, ''), S.y, S.sem, S.kind);
       X.rows[nm] = { nm, sid: r.학생ID, ban: s.ban || r.반 || '', sch: s.학교 || '', sc, bad, g: gg.g, gsrc: '추정', gap: gg.gap, svOnly: true, ...extra };
     });
@@ -1757,17 +1775,18 @@ async function viewExam(id) {
   const e = list.find(x => x.k === EXM.k), allR = Object.values(e.rows), bans = [...new Set(allR.map(r => r.ban).filter(b => /^고\d/.test(b)))].sort();
   const rows = allR.filter(r => EXM.ban === '*' || r.ban === EXM.ban), got = rows.filter(r => !r.none), nums = got.filter(r => r.sc != null).map(r => r.sc);
   const hasSv = allR.some(r => r.guess || r.miss || r.sat);
-  let h = head('내신', `출처 · ${E(e.src)} · 등급컷은 예상 추정치${got.some(r => r.svOnly) ? ' · * = 성적표에 없어 설문 가채점' : ''}`);
+  const srcs = [...new Set(got.map(r => r.cmt ? '코멘트 가채점' : r.svOnly ? '시험 후 설문' : '성적표'))];
+  let h = head('내신', `출처 · ${E(srcs.join(' + ') || e.src)} · 등급컷은 예상 추정치${got.some(r => r.cmt) ? ' · † = 시험 후 코멘트 가채점(성적표 나오면 덮임)' : ''}${got.some(r => r.svOnly) ? ' · * = 설문에 학생이 적은 점수' : ''}`);
   h += `<div class="pick"><div class="row">${list.map(x => `<button class="u-btn sm${x.k === EXM.k ? ' pri' : ''}" data-ek="${x.k}">${E(x.label)}</button>`).join('')}</div>`
     + `<div class="row"><button class="u-btn sm${EXM.ban === '*' ? ' pri' : ' ghost'}" data-eb="*">반 전체</button>${bans.map(b => `<button class="u-btn sm${EXM.ban === b ? ' pri' : ' ghost'}" data-eb="${E(b)}">${E(b)}</button>`).join('')}</div></div>`;
-  h += '<div class="u-kpis">' + kpi(`${got.length}/${rows.length}`, e.src === '시험 후 설문' ? '응답' : '기록') + kpi(nums.length ? r1(avg(nums)) : null, '평균')
+  h += '<div class="u-kpis">' + kpi(`${got.length}/${rows.length}`, srcs.includes('성적표') && srcs.length === 1 ? '기록' : '파악') + kpi(nums.length ? r1(avg(nums)) : null, '평균')
     + kpi(got.filter(r => r.sc != null && r.prev != null && r.sc > r.prev).length, '지난 시험보다 오름', 'ok') + kpi(got.filter(r => r.sc != null && r.prev != null && r.sc < r.prev).length, '내림', 'bad')
     + kpi(got.filter(r => r.g === 1).length, '1등급권') + '</div>';
   const dlt = r => r.sc != null && r.prev != null ? r1(r.sc - r.prev) : null;
   h += table('exm', [
     { h: '학생', l: 1, v: r => r.nm, f: r => r.sid ? stuLink(r.sid, r.nm) : `<b>${E(r.nm)}</b>` },
     { h: '반', v: r => r.ban }, { h: '학교', v: r => r.sch, f: r => `<span class="mini">${E(r.sch || '')}</span>` },
-    { h: '점수', num: 1, v: r => r.sc, f: r => r.none ? tag('', '미응답') : r.sc != null ? `<b>${r.sc}</b>${r.svOnly ? '<span class="u-muted">*</span>' : ''}` : r.bad ? tag('warn', '확인 ' + r.bad, '설문에 적은 값 — 오타로 보여 통계에서 뺌') : dash },
+    { h: '점수', num: 1, v: r => r.sc, f: r => r.none ? tag('', '미응답') : r.sc != null ? `<b title="${E(r.raw || '')}">${r.approx ? '≈' : ''}${r.sc}</b>${r.cmt ? '<span class="u-muted">†</span>' : r.svOnly ? '<span class="u-muted">*</span>' : ''}` : r.bad ? tag('warn', '확인 ' + r.bad, '설문에 적은 값 — 오타로 보여 통계에서 뺌') : r.band ? `<span class="mini" title="설문 점수대 — 평균에서 뺌">${E(r.band)}</span>` : r.chk ? tag('warn', '확인', r.chk) : dash },
     { h: '등급', num: 1, v: r => r.g == null ? null : -r.g, f: r => r.g != null ? tag(r.g <= 1 ? 'ok' : r.g <= 3 ? 'accent' : 'warn', `${r.g}등급 ${r.gsrc}`) : dash },
     { h: '1등급컷 대비', num: 1, v: r => r.gap, f: r => r.gap == null ? dash : `<span class="${r.gap >= 0 ? 'u-ok' : 'u-bad'}">${r.gap >= 0 ? '+' : ''}${r.gap}</span>` },
     { h: '지난 시험', num: 1, v: r => r.prev, f: r => r.prev == null ? dash : String(r.prev) },
