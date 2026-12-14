@@ -103,7 +103,7 @@ h2{font-size:22px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;font-wei
 .btn{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;height:40px;font-size:14px;font-weight:600;white-space:nowrap}
 .btn:focus-visible,.sp input:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .hol{font-size:13px;color:var(--sub);text-align:center}
-.sp .cnt{margin-left:auto;text-align:right;white-space:nowrap}.sp .cnt b{font-size:20px;color:var(--rd);font-weight:700}.sp .cnt small{display:block;font-size:11.5px;color:var(--mute)}
+.sp .cnt{margin-left:auto;text-align:right;white-space:nowrap}.sp .cnt b{font-size:20px;color:var(--rd);font-weight:700}.sp .cnt small{display:block;font-size:11.5px;color:var(--mute)}.sp .cnt .hr2{display:block;font-size:13px;font-weight:700;color:var(--ink)}.sp .hh{color:var(--rd);font-size:15px;font-weight:800}
 .buy{width:100%;height:52px;border:0;border-radius:4px;background:var(--red);color:#fff;font:inherit;font-size:16.5px;font-weight:700;cursor:pointer;margin-top:2px}
 .note-t{display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 14px;background:var(--navy2);border:1px solid var(--nl);border-radius:6px;text-decoration:none;color:var(--navy);font-size:14px}.note-t b{flex:none}.note-t span{margin-left:auto;font-size:12.5px;white-space:nowrap}
 .dv{display:flex;align-items:center;gap:12px;margin:44px 0 -14px;color:var(--mute);font-size:12.5px;font-weight:700}.dv::before,.dv::after{content:'';flex:1;border-top:1px solid var(--line)}
@@ -191,8 +191,8 @@ function regHTML(){const T=D.반==='고1T',me=D.반.slice(-1);
 
 /* ④ 위: 신청(상품 고르듯) · 아래: 상세 정보 */
 function applyHTML(){const card=o=>{const on=SEL.has(o.key),dis=D.닫힘?' disabled':'';
-  return `<div class="sp${on?' on':''}" data-k="${E(o.key)}"><label class="hd"><input type="checkbox" value="${E(o.key)}"${on?' checked':''}${dis} aria-label="${E(o.이름)} 특강 신청"><div style="flex:1"><span class="tag">${o.key==='l4'?'1학기 과목':'2학기 과목'}</span><h3>${E(o.이름)} 특강</h3><div class="sub">${E(o.부제||'')}</div></div><div class="cnt"><b class="num">${o.횟수}회</b><small>${E(o.수강료||'')}</small></div></label>
-   <div class="meta"><div><small>요일·시간</small><b class="num">${E(o.요일시간).split(' · ').join('<br>')}</b></div><div><small>기간</small><b class="num">${E(o.기간)}</b></div><div><small>횟수</small><b>${E(o.주)}</b></div></div>
+  return `<div class="sp${on?' on':''}" data-k="${E(o.key)}"><label class="hd"><input type="checkbox" value="${E(o.key)}"${on?' checked':''}${dis} aria-label="${E(o.이름)} 특강 신청"><div style="flex:1"><span class="tag">${o.key==='l4'?'1학기 과목':'2학기 과목'}</span><h3>${E(o.이름)} 특강</h3><div class="sub">${E(o.부제||'')}</div></div><div class="cnt"><b class="num">${o.횟수}회</b><span class="hr2 num">총 ${o.횟수*(o.시간||0)}시간</span><small>${E(o.수강료||'')}</small></div></label>
+   <div class="meta"><div><small>요일·시간</small><b class="num">${E(o.요일시간).split(' · ').join('<br>')}</b></div><div><small>기간</small><b class="num">${E(o.기간)}</b></div><div><small>수업</small><b>${E(o.주)} · 회당 <span class="hh num">${o.시간}시간</span></b></div></div>
    <div class="ft"><span class="ref">${E(o.참고||'')}</span><button class="btn" data-cur="${E(o.key)}">커리큘럼</button></div></div>`};
  const order=[...D.과목].sort((a,b)=>(a.key==='l4'?0:1)-(b.key==='l4'?0:1));
  return `<div class="sec" style="margin-top:22px"><div class="kick r">방학 특강 신청 · 선택 수강</div>
