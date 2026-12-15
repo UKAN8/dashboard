@@ -2515,11 +2515,17 @@ function bookCard(d){
 function drillCard(d){
   const bn=String(d.학생.반||'').trim();
   if(!(QP.get('drill')==='1'||/^예비/.test(bn))) return '';
-  const tk=QP.get('t')||d.토큰||'';
-  const on=Date.now()>=new Date('2026-12-01T20:00:00+09:00').getTime();
-  return `<a class="card" href="/dashboard/drill/?t=${encodeURIComponent(tk)}" style="display:block;text-decoration:none;color:inherit;border-color:rgba(234,144,144,.45);background:rgba(234,144,144,.07)">`
-    +`<div class="row"><span class="t"><b>곱셈공식 트레이닝</b><span class="dim"> 수업 도구</span></span><span class="n mid" style="font-weight:600;color:#EA9090">${on?'시작 →':'오늘 20시 열림'}</span></div>`
-    +`<div class="dim" style="font-size:13px;margin-top:4px">수업한 공식을 폰으로 빠르게 외워요 · 연속 3번 맞히면 완성</div></a>`;
+  const tk=QP.get('t')||d.토큰||'', now=Date.now(), day=864e5;
+  // (1215) 단원마다 한 줄, 최근 단원이 위. 여는 시각 전이면 하루 전부터 '열림' 안내만. 새 단원은 여기 한 줄 추가
+  const L=[['g03','인수분해 트레이닝','공식부터 삼차식까지','2026-12-15T20:00:00+09:00'],
+           ['g02','항등식 · 나머지정리 트레이닝','계수비교 · 나머지정리 · 조립제법 칸 채우기','2026-12-08T20:00:00+09:00'],
+           ['g01','곱셈공식 트레이닝','전개 · 공식 고르기','2026-12-01T20:00:00+09:00']].filter(x=>now>=new Date(x[3]).getTime()-day);
+  if(!L.length) return '';
+  return `<div class="card" style="border-color:rgba(234,144,144,.45);background:rgba(234,144,144,.07)"><div class="dim" style="font-size:13px;margin-bottom:2px">수업 도구 · 수업한 만큼만 열려요</div>`
+    +L.map(([u,n,t,o],i)=>{ const k=new Date(new Date(o).getTime()+9*36e5), on=now>=new Date(o).getTime();
+      return `<a href="/dashboard/drill/?t=${encodeURIComponent(tk)}&u=${u}" style="display:block;text-decoration:none;color:inherit;padding:9px 0 ${i===L.length-1?0:9}px;${i?'border-top:1px solid rgba(237,237,237,.08)':''}">`
+        +`<div class="row"><span class="t"><b>${n}</b></span><span class="n mid" style="font-weight:600;color:#EA9090">${on?'시작 →':`${k.getUTCMonth()+1}/${k.getUTCDate()} ${k.getUTCHours()}시 열림`}</span></div>`
+        +`<div class="dim" style="font-size:13px;margin-top:2px">${t}</div></a>`; }).join('')+`</div>`;
 }
 function renderFinal(d,parts){
   const ban=String(d.학생.반||'').trim(), c=finalCfg(ban), today=todayOf(d);
