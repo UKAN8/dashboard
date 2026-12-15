@@ -502,11 +502,11 @@ function moneyRow(L){const r=document.querySelector(`#v-money [data-row="${CSS.e
 let AP=null;
 async function vApply(){const box=$('#v-apply');if(LOCAL){box.innerHTML='<div class="u-empty">신청 현황은 대시보드에서 볼 수 있어요.</div>';return}
   box.innerHTML='<div class="u-empty">불러오는 중…</div>';
-  const [a,c,s]=await Promise.all([sb.from('special_apply').select('"학생ID",과목,메모,수정일').eq('시즌',PLAN),sb.from('special_apply_config').select('과목,대상학년,마감').eq('시즌',PLAN).maybeSingle(),sb.from('students').select('"학생ID",이름,학년,반,학교').eq('상태','재원')]);
+  const [a,c,s]=await Promise.all([sb.from('special_apply').select('"학생ID",시즌,과목,메모,수정일').like('시즌',PLAN+'%'),sb.from('special_apply_config').select('시즌,과목,대상학년,마감').like('시즌',PLAN+'%'),sb.from('students').select('"학생ID",이름,학년,반,학교').eq('상태','재원')]);
   if(a.error||c.error||s.error){box.innerHTML=`<div class="u-empty">불러오지 못했어요 — ${E((a.error||c.error||s.error).message)}</div>`;return}
-  const cfg=c.data||{과목:[]},opts=cfg.과목||[],nm=k=>(opts.find(o=>o.key===k)||{}).이름||k;
+  const cfgs=c.data||[],opts=[];cfgs.forEach(x=>(x.과목||[]).forEach(o=>{if(!opts.some(y=>y.key===o.key))opts.push(o)}));const grades=cfgs.map(x=>x.대상학년),cfg={대상학년:grades.join('·'),마감:null},nm=k=>(opts.find(o=>o.key===k)||{}).이름||k;
   const stu=Object.fromEntries((s.data||[]).map(x=>[x.학생ID,x])),rows=(a.data||[]).map(r=>({...r,s:stu[r.학생ID]||{이름:String(r.학생ID).split('_')[0]}}));
-  const done=new Set(rows.map(r=>r.학생ID)),left=(s.data||[]).filter(x=>x.학년===cfg.대상학년&&!done.has(x.학생ID));
+  const done=new Set(rows.map(r=>r.학생ID)),left=(s.data||[]).filter(x=>grades.includes(x.학년)&&!done.has(x.학생ID));
   AP={opts,cnt:Object.fromEntries(opts.map(o=>[o.key,rows.filter(r=>r.과목.includes(o.key)).length]))};
   const kp=`<div class="u-kpis">${opts.map(o=>`<div class="u-kpi"><b>${AP.cnt[o.key]}</b><span>${E(o.이름)}</span></div>`).join('')}<div class="u-kpi"><b>${rows.length}</b><span>응답</span></div><div class="u-kpi"><b>${left.length}</b><span>미응답 (${E(cfg.대상학년||'')})</span></div></div>`;
   const t=U.table('ap',[{h:'이름',l:1,v:r=>r.s.이름},{h:'반',v:r=>(r.s.학년||'')+(r.s.반||'')},{h:'학교',v:r=>r.s.학교||''},
