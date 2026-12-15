@@ -988,7 +988,7 @@ function drawHome() {
   let h = `<div class="u-head"><div><h1>오늘 ${md(T)} (${dow})</h1><div class="sub">처리할 것이 위에, 오늘 수업 반이 아래 · ${E(U.fmt(H.at))} 기준 · 1분마다 새로 읽음</div></div><span class="sp"></span>`
     // (1119 유강 "맞음") 매일 여는 화면 4개 바로가기 — 원장만(콘솔·출결은 유강이 직접)
     + (ROLE === 'admin' ? [['class/input', '수업 입력'], ['class/result', '수업 결과'], ['class/core', 'CORE'], ['class/rv', '리뷰테스트'], ['exam/mock', '모의테스트']].map(([g, t]) => `<button class="u-btn sm" data-go="${g}">${t}</button>`).join('') : '')
-    + `<button class="u-btn sm" id="pp" title="과제 안 해 온 학생 — 사유 받고 다음 수업 마감으로 (리포트: 다음 시간으로 마감 연기)">마감 연기</button> <button class="u-btn sm" id="pz" title="시험기간 학교·반·학생 — 결석·과제 알림·보완 클리닉·자료 제작 끄기">시험기간 멈춤</button>`   // (1207 v114)
+    + `<button class="u-btn sm" id="pp" title="과제 안 해 온 학생 — 사유 받고 다음 수업 마감으로 (리포트: 다음 시간으로 마감 연기)">마감 연기</button> <button class="u-btn sm" id="pz" title="시험기간·개인 사정(면접·여행 등) — 학교·반·학생 단위로 결석·과제 알림·보완 클리닉·자료 제작 끄기">알림·과제 멈춤</button>`   // (1207 v114)
     + `<button class="u-btn sm ghost" id="rl">새로고침</button></div>`;
   h += '<div class="cards">' + ks.map(([k, t, tip]) => { const n = cnt(k), o = oldest(k);
     return `<button class="cardk${n ? '' : ' zero'}${o && ageH(o) > 24 ? ' old' : ''}${FILTER === k ? ' on' : ''}" data-f="${k}" title="${E(tip)}"><b>${n}</b><span>${E(t)}</span><small>${o ? '가장 오래된 것 ' + ageTxt(o) + ' 전' : '없음'}</small></button>`; }).join('')
@@ -1080,7 +1080,7 @@ async function postponeModal(sid) {
 }
 
 /* ═══ src/13_pause.js ═══ */
-/* ── 시험기간 멈춤 (1208 유강 v118) ──
+/* ── 알림·과제 멈춤 (1208 유강 v118 '시험기간 멈춤' → 1215 이름 바꿈: 개인 사정에도 씀) ──
    "내신일정 시작된 학교는 결석이랑 과제 알림 등 다 꺼야해 자료 제작도 온오프 기능있어야할 듯. 클리닉 쪽도"
    표 auto_pause — 학교 기간(자동) · 반 · 학생 스위치. 칸 넷: 결석(결석 알림·결석 보강 예약) · 과제알림(마감 알림톡·리포트 이행)
    · 보완(과제 보완 클리닉 — 잡힌 예약은 면제) · 제작(커스텀 트레이닝 자동 제작). 학생 '예외 켬' = 학교·반이 꺼도 그 학생만 켠다.
@@ -1109,15 +1109,15 @@ async function pauseModal(pre) {
     .map(s => `<option value="학생|${E(s.학생ID)}"${pre === s.학생ID ? ' selected' : ''}>${E(s.이름)} (${E(s.학교 || '')})</option>`).join('') + '</optgroup>').join('');
   const opts = '<option value="">고르기</option><optgroup label="학교">' + schools.map(k => `<option value="학교|${E(k)}">${E(k)}</option>`).join('') + '</optgroup>'
     + '<optgroup label="반">' + bans.map(b => `<option value="반|${E(b)}">${E(b)}</option>`).join('') + '</optgroup>' + sOpts;
-  const m = modal({ title: '시험기간 멈춤 — 결석·과제 알림·보완 클리닉·자료 제작', ok: '추가', wide: 1,
+  const m = modal({ title: '알림·과제 멈춤 — 결석·과제 알림·보완 클리닉·자료 제작', ok: '추가', wide: 1,
     body: list + nowH + '<div class="u-section-title" style="margin-top:14px">스위치 추가</div><div class="u-form">'
       + U.field('대상 (학교·반·학생)', `<select id="pzt">${opts}</select>`)
       + U.field('시작', `<input type="date" id="pzs" value="${today()}">`)
       + U.field('끝 (비우면 끌 때까지)', '<input type="date" id="pze">')
       + U.field('끌 것', PZ_K.map(([k, l]) => `<label style="margin-right:10px"><input type="checkbox" id="pzk_${k}" checked> ${E(l)}</label>`).join(''), 1)
       + U.field('학생 예외', '<label><input type="checkbox" id="pzon"> 이 학생만 위 칸을 다시 켬 (학교·반이 꺼도)</label>', 1)
-      + U.field('사유', '<input type="text" id="pzw" placeholder="예: 기말 시험기간 / 해외여행">', 1) + '</div>',
-    hint: '학교 기간은 시험일정 기준으로 넣어 뒀어요(시험 시작 전날 ~ 12/20, 12/21 개강부터 다시 켜짐). 꺼진 칸: 결석 = 결석 알림·결석 보강 예약 · 과제 알림 = 마감 알림톡·리포트 이행(「시험기간 — 과제 검사 쉼」) · 보완 클리닉 = 새 예약 안 잡힘, 잡힌 예약은 5분 안에 면제(문자 없음) · 자료 제작 = 커스텀 트레이닝 자동 제작 안 함(조교·학생이 직접 만드는 건 그대로).',
+      + U.field('사유', '<input type="text" id="pzw" placeholder="예: 용인외대부고 면접 (학생 단위는 학부모 리포트에 그대로 보여요)">', 1) + '</div>',
+    hint: '학교 기간은 시험일정 기준으로 넣어 뒀어요(시험 시작 전날 ~ 12/20, 12/21 개강부터 다시 켜짐). 꺼진 칸: 결석 = 결석 알림·결석 보강 예약 · 과제 알림 = 마감 알림톡·리포트 이행(학교·반은 「시험기간 — 과제 검사 쉼」, 학생은 「사유 — 과제 검사 쉼」. 수업은 듣고 과제만 보류면 결석 칸은 빼세요) · 보완 클리닉 = 새 예약 안 잡힘, 잡힌 예약은 5분 안에 면제(문자 없음) · 자료 제작 = 커스텀 트레이닝 자동 제작 안 함(조교·학생이 직접 만드는 건 그대로).',
     onOk: async ($, err) => {
       const v = $('pzt').value; if (!v) { err('대상을 골라 주세요'); return false; }
       const [범위, 대상] = [v.slice(0, v.indexOf('|')), v.slice(v.indexOf('|') + 1)];
@@ -1649,7 +1649,7 @@ async function viewMock(id, keep) {
    · 회차 = mock_exam 한 줄(반 칸 = 회차 이름표, 예: 고1태성 · 응시자 = 학생ID 목록). 명단 학생 포털에만 답 입력 카드·기록 탭이 뜬다.
    · 시험지 = mock_paper(09_문제은행/v2/mock_paper.py --sql 이 채움). 회차는 만들 때 문항을 복사해 둔다.
    · 열기·닫기 = staff_mock_gate(옛 모의와 같은 함수, 2일) · 결과 = 「모의테스트」 탭에서 이 이름표 반으로.
-   · 개별과제 = 학생 진짜 반 규칙(고1T 2배 등)으로. '시험기간 멈춤 무시'를 켜면 auto_pause(제작)여도 바로 만든다.
+   · 개별과제 = 학생 진짜 반 규칙(고1T 2배 등)으로. '멈춤 무시'를 켜면 auto_pause(제작)여도 바로 만든다.
    RPC: staff_mock_papers · staff_mock_rosters · staff_mock_roster_save · staff_mock_roster_del · staff_mock_gate · auto_pause_today */
 let MS = { R: null, P: null };
 const msOn = r => { const n = Date.now(), a = r.열림 && new Date(r.열림).getTime(), z = r.닫힘 && new Date(r.닫힘).getTime(); return a && a <= n && (!z || z > n); };
@@ -1676,7 +1676,7 @@ async function viewMockSet(id) {
     { h: '시험지', l: 1, v: r => r.시험지명, f: r => `${E(String(r.시험지명).split('_')[0])} <span class="mini">${r.문항수}문항 · ${E(r.과목)}</span>` },
     { h: '응시', l: 1, v: r => (r.응시자 || []).length, f: r => { const ids = r.응시자 || [], done = new Set(r.제출 || []);
         return `<b>${done.size}/${ids.length}</b> <span class="mini">${ids.map(s => `<span class="${done.has(s) ? 'u-ok' : ''}" title="${E(stuOf(s).ban)}">${E(stuOf(s).이름)}</span>`).join(', ')}</span>`; } },
-    { h: '상태', l: 1, v: r => msOn(r) ? 2 : r.열림 ? 1 : 0, f: r => state(r) + (r.멈춤무시 ? ' ' + tag('', '멈춤 무시', '시험기간 멈춤이어도 개별과제 바로 제작') : '') },
+    { h: '상태', l: 1, v: r => msOn(r) ? 2 : r.열림 ? 1 : 0, f: r => state(r) + (r.멈춤무시 ? ' ' + tag('', '멈춤 무시', '알림·과제 멈춤(자료 제작)이어도 개별과제 바로 제작') : '') },
     { h: '', ns: 1, v: () => 0, f: r => `<button class="u-btn sm${msOn(r) ? '' : ' pri'}" data-msg="${E(r.반)}|${E(r.날짜)}|${msOn(r) ? 0 : 1}">${msOn(r) ? '입력 닫기' : r.열림 ? '다시 열기' : '학생 입력 열기'}</button>`
       + ` <button class="u-btn sm ghost" data-mse="${E(r.반)}|${E(r.날짜)}">고치기</button>`
       + ` <button class="u-btn sm ghost" data-msv="${E(r.반)}">결과 →</button>`
@@ -1730,7 +1730,7 @@ async function msEdit(r0) {
       + `<div id="msList" style="max-height:220px;overflow:auto;border:1px solid var(--u-line);border-radius:var(--u-r-sm);padding:6px 8px"></div>`
       + `<div class="mini" style="margin-top:8px">명단</div><div id="msSel" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px"></div>`
       + `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="msK"${r0 && r0.멈춤무시 ? ' checked' : ''}>`
-      + `<span><b>시험기간 멈춤 무시</b> — 학생이 시험기간 멈춤(자료 제작)이어도 이 회차 개별과제는 바로 만든다 <span class="mini" id="msKw"></span></span></label>`,
+      + `<span><b>멈춤 무시</b> — 학생이 알림·과제 멈춤(자료 제작)이어도 이 회차 개별과제는 바로 만든다 <span class="mini" id="msKw"></span></span></label>`,
     hint: '만든 회차는 <b>닫힌 채</b>로 생겨요 — 목록에서 [학생 입력 열기]를 눌러야 명단 학생 포털에 카드가 떠요. 개별과제는 학생의 진짜 반 규칙(고1T 2배 등)으로 만들어져요.'
       + (locked ? `<br><b>${done.size}명이 이미 답을 내서</b> 시험지·이름·날짜는 잠겼고, 낸 학생은 명단에서 뺄 수 없어요.` : ''),
     onOk: async ($, err) => {
@@ -1760,11 +1760,11 @@ async function msEdit(r0) {
   const drawSel = () => {
     $m('msCnt').textContent = SEL.size + '명';
     $m('msSel').innerHTML = [...SEL].sort((a, b) => (stuOf(a).ban + stuOf(a).이름).localeCompare(stuOf(b).ban + stuOf(b).이름, 'ko')).map(s =>
-      `<span class="u-tag${paused.has(s) ? ' warn' : ''}${gradeOk(s) ? '' : ' bad'}" title="${paused.has(s) ? '오늘 시험기간 멈춤(자료 제작)' : ''}${gradeOk(s) ? '' : ' 시험지 학년과 다른 학생'}">${E(stuOf(s).이름)} <span class="mini">${E(stuOf(s).ban)}</span>`
+      `<span class="u-tag${paused.has(s) ? ' warn' : ''}${gradeOk(s) ? '' : ' bad'}" title="${paused.has(s) ? '오늘 알림·과제 멈춤(자료 제작)' : ''}${gradeOk(s) ? '' : ' 시험지 학년과 다른 학생'}">${E(stuOf(s).이름)} <span class="mini">${E(stuOf(s).ban)}</span>`
       + (done.has(s) ? ' 🔒' : ` <a href="#" data-msx="${E(s)}" style="text-decoration:none">×</a>`) + '</span>').join('') || '<span class="mini">아직 없음</span>';
     m.sheet.querySelectorAll('[data-msx]').forEach(a => a.onclick = ev => { ev.preventDefault(); unpick(a.dataset.msx); drawAll(); });
     const np = [...SEL].filter(s => paused.has(s)).length;
-    $m('msKw').innerHTML = np ? `<b class="u-bad">· 지금 명단 중 ${np}명이 시험기간 멈춤 — 안 켜면 그 학생 개별과제는 '멈춤'으로 들어가요</b>` : '';
+    $m('msKw').innerHTML = np ? `<b class="u-bad">· 지금 명단 중 ${np}명이 알림·과제 멈춤 — 안 켜면 그 학생 개별과제는 '멈춤'으로 들어가요</b>` : '';
   };
   const vis = () => { const fs = $m('msFs').value, fb = $m('msFb').value, q = $m('msFq').value.trim();
     return stu.filter(s => (!fs || s.학교 === fs) && (!fb || s.ban === fb) && (!q || s.이름.includes(q))); };
