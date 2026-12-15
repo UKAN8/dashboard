@@ -197,7 +197,7 @@ function spHTML(){
   <h4>수업은 이렇게 진행됩니다</h4><ul>${(o.진행||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ul>
   <div class="act"><button class="btn" data-cur="${E(o.key)}">${o.횟수}회차 커리큘럼 보기</button></div></div>`;
  const rows=L=>L.map((x,i)=>{const t=/테스트|점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+1}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join('');
- const alg=isT()?rows(ALG.T)+'<div class="ph">12/30부터 평일 S·A반과 같은 진도</div>'+ALG.SA.slice(3).map((x,i)=>{const t=/점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+3}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join(''):rows(ALG.SA);
+ const alg=isT()?'<div class="ph">12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</div>'+rows(ALG.T)+'<div class="ph">12/30부터 평일 S·A반과 같은 진도</div>'+ALG.SA.slice(3).map((x,i)=>{const t=/점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+3}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join(''):rows(ALG.SA);
  return `<section id="sp"><div class="w"><div class="eb">특강 소개</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
   <div class="sps">${order().map(card).join('')}</div>
   <details class="all"><summary>전체 진도표 펼치기 (정규 대수 · 특강 2개)</summary><div class="cols">
