@@ -163,7 +163,7 @@ function heroHTML(){const T=isT();
 function planHTML(){const T=isT(),b=myBan();
  const reg=T?`<div><small>정규 · 대수</small><b>12/26 시작 · 주말 → 평일</b><p>1/10까지 토 15–18 · 일 18–21<br>1/11부터 월·수·금 S반 또는 A반</p></div>`
   :`<div><small>정규 · 대수</small><b>12/21 시작 · 월·수·금</b><p>${b}반 ${b==='S'?'18:00–20:00':'20:00–22:00'} · 3월 초까지 한 주에 한 단원</p></div>`;
- const sp=order().map(o=>`<div class="opt"><small>선택 특강 · ${E(o.학기)}</small><b>${E(o.이름)}</b><p>${E(o.요일시간).split(' · ').join(' / ')} · ${o.기간.split(' ~ ')[0]} 개강</p></div>`).join('');
+ const sp=order().map(o=>`<div class="opt"><small>선택 특강 · ${E(o.학기)}</small><b>${E(o.이름)}</b><p>${E(o.요일시간).split(' · ').join(' / ')}<br>${o.기간.split(' ~ ')[0]} 개강</p></div>`).join('');
  return `<section id="plan"><div class="w"><div class="eb">${E(D.이름)} 학생의 겨울방학</div><h2>이번 겨울, 이렇게 공부해요</h2>
   <div class="plan">${reg}${sp}</div>
   ${T?`<div class="tnote"><b>T반은 1월 11일부터 평일반으로 바뀌어요</b>
