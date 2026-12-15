@@ -164,13 +164,13 @@ function heroHTML(){const T=isT();
   <div class="cta2"><a class="btn" href="#plan">수업 계획 보기</a><a class="btn a" href="#apply">특강 신청하기</a></div></div></div>`}
 
 function planHTML(){const T=isT(),b=myBan();
- const reg=T?`<div><small>정규 · 대수</small><b>12/26 시작 · 주말 → 평일</b><p>12/26(토)·12/27(일) 주말반<br>12/30부터 월·수·금 S반 또는 A반</p></div>`
+ const reg=T?`<div><small>정규 · 대수</small><b>12/26 시작 · 주말 → 평일</b><p>12/20(일) 개별 상담 및 오리엔테이션<br>12/26(토)·12/27(일) 주말반<br>12/30부터 월·수·금 S반 또는 A반</p></div>`
   :`<div><small>정규 · 대수</small><b>12/21 시작 · 월·수·금</b><p>${b}반 ${b==='S'?'18:00–20:00':'20:00–22:00'} · 3월 초까지 한 주에 한 단원</p></div>`;
  const sp=order().map(o=>`<div class="opt"><small>선택 특강 · ${E(o.학기)}</small><b>${E(o.이름)}</b><p>${E(o.요일시간).split(' · ').join(' / ')}<br>${o.기간.split(' ~ ')[0]} 개강</p></div>`).join('');
  return `<section id="plan"><div class="w"><div class="eb">${E(D.이름)} 학생의 겨울방학</div><h2>이번 겨울, 이렇게 공부해요</h2>
   <div class="plan">${reg}${sp}</div>
   ${T?`<div class="tnote"><b>T반은 12월 30일부터 평일반으로 바뀌어요</b>
-   <div class="tflow"><span>12/26·27 · 주말반</span><em>→</em><span>12/30부터 · 월·수·금 S반 18–20 또는 A반 20–22</span></div>
+   <div class="tflow"><span>12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</span><em>→</em><span>12/26·27 · 주말반</span><em>→</em><span>12/30부터 · 월·수·금 S반 18–20 또는 A반 20–22</span></div>
    <ol><li>실력에 맞춰 S반·A반 중 한 반으로 배정해요. 배정 결과는 따로 안내드려요.</li><li>평일반과 같은 진도로 대수를 이어가요. 주말 2회 동안 01~02단원을 마치고 12/30부터 평일반과 함께 들어요.</li><li>비게 되는 주말 시간에는 확률과 통계 특강이 열려요.</li></ol></div>`:''}</div></section>`}
 
 function whyHTML(){return `<section><div class="w"><div class="eb">겨울방학 특강이 필요한 이유</div><h2>1학기엔 두 과목, 여름방학은 3주 남짓</h2>
