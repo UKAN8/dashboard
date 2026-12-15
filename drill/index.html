@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>곱셈공식 트레이닝 · 수학은유강</title>
+<title>수업 도구 · 수학은유강</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -77,6 +77,29 @@ h2{font-size:15px;margin:26px 0 10px}
 .fb .f{font-size:16px;color:var(--tx)}
 .timer{font-size:28px;font-variant-numeric:tabular-nums}
 .timer.low{color:var(--no)}
+.fb .f.t{font-size:15px;line-height:1.65}.fb .f.t b{display:inline;margin:0}
+.fb .y{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);line-height:1.7}
+.fb.good{background:var(--okb)}
+.qask.lg{font-size:17px;color:var(--tx);line-height:1.7;margin:6px 0 0}
+.q2{margin-top:12px}.q2 .katex-display,.qbig .katex-display{margin:0}
+/* 조립제법 칸 */
+.syn{display:grid;gap:7px 6px;justify-content:center;align-items:center;margin:14px 0 18px;font-size:19px;font-variant-numeric:tabular-nums}
+.syn>span{text-align:center;height:46px;line-height:46px}
+.syn .sa{color:var(--acc);border-right:2px solid var(--tx2);height:100%}
+.syn .dn{color:var(--tx2)}
+.syn .ln{height:2px;background:var(--tx2);border-radius:2px}
+.cell{height:46px;padding:0;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cell.rem{border-style:dashed;border-color:var(--tx2)}
+.cell.cur{border:2px solid var(--acc);background:var(--accb)}
+.cell.ok{border-color:var(--ok);background:var(--okb)}
+.cell.no{border-color:var(--no);background:var(--nob)}
+.cell s{display:block;font-size:11px;color:var(--no)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:0 auto}
+.pad button{height:50px;border-radius:12px;border:1px solid var(--bd);background:var(--raised);font-size:19px}
+.pad button[data-p="±"]{font-size:15px}
+.pad .go{grid-column:1/-1;background:var(--acc);color:#1d0f11;border-color:transparent;font-size:16px;font-weight:600}
+button.d{width:100%;background:none;border:none;border-top:1px solid var(--bd);text-align:left}
+.fc.tx .l{font-size:15.5px}.fc.tx .r{font-size:15.5px;line-height:1.65}
 /* 결과 */
 .res .big{font-size:40px;line-height:1.1}
 .res .lb{color:var(--tx2);font-size:13px}
@@ -105,10 +128,11 @@ h2{font-size:15px;margin:26px 0 10px}
 <div id="app" style="display:none"></div>
 </main>
 <script>
-/* 수업 도구 · 곱셈공식 트레이닝 (1201 유강 "교재 외 서브 수업도구 — 곱셈공식이 외워지게, 포털에")
+/* 수업 도구 (1201 유강 "교재 외 서브 수업도구 — 곱셈공식이 외워지게, 포털에" · 1215 "항등식과 나머지정리, 인수분해 학습도구도")
  *
- * 주소: /drill/?t=<토큰>      포털(/me/) 학생 토큰 그대로 (포털 오늘 탭 카드가 연다)
- *       ?demo=1               저장 없이 미리보기 — 모든 DAY 를 연다
+ * 주소: /drill/?t=<토큰>&u=g02   u = 단원(g01 곱셈공식 · g02 항등식·나머지정리 · g03 인수분해). 없으면 g01
+ *       ?demo=1&u=g02            저장 없이 미리보기 — 모든 DAY 를 연다
+ * g01 = 공식(lhs·rhs·G 생성기), g02·g03 = 유형(front·back·cq + S 생성기, gen_*.js 를 빌드가 끼워 넣는다).
  *
  * 수업한 만큼만 열린다: DAY 마다 반별 여는 시각(BANK.open, build_drill.py 가 CORE 진도표 + 반 수업 끝 시각으로 만든다).
  * 문항은 페이지가 그때그때 만든다(숫자 랜덤). 오답 선지는 교재 '틀리기 쉬운 표현'에서 온 실수들이다.
@@ -121,7 +145,8 @@ h2{font-size:15px;margin:26px 0 10px}
  */
 const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
-const BANK={"set": "drill_g01", "unit": "01 다항식의 연산", "days": [{"day": 1, "name": "곱셈공식", "concept": "Cg01-02", "ready": true}, {"day": 2, "name": "곱셈공식의 변형", "concept": "Tg01-08", "ready": false}, {"day": 3, "name": "곱셈공식의 활용 · 다항식의 나눗셈", "concept": "Tg01-13", "ready": false}], "formulas": [{"id": "g01-F01", "day": 1, "core": true, "name": "합의 제곱", "gen": "sqP", "chip": "(a+b)^{2}", "lhs": "(a+b)^{2}", "rhs": "a^{2}+2ab+b^{2}", "sym": ["a^{2}+b^{2}", "a^{2}+ab+b^{2}", "a^{2}+2ab-b^{2}"]}, {"id": "g01-F02", "day": 1, "core": true, "name": "차의 제곱", "gen": "sqM", "chip": "(a-b)^{2}", "lhs": "(a-b)^{2}", "rhs": "a^{2}-2ab+b^{2}", "sym": ["a^{2}-b^{2}", "a^{2}-2ab-b^{2}", "a^{2}-ab+b^{2}"]}, {"id": "g01-F03", "day": 1, "core": true, "name": "합과 차의 곱", "gen": "diff", "chip": "(a+b)(a-b)", "lhs": "(a+b)(a-b)", "rhs": "a^{2}-b^{2}", "sym": ["a^{2}+b^{2}", "a^{2}-2ab+b^{2}", "a^{2}-2ab-b^{2}"], "rev": {"q": "a^{2}-b^{2}", "a": "(a+b)(a-b)", "w": ["(a-b)^{2}", "(a+b)^{2}", "(a+b)(b-a)"]}}, {"id": "g01-F04", "day": 1, "core": true, "name": "일차식의 곱 ①", "gen": "xab", "chip": "(x+a)(x+b)", "lhs": "(x+a)(x+b)", "rhs": "x^{2}+(a+b)x+ab", "sym": ["x^{2}+abx+(a+b)", "x^{2}+(a+b)x+(a+b)", "x^{2}+abx+ab"]}, {"id": "g01-F05", "day": 1, "core": true, "name": "일차식의 곱 ②", "gen": "axb", "chip": "(ax+b)(cx+d)", "lhs": "(ax+b)(cx+d)", "rhs": "acx^{2}+(ad+bc)x+bd", "sym": ["acx^{2}+(ab+cd)x+bd", "acx^{2}+(ac+bd)x+bd", "acx^{2}+adx+bd"]}, {"id": "g01-F06", "day": 1, "core": true, "name": "세 항의 합의 제곱", "gen": "tri", "chip": "(a+b+c)^{2}", "lhs": "(a+b+c)^{2}", "rhs": "a^{2}+b^{2}+c^{2}+2ab+2bc+2ca", "sym": ["a^{2}+b^{2}+c^{2}", "a^{2}+b^{2}+c^{2}+ab+bc+ca", "a^{2}+b^{2}+c^{2}+2ab+2bc"]}, {"id": "g01-F07", "day": 1, "core": true, "name": "합의 세제곱", "gen": "cubeP", "chip": "(a+b)^{3}", "lhs": "(a+b)^{3}", "rhs": "a^{3}+3a^{2}b+3ab^{2}+b^{3}", "sym": ["a^{3}+b^{3}", "a^{3}+a^{2}b+ab^{2}+b^{3}", "a^{3}+3a^{2}b+3ab^{2}-b^{3}"]}, {"id": "g01-F08", "day": 1, "core": true, "name": "차의 세제곱", "gen": "cubeM", "chip": "(a-b)^{3}", "lhs": "(a-b)^{3}", "rhs": "a^{3}-3a^{2}b+3ab^{2}-b^{3}", "sym": ["a^{3}-b^{3}", "a^{3}-3a^{2}b-3ab^{2}-b^{3}", "a^{3}+3a^{2}b-3ab^{2}-b^{3}"]}, {"id": "g01-F09", "day": 1, "core": true, "name": "세제곱의 합이 되는 곱", "gen": "sumC", "chip": "a^{3}+b^{3}", "lhs": "(a+b)(a^{2}-ab+b^{2})", "rhs": "a^{3}+b^{3}", "sym": ["a^{3}-b^{3}", "a^{3}+3a^{2}b+3ab^{2}+b^{3}", "a^{3}+a^{2}b+ab^{2}+b^{3}"], "rev": {"q": "a^{3}+b^{3}", "a": "(a+b)(a^{2}-ab+b^{2})", "w": ["(a+b)(a^{2}+ab+b^{2})", "(a-b)(a^{2}+ab+b^{2})", "(a+b)^{3}"]}}, {"id": "g01-F10", "day": 1, "core": true, "name": "세제곱의 차가 되는 곱", "gen": "difC", "chip": "a^{3}-b^{3}", "lhs": "(a-b)(a^{2}+ab+b^{2})", "rhs": "a^{3}-b^{3}", "sym": ["a^{3}+b^{3}", "a^{3}-3a^{2}b+3ab^{2}-b^{3}", "a^{3}-a^{2}b-ab^{2}-b^{3}"], "rev": {"q": "a^{3}-b^{3}", "a": "(a-b)(a^{2}+ab+b^{2})", "w": ["(a-b)(a^{2}-ab+b^{2})", "(a+b)(a^{2}-ab+b^{2})", "(a-b)^{3}"]}}, {"id": "g01-F11", "day": 1, "core": true, "name": "일차식 세 개의 곱", "gen": "x3", "chip": "(x+a)(x+b)(x+c)", "lhs": "(x+a)(x+b)(x+c)", "rhs": "x^{3}+(a+b+c)x^{2}+(ab+bc+ca)x+abc", "sym": ["x^{3}+(ab+bc+ca)x^{2}+(a+b+c)x+abc", "x^{3}+(a+b+c)x^{2}+abcx+(ab+bc+ca)", "x^{3}+(a+b+c)x^{2}+(ab+bc+ca)x-abc"]}, {"id": "g01-F12", "day": 1, "core": true, "name": "세제곱의 합 (문자 3개)", "gen": null, "chip": "a^{3}+b^{3}+c^{3}-3abc", "lhs": "(a+b+c)(a^{2}+b^{2}+c^{2}-ab-bc-ca)", "rhs": "a^{3}+b^{3}+c^{3}-3abc", "sym": ["a^{3}+b^{3}+c^{3}", "a^{3}+b^{3}+c^{3}+3abc", "a^{3}+b^{3}+c^{3}-abc"]}, {"id": "g01-F13", "day": 1, "core": true, "name": "네제곱이 나오는 곱", "gen": "quart", "chip": "a^{4}+a^{2}b^{2}+b^{4}", "lhs": "(a^{2}+ab+b^{2})(a^{2}-ab+b^{2})", "rhs": "a^{4}+a^{2}b^{2}+b^{4}", "sym": ["a^{4}-a^{2}b^{2}+b^{4}", "a^{4}+b^{4}", "a^{4}+2a^{2}b^{2}+b^{4}"]}], "open": {"예비고1A": {"1": "2026-12-01T20:00:00+09:00", "2": "2026-12-03T20:00:00+09:00", "3": "2026-12-05T14:00:00+09:00"}}};
+const BANKS={"g01": {"set": "drill_g01", "unit": "01 다항식의 연산", "days": [{"day": 1, "name": "곱셈공식", "concept": "Cg01-02", "ready": true}, {"day": 2, "name": "곱셈공식의 변형", "concept": "Tg01-08", "ready": false}, {"day": 3, "name": "곱셈공식의 활용 · 다항식의 나눗셈", "concept": "Tg01-13", "ready": false}], "formulas": [{"id": "g01-F01", "day": 1, "core": true, "name": "합의 제곱", "gen": "sqP", "chip": "(a+b)^{2}", "lhs": "(a+b)^{2}", "rhs": "a^{2}+2ab+b^{2}", "sym": ["a^{2}+b^{2}", "a^{2}+ab+b^{2}", "a^{2}+2ab-b^{2}"]}, {"id": "g01-F02", "day": 1, "core": true, "name": "차의 제곱", "gen": "sqM", "chip": "(a-b)^{2}", "lhs": "(a-b)^{2}", "rhs": "a^{2}-2ab+b^{2}", "sym": ["a^{2}-b^{2}", "a^{2}-2ab-b^{2}", "a^{2}-ab+b^{2}"]}, {"id": "g01-F03", "day": 1, "core": true, "name": "합과 차의 곱", "gen": "diff", "chip": "(a+b)(a-b)", "lhs": "(a+b)(a-b)", "rhs": "a^{2}-b^{2}", "sym": ["a^{2}+b^{2}", "a^{2}-2ab+b^{2}", "a^{2}-2ab-b^{2}"], "rev": {"q": "a^{2}-b^{2}", "a": "(a+b)(a-b)", "w": ["(a-b)^{2}", "(a+b)^{2}", "(a+b)(b-a)"]}}, {"id": "g01-F04", "day": 1, "core": true, "name": "일차식의 곱 ①", "gen": "xab", "chip": "(x+a)(x+b)", "lhs": "(x+a)(x+b)", "rhs": "x^{2}+(a+b)x+ab", "sym": ["x^{2}+abx+(a+b)", "x^{2}+(a+b)x+(a+b)", "x^{2}+abx+ab"]}, {"id": "g01-F05", "day": 1, "core": true, "name": "일차식의 곱 ②", "gen": "axb", "chip": "(ax+b)(cx+d)", "lhs": "(ax+b)(cx+d)", "rhs": "acx^{2}+(ad+bc)x+bd", "sym": ["acx^{2}+(ab+cd)x+bd", "acx^{2}+(ac+bd)x+bd", "acx^{2}+adx+bd"]}, {"id": "g01-F06", "day": 1, "core": true, "name": "세 항의 합의 제곱", "gen": "tri", "chip": "(a+b+c)^{2}", "lhs": "(a+b+c)^{2}", "rhs": "a^{2}+b^{2}+c^{2}+2ab+2bc+2ca", "sym": ["a^{2}+b^{2}+c^{2}", "a^{2}+b^{2}+c^{2}+ab+bc+ca", "a^{2}+b^{2}+c^{2}+2ab+2bc"]}, {"id": "g01-F07", "day": 1, "core": true, "name": "합의 세제곱", "gen": "cubeP", "chip": "(a+b)^{3}", "lhs": "(a+b)^{3}", "rhs": "a^{3}+3a^{2}b+3ab^{2}+b^{3}", "sym": ["a^{3}+b^{3}", "a^{3}+a^{2}b+ab^{2}+b^{3}", "a^{3}+3a^{2}b+3ab^{2}-b^{3}"]}, {"id": "g01-F08", "day": 1, "core": true, "name": "차의 세제곱", "gen": "cubeM", "chip": "(a-b)^{3}", "lhs": "(a-b)^{3}", "rhs": "a^{3}-3a^{2}b+3ab^{2}-b^{3}", "sym": ["a^{3}-b^{3}", "a^{3}-3a^{2}b-3ab^{2}-b^{3}", "a^{3}+3a^{2}b-3ab^{2}-b^{3}"]}, {"id": "g01-F09", "day": 1, "core": true, "name": "세제곱의 합이 되는 곱", "gen": "sumC", "chip": "a^{3}+b^{3}", "lhs": "(a+b)(a^{2}-ab+b^{2})", "rhs": "a^{3}+b^{3}", "sym": ["a^{3}-b^{3}", "a^{3}+3a^{2}b+3ab^{2}+b^{3}", "a^{3}+a^{2}b+ab^{2}+b^{3}"], "rev": {"q": "a^{3}+b^{3}", "a": "(a+b)(a^{2}-ab+b^{2})", "w": ["(a+b)(a^{2}+ab+b^{2})", "(a-b)(a^{2}+ab+b^{2})", "(a+b)^{3}"]}}, {"id": "g01-F10", "day": 1, "core": true, "name": "세제곱의 차가 되는 곱", "gen": "difC", "chip": "a^{3}-b^{3}", "lhs": "(a-b)(a^{2}+ab+b^{2})", "rhs": "a^{3}-b^{3}", "sym": ["a^{3}+b^{3}", "a^{3}-3a^{2}b+3ab^{2}-b^{3}", "a^{3}-a^{2}b-ab^{2}-b^{3}"], "rev": {"q": "a^{3}-b^{3}", "a": "(a-b)(a^{2}+ab+b^{2})", "w": ["(a-b)(a^{2}-ab+b^{2})", "(a+b)(a^{2}-ab+b^{2})", "(a-b)^{3}"]}}, {"id": "g01-F11", "day": 1, "core": true, "name": "일차식 세 개의 곱", "gen": "x3", "chip": "(x+a)(x+b)(x+c)", "lhs": "(x+a)(x+b)(x+c)", "rhs": "x^{3}+(a+b+c)x^{2}+(ab+bc+ca)x+abc", "sym": ["x^{3}+(ab+bc+ca)x^{2}+(a+b+c)x+abc", "x^{3}+(a+b+c)x^{2}+abcx+(ab+bc+ca)", "x^{3}+(a+b+c)x^{2}+(ab+bc+ca)x-abc"]}, {"id": "g01-F12", "day": 1, "core": true, "name": "세제곱의 합 (문자 3개)", "gen": null, "chip": "a^{3}+b^{3}+c^{3}-3abc", "lhs": "(a+b+c)(a^{2}+b^{2}+c^{2}-ab-bc-ca)", "rhs": "a^{3}+b^{3}+c^{3}-3abc", "sym": ["a^{3}+b^{3}+c^{3}", "a^{3}+b^{3}+c^{3}+3abc", "a^{3}+b^{3}+c^{3}-abc"]}, {"id": "g01-F13", "day": 1, "core": true, "name": "네제곱이 나오는 곱", "gen": "quart", "chip": "a^{4}+a^{2}b^{2}+b^{4}", "lhs": "(a^{2}+ab+b^{2})(a^{2}-ab+b^{2})", "rhs": "a^{4}+a^{2}b^{2}+b^{4}", "sym": ["a^{4}-a^{2}b^{2}+b^{4}", "a^{4}+b^{4}", "a^{4}+2a^{2}b^{2}+b^{4}"]}], "open": {"예비고1A": {"1": "2026-12-01T20:00:00+09:00", "2": "2026-12-03T20:00:00+09:00", "3": "2026-12-05T14:00:00+09:00"}}}, "g02": {"set": "drill_g02", "unit": "02 항등식과 나머지정리", "title": "항등식 · 나머지정리 트레이닝", "w": "유형", "modes": "값 구하기 · 방법 고르기 · 조립제법 칸 채우기 — 틀리면 방법을 바로 보여 줘요", "days": [{"day": 1, "name": "항등식", "concept": "Cg02-01", "ready": true}, {"day": 2, "name": "나머지정리", "concept": "Cg02-02", "ready": true}, {"day": 3, "name": "인수정리와 조립제법", "concept": "Cg02-03", "ready": true}], "formulas": [{"id": "g02-S01", "day": 1, "core": true, "name": "계수비교법", "chip": "계수비교법", "front": "양변이 $x$에 대한 항등식이면?", "back": "같은 차수의 항의 **계수가 서로 같다**", "gens": ["cmp"], "cq": [{"ask": "$x$에 대한 항등식인 것은?", "q": "", "a": "(x+1)^{2}=x^{2}+2x+1", "w": ["2x-4=0", "x^{2}=2x", "(x+1)^{2}=x^{2}+1"]}, {"ask": "$ax^{2}+bx+c=0$이 $x$에 대한 항등식이면?", "q": "", "a": "a=b=c=0", "w": ["a=0", "a+b+c=0", "b^{2}-4ac=0"]}]}, {"id": "g02-S02", "day": 1, "core": true, "name": "수치대입법", "chip": "수치대입법", "front": "$a(x-p)+b(x-q)$ 꼴에서 $a$, $b$를 빨리 구하려면?", "back": "**괄호가 $0$이 되는** $x$의 값을 넣는다", "gens": ["sub"], "cq": []}, {"id": "g02-S03", "day": 1, "core": true, "name": "$k$에 관계없이", "chip": "$k$에 관계없이", "front": "'$k$의 값에 관계없이 성립'하면?", "back": "**$k$에 대하여** 정리하여 $Ak+B=0$ → $A=0$, $B=0$", "gens": ["kid"], "cq": [{"ask": "'$k$의 값에 관계없이 항상 성립'하는 식은 어떻게 정리할까요?", "q": "", "a": "@$k$에 대하여 정리한다", "w": ["@$x$에 대하여 정리한다", "@$y$에 대하여 정리한다", "@$k=0$만 넣는다"]}]}, {"id": "g02-S04", "day": 1, "core": true, "name": "조건이 있는 항등식", "chip": "조건이 있는 항등식", "front": "$x+y=1$처럼 조건이 붙은 항등식은?", "back": "조건으로 **한 문자를 없앤** 다음, 남은 문자의 항등식으로 본다", "gens": ["cond"], "cq": []}, {"id": "g02-S05", "day": 1, "core": true, "name": "나눗셈과 항등식", "chip": "나눗셈과 항등식", "front": "$A$를 $B$로 나눈 몫이 $Q$, 나머지가 $R$이면?", "back": "$A=BQ+R$ (항등식)", "gens": ["divid"], "cq": [{"ask": "$A$를 $B$로 나눈 몫이 $Q$, 나머지가 $R$일 때 옳은 식은?", "q": "", "a": "A=BQ+R", "w": ["A=BR+Q", "A=QR+B", "B=AQ+R"]}]}, {"id": "g02-S06", "day": 1, "core": true, "name": "모든 계수의 합", "chip": "모든 계수의 합", "front": "$f(x)=a_0+a_1x+\\cdots+a_nx^{n}$에서 $a_0+a_1+\\cdots+a_n$은?", "back": "$f(1)$", "gens": ["sumAll"], "cq": [{"ask": "$f(x)=a_0+a_1x+\\cdots+a_nx^{n}$일 때 같은 값은?", "q": "a_0+a_1+a_2+\\cdots+a_n", "a": "f(1)", "w": ["f(0)", "f(-1)", "f(n)"]}]}, {"id": "g02-S07", "day": 1, "core": true, "name": "부호가 번갈아 나오는 합", "chip": "부호가 번갈아 나오는 합", "front": "$a_0-a_1+a_2-a_3+\\cdots$은?", "back": "$f(-1)$ — $x=-1$이면 홀수 차수 항의 부호가 바뀐다", "gens": ["sumAlt"], "cq": [{"ask": "$f(x)=a_0+a_1x+\\cdots+a_nx^{n}$일 때 같은 값은?", "q": "a_0-a_1+a_2-a_3+\\cdots", "a": "f(-1)", "w": ["f(1)", "f(0)", "-f(1)"]}]}, {"id": "g02-S08", "day": 1, "core": true, "name": "짝수 차수 계수의 합", "chip": "짝수 차수 계수의 합", "front": "$a_0+a_2+a_4+\\cdots$는?", "back": "$\\dfrac{f(1)+f(-1)}{2}$, 홀수 차수는 $\\dfrac{f(1)-f(-1)}{2}$", "gens": ["sumEven"], "cq": [{"ask": "$f(x)=a_0+a_1x+\\cdots+a_nx^{n}$일 때 같은 값은?", "q": "a_0+a_2+a_4+\\cdots", "a": "\\dfrac{f(1)+f(-1)}{2}", "w": ["\\dfrac{f(1)-f(-1)}{2}", "f(1)+f(-1)", "f(2)"]}, {"ask": "$f(x)=a_0+a_1x+\\cdots+a_nx^{n}$일 때 같은 값은?", "q": "a_1+a_3+a_5+\\cdots", "a": "\\dfrac{f(1)-f(-1)}{2}", "w": ["\\dfrac{f(1)+f(-1)}{2}", "f(1)-f(-1)", "f(-1)"]}]}, {"id": "g02-S09", "day": 2, "core": true, "name": "나머지정리", "chip": "나머지정리", "front": "$f(x)$를 $x-a$로 나눈 나머지는?", "back": "$f(a)$ — 나누는 식이 $0$이 되는 값을 넣는다", "gens": ["rem1"], "cq": [{"ask": "$f(x)$를 $x+3$으로 나눈 나머지는?", "q": "", "a": "f(-3)", "w": ["f(3)", "f(0)", "-f(3)"]}]}, {"id": "g02-S10", "day": 2, "core": true, "name": "$ax+b$로 나눈 나머지", "chip": "$ax+b$로 나눈 나머지", "front": "$f(x)$를 $ax+b$로 나눈 나머지는?", "back": "$f\\left(-\\dfrac{b}{a}\\right)$ — $ax+b=0$이 되는 값", "gens": ["rem2"], "cq": []}, {"id": "g02-S11", "day": 2, "core": true, "name": "나머지의 꼴", "chip": "나머지의 꼴", "front": "일차식·이차식·삼차식으로 나눈 나머지는?", "back": "차례로 $R$, $ax+b$, $ax^{2}+bx+c$ — **나누는 식보다 차수가 낮다**", "gens": [], "cq": [{"ask": "$f(x)$를 일차식으로 나눈 나머지는 어떻게 놓을까요?", "q": "", "a": "@상수 $R$", "w": ["ax+b", "ax^{2}+bx+c", "ax"]}, {"ask": "$f(x)$를 이차식으로 나눈 나머지는 어떻게 놓을까요?", "q": "", "a": "ax+b", "w": ["@상수 $R$", "ax^{2}+bx+c", "ax^{2}"]}, {"ask": "$f(x)$를 삼차식으로 나눈 나머지는 어떻게 놓을까요?", "q": "", "a": "ax^{2}+bx+c", "w": ["ax+b", "@상수 $R$", "ax^{3}+bx^{2}+cx+d"]}, {"ask": "$f(x)$를 $x^{2}-4$로 나눈 나머지가 될 수 없는 것은?", "q": "", "a": "x^{2}+1", "w": ["3", "2x-1", "-x"]}]}, {"id": "g02-S12", "day": 2, "core": true, "name": "이차식으로 나눈 나머지", "chip": "이차식으로 나눈 나머지", "front": "$f(p)$, $f(q)$를 알 때 $(x-p)(x-q)$로 나눈 나머지는?", "back": "나머지를 $ax+b$로 놓고 $x=p$, $x=q$를 넣는다", "gens": ["remquad"], "cq": []}, {"id": "g02-S13", "day": 2, "core": true, "name": "삼차식으로 나눈 나머지", "chip": "삼차식으로 나눈 나머지", "front": "$(x-q)^{2}$으로 나눈 나머지가 $mx+n$일 때, $(x-p)(x-q)^{2}$으로 나눈 나머지는?", "back": "$a(x-q)^{2}+mx+n$으로 놓고, $a$는 $f(p)$로 구한다", "gens": ["remcub"], "cq": []}, {"id": "g02-S14", "day": 2, "core": true, "name": "식을 바꾼 나머지", "chip": "식을 바꾼 나머지", "front": "$f(2x-3)$을 $x-1$로 나눈 나머지는?", "back": "$x$ 자리에 $1$을 넣은 $f(2\\times1-3)=f(-1)$", "gens": ["remsub"], "cq": [], "rule": "$x$ 자리에 **나누는 식이 $0$이 되는 값**을 넣고, 괄호 안을 계산한다"}, {"id": "g02-S15", "day": 2, "core": true, "name": "몫을 나눈 나머지", "chip": "몫을 나눈 나머지", "front": "$f(x)=(x-a)Q(x)+R$이고 $Q(x)$를 $x-b$로 나눈 나머지를 알면?", "back": "$Q(b)$를 넣어 $f(b)=(b-a)Q(b)+R$", "gens": ["remquo"], "cq": []}, {"id": "g02-S16", "day": 3, "core": true, "name": "인수정리", "chip": "인수정리", "front": "$f(x)$가 $x-a$로 나누어떨어지면?", "back": "$f(a)=0$ (거꾸로도 성립)", "gens": ["fac1", "fac1n"], "cq": [{"ask": "$f(3)=0$이면 $f(x)$의 인수는?", "q": "", "a": "x-3", "w": ["x+3", "3x", "x"]}]}, {"id": "g02-S17", "day": 3, "core": true, "name": "이차식으로 나누어떨어질 때", "chip": "이차식으로 나누어떨어질 때", "front": "$f(x)$가 $(x-p)(x-q)$로 나누어떨어지면?", "back": "$f(p)=0$, $f(q)=0$", "gens": ["facq"], "cq": []}, {"id": "g02-S18", "day": 3, "core": true, "name": "같은 값이 여러 번 나올 때", "chip": "같은 값이 여러 번 나올 때", "front": "삼차식에서 $f(1)=f(2)=f(3)=k$이면?", "back": "$f(x)-k=a(x-1)(x-2)(x-3)$. $f(n)=n$이면 $f(x)-x$를 본다", "gens": ["same"], "cq": []}, {"id": "g02-S19", "day": 3, "core": true, "name": "수의 나눗셈", "chip": "수의 나눗셈", "front": "$97^{7}$을 $98$로 나눈 나머지는?", "back": "$x=97$로 놓고 $x^{7}$을 $x+1$로 나눈다. 나머지가 음수이면 나누는 수를 더한다", "gens": ["big"], "cq": [], "rule": "되풀이되는 수를 $x$로 놓고 나머지정리를 쓴다. 나머지가 음수이면 **나누는 수를 더한다**"}, {"id": "g02-S20", "day": 3, "core": true, "name": "조립제법", "chip": "조립제법", "front": "$f(x)$를 $x-a$로 나눈 몫과 나머지를 빨리 구하려면?", "back": "$a$와 계수만 써서 **내리고 · 곱하고 · 더한다**. 빠진 차수는 $0$", "gens": ["sy", "sy", "sy"], "cq": [{"ask": "$x^{3}-2x+4$를 조립제법으로 나눌 때 적는 계수는?", "q": "", "a": "1,\\ 0,\\ -2,\\ 4", "w": ["1,\\ -2,\\ 4", "1,\\ -2,\\ 0,\\ 4", "0,\\ 1,\\ -2,\\ 4"]}, {"ask": "$x+2$로 나눌 때 조립제법의 왼쪽에 적는 수는?", "q": "", "a": "-2", "w": ["2", "0", "\\dfrac{1}{2}"]}]}, {"id": "g02-S21", "day": 3, "core": true, "name": "$ax+b$로 나눈 몫", "chip": "$ax+b$로 나눈 몫", "front": "$x-\\dfrac{1}{3}$로 나눈 몫이 $Q(x)$일 때 $3x-1$로 나눈 몫은?", "back": "$\\dfrac{1}{3}Q(x)$, 나머지는 **그대로**", "gens": ["syq"], "cq": [], "rule": "몫은 $x$의 계수로 **나눈 것**이 되고, 나머지는 **그대로**이다"}, {"id": "g02-S22", "day": 3, "core": true, "name": "조립제법 거듭 쓰기", "chip": "조립제법 거듭 쓰기", "front": "$f(x)=p(x-a)^{3}+q(x-a)^{2}+r(x-a)+s$에서 $p$, $q$, $r$, $s$는?", "back": "몫을 계속 $x-a$로 나눈다. 나머지가 차례로 $s$, $r$, $q$, 마지막 몫이 $p$", "gens": ["syr", "syr3"], "cq": [], "rule": "몫을 계속 $x-a$로 나눈다. 나머지가 **뒤에서부터** 차례로 나오고 마지막 몫이 맨 앞 계수이다"}], "open": {"예비고1A": {"1": "2026-12-08T20:00:00+09:00", "2": "2026-12-10T20:00:00+09:00", "3": "2026-12-12T14:00:00+09:00"}}}, "g03": {"set": "drill_g03", "unit": "03 인수분해", "title": "인수분해 트레이닝", "w": "유형", "modes": "인수분해하기 · 방법 고르기 · 조립제법 칸 채우기 — 틀리면 방법을 바로 보여 줘요", "days": [{"day": 1, "name": "인수분해 공식", "concept": "Cg03-01", "ready": true}, {"day": 2, "name": "복잡한 식의 인수분해", "concept": "Cg03-02", "ready": true}, {"day": 3, "name": "인수정리 · 인수분해의 활용", "concept": "Cg03-03", "ready": true}], "formulas": [{"id": "g03-S01", "day": 1, "core": true, "name": "공통인수", "chip": "공통인수", "front": "$ma+mb$", "back": "$m(a+b)$ — 무엇보다 **먼저** 묶고, 남은 식이 또 인수분해되는지 본다", "gens": ["com"], "cq": []}, {"id": "g03-S02", "day": 1, "core": true, "name": "완전제곱식", "chip": "완전제곱식", "front": "$a^{2}\\pm2ab+b^{2}$", "back": "$(a\\pm b)^{2}$", "gens": ["pst"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{2}-2ab+b^{2}=", "a": "(a-b)^{2}", "w": ["(a+b)^{2}", "(a+b)(a-b)", "(a-b)(b-a)"]}]}, {"id": "g03-S03", "day": 1, "core": true, "name": "제곱의 차", "chip": "제곱의 차", "front": "$a^{2}-b^{2}$", "back": "$(a+b)(a-b)$", "gens": ["dsq"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{2}-b^{2}=", "a": "(a+b)(a-b)", "w": ["(a-b)^{2}", "(a+b)^{2}", "(a+b)(b-a)"]}]}, {"id": "g03-S04", "day": 1, "core": true, "name": "$x^{2}+(a+b)x+ab$", "chip": "$x^{2}+(a+b)x+ab$", "front": "$x^{2}+(a+b)x+ab$", "back": "$(x+a)(x+b)$ — 더해서 일차항의 계수, 곱해서 상수항", "gens": ["xab"], "cq": []}, {"id": "g03-S05", "day": 1, "core": true, "name": "$acx^{2}+(ad+bc)x+bd$", "chip": "$acx^{2}+(ad+bc)x+bd$", "front": "$acx^{2}+(ad+bc)x+bd$", "back": "$(ax+b)(cx+d)$ — 대각선으로 곱해 더한다", "gens": ["axb"], "cq": []}, {"id": "g03-S06", "day": 1, "core": true, "name": "세 항의 완전제곱식", "chip": "세 항의 완전제곱식", "front": "$a^{2}+b^{2}+c^{2}+2ab+2bc+2ca$", "back": "$(a+b+c)^{2}$ — 두 항씩 곱한 것의 부호로 각 항의 부호를 정한다", "gens": ["tri"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{2}+b^{2}+c^{2}-2ab+2bc-2ca=", "a": "(a-b-c)^{2}", "w": ["(a+b-c)^{2}", "(a-b+c)^{2}", "(a+b+c)^{2}"]}]}, {"id": "g03-S07", "day": 1, "core": true, "name": "세제곱 공식", "chip": "세제곱 공식", "front": "$a^{3}\\pm3a^{2}b+3ab^{2}\\pm b^{3}$", "back": "$(a\\pm b)^{3}$", "gens": ["cub"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{3}-3a^{2}b+3ab^{2}-b^{3}=", "a": "(a-b)^{3}", "w": ["(a+b)^{3}", "(a-b)(a^{2}+ab+b^{2})", "(a-b)(a+b)^{2}"]}]}, {"id": "g03-S08", "day": 1, "core": true, "name": "세제곱의 합", "chip": "세제곱의 합", "front": "$a^{3}+b^{3}$", "back": "$(a+b)(a^{2}-ab+b^{2})$ — 가운데 항은 앞 인수와 부호가 **반대**", "gens": ["c3p"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{3}+b^{3}=", "a": "(a+b)(a^{2}-ab+b^{2})", "w": ["(a+b)(a^{2}+ab+b^{2})", "(a-b)(a^{2}+ab+b^{2})", "(a+b)^{3}"]}]}, {"id": "g03-S09", "day": 1, "core": true, "name": "세제곱의 차", "chip": "세제곱의 차", "front": "$a^{3}-b^{3}$", "back": "$(a-b)(a^{2}+ab+b^{2})$ — 가운데 항은 앞 인수와 부호가 **반대**", "gens": ["c3m"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{3}-b^{3}=", "a": "(a-b)(a^{2}+ab+b^{2})", "w": ["(a-b)(a^{2}-ab+b^{2})", "(a+b)(a^{2}-ab+b^{2})", "(a-b)^{3}"]}]}, {"id": "g03-S10", "day": 1, "core": true, "name": "$a^{3}+b^{3}+c^{3}-3abc$", "chip": "$a^{3}+b^{3}+c^{3}-3abc$", "front": "$a^{3}+b^{3}+c^{3}-3abc$", "back": "$(a+b+c)(a^{2}+b^{2}+c^{2}-ab-bc-ca)$", "gens": ["abc"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{3}+b^{3}+c^{3}-3abc=", "a": "@$(a+b+c)\\,\\times$ $(a^{2}+b^{2}+c^{2}-ab-bc-ca)$", "w": ["@$(a+b+c)\\,\\times$ $(a^{2}+b^{2}+c^{2}+ab+bc+ca)$", "(a+b+c)^{3}", "(a+b+c)(a^{2}+b^{2}+c^{2})"]}]}, {"id": "g03-S11", "day": 1, "core": true, "name": "$a+b+c=0$일 때", "chip": "$a+b+c=0$일 때", "front": "$a+b+c=0$이면 $a^{3}+b^{3}+c^{3}$은?", "back": "$3abc$", "gens": ["zero"], "cq": [{"ask": "$a+b+c=0$일 때 같은 값은?", "q": "a^{3}+b^{3}+c^{3}", "a": "3abc", "w": ["0", "abc", "-3abc"]}]}, {"id": "g03-S12", "day": 1, "core": true, "name": "$a^{4}+a^{2}b^{2}+b^{4}$", "chip": "$a^{4}+a^{2}b^{2}+b^{4}$", "front": "$a^{4}+a^{2}b^{2}+b^{4}$", "back": "$(a^{2}+ab+b^{2})(a^{2}-ab+b^{2})$", "gens": ["qua"], "cq": [{"ask": "인수분해한 식은?", "q": "a^{4}+a^{2}b^{2}+b^{4}=", "a": "(a^{2}+ab+b^{2})(a^{2}-ab+b^{2})", "w": ["(a^{2}+b^{2})^{2}", "(a^{2}+ab+b^{2})^{2}", "(a^{2}+ab-b^{2})(a^{2}-ab-b^{2})"]}]}, {"id": "g03-S13", "day": 1, "core": true, "name": "공식 거듭 쓰기", "chip": "공식 거듭 쓰기", "front": "$x^{4}-16$은 어디까지 인수분해할까?", "back": "$(x^{2}+4)(x+2)(x-2)$ — 더 인수분해되는 인수가 없을 때까지", "gens": ["again"], "cq": [], "rule": "인수분해한 뒤에도 인수가 **공식의 꼴이면 한 번 더** 쓴다. 세 항을 묶어 완전제곱식이 되면 제곱의 차가 된다"}, {"id": "g03-S14", "day": 2, "core": true, "name": "공통부분 치환", "chip": "공통부분 치환", "front": "$(x^{2}+x)^{2}-3(x^{2}+x)+2$처럼 같은 식이 되풀이되면?", "back": "그 식을 $t$로 놓고 인수분해 → **원래 식을 다시 넣고** 더 되는지 본다", "gens": ["subt"], "cq": []}, {"id": "g03-S15", "day": 2, "core": true, "name": "네 일차식의 곱", "chip": "네 일차식의 곱", "front": "$(x+1)(x+2)(x+3)(x+4)+k$ 꼴은?", "back": "**상수항의 합이 같도록** 둘씩 짝 지어 전개하면 공통부분이 생긴다", "gens": ["pair"], "cq": [{"ask": "어떻게 짝 지어 전개할까요?", "q": "(x+1)(x+2)(x+3)(x+4)", "a": "@$(x+1)(x+4)$와 $(x+2)(x+3)$", "w": ["@$(x+1)(x+2)$와 $(x+3)(x+4)$", "@$(x+1)(x+3)$과 $(x+2)(x+4)$", "@네 식을 한꺼번에 전개"]}]}, {"id": "g03-S16", "day": 2, "core": true, "name": "복이차식 · 치환", "chip": "복이차식 · 치환", "front": "$x^{4}-5x^{2}+4$", "back": "$x^{2}=t$로 놓고 인수분해. $x^{2}-a^{2}$ 꼴은 **한 번 더**", "gens": ["bq1"], "cq": []}, {"id": "g03-S17", "day": 2, "core": true, "name": "복이차식 · 제곱의 차", "chip": "복이차식 · 제곱의 차", "front": "$x^{4}+x^{2}+1$처럼 $x^{2}=t$로 안 되면?", "back": "이차항을 더하고 빼서 $A^{2}-B^{2}$ 꼴: $(x^{2}+1)^{2}-x^{2}$", "gens": ["bq2"], "cq": [], "rule": "이차항을 더하고 빼서 **$A^{2}-B^{2}$** 꼴을 만든다"}, {"id": "g03-S18", "day": 2, "core": true, "name": "차수가 낮은 문자로 정리", "chip": "차수가 낮은 문자로 정리", "front": "문자가 여러 개이고 차수가 다르면?", "back": "차수가 **가장 낮은 문자**에 대하여 정리하면 공통인수가 보인다", "gens": ["low", "low"], "cq": [{"ask": "어느 문자에 대하여 정리하면 좋을까요?", "q": "x^{2}+xy-3x-y+2", "a": "y", "w": ["x", "xy", "x^{2}"]}]}, {"id": "g03-S19", "day": 2, "core": true, "name": "두 일차식의 곱", "chip": "두 일차식의 곱", "front": "$x$, $y$에 대한 이차식 $x^{2}+(3y+1)x+2y^{2}+y$는?", "back": "$x$로 정리 → 상수항 부분 $y(2y+1)$을 **먼저** 인수분해 → $(x+y)(x+2y+1)$", "gens": ["two"], "cq": [], "rule": "$x$로 정리 → $x$가 없는 부분을 **먼저** 인수분해 → 합이 일차항의 계수가 되도록 짝을 맞춘다"}, {"id": "g03-S20", "day": 3, "core": true, "name": "인수 찾기", "chip": "인수 찾기", "front": "삼차식 $f(x)$의 인수는 어떻게 찾을까?", "back": "상수항의 약수를 $\\pm$로 넣어 **$f(\\alpha)=0$**인 $\\alpha$를 찾으면 $x-\\alpha$가 인수", "gens": ["root"], "cq": [{"ask": "$f(1)=0$이면 $f(x)$의 인수는?", "q": "", "a": "x-1", "w": ["x+1", "x", "x-2"]}]}, {"id": "g03-S21", "day": 3, "core": true, "name": "조립제법으로 몫 구하기", "chip": "조립제법으로 몫 구하기", "front": "인수 $x-\\alpha$를 찾은 다음에는?", "back": "조립제법으로 몫을 구하고, 몫이 또 인수분해되는지 본다", "gens": ["syf"], "cq": []}, {"id": "g03-S22", "day": 3, "core": true, "name": "삼차식의 인수분해", "chip": "삼차식의 인수분해", "front": "$x^{3}-4x^{2}+x+6$", "back": "$f(-1)=0$ → 몫 $x^{2}-5x+6$ → $(x+1)(x-2)(x-3)$", "gens": ["cubf"], "cq": [], "rule": "$f(\\alpha)=0$인 $\\alpha$를 찾고 → 조립제법으로 몫 → 몫을 **끝까지** 인수분해"}, {"id": "g03-S23", "day": 3, "core": true, "name": "계수 정하기", "chip": "계수 정하기", "front": "$x-\\alpha$를 인수로 가지면?", "back": "$f(\\alpha)=0$으로 식을 세워 계수를 먼저 구한다", "gens": ["coefk"], "cq": []}, {"id": "g03-S24", "day": 3, "core": true, "name": "수의 계산", "chip": "수의 계산", "front": "$51^{2}-49^{2}$", "back": "되풀이되는 수를 문자로 보고 인수분해: $(51+49)(51-49)=200$", "gens": ["calc"], "cq": [], "rule": "되풀이되는 수를 문자로 보고 **인수분해부터** 한다"}, {"id": "g03-S25", "day": 3, "core": true, "name": "식의 값", "chip": "식의 값", "front": "$x+y$, $x-y$, $xy$를 알 때 식의 값은?", "back": "식을 먼저 인수분해해서 **아는 덩어리**가 보이게 한다", "gens": ["val"], "cq": []}, {"id": "g03-S26", "day": 3, "core": true, "name": "삼각형의 모양", "chip": "삼각형의 모양", "front": "세 변의 길이에 대한 등식이 나오면?", "back": "곱이 $0$인 꼴로 인수분해하고, 양수라서 $0$이 될 수 없는 인수를 지운다", "gens": ["tria"], "cq": []}], "open": {"예비고1A": {"1": "2026-12-15T20:00:00+09:00", "2": "2026-12-17T20:00:00+09:00", "3": "2026-12-19T14:00:00+09:00"}}}};
+let BANK=BANKS.g01;
 
 /*LOGIC-START*/
 const R={
@@ -241,12 +266,252 @@ function coefQ(g){ // x 하나짜리 전개식에서 맨 앞이 아닌 항 하�
   for(const dv of R.shuf([1,-1,2,-2,3,-3])){ if(out.length>=3) break; const v=c+dv; if(v&&!seen.has(v)){ seen.add(v); out.push(v); } }
   return {label, ans:String(c), wrong:out.map(String)}; }
 
+/* ── 02·03단원 공용 도우미 (1215) ── 생성기 S.* 는 {ask,q,ans,wrong[3],why,target,slow?,grid?} 를 돌려준다.
+ * 선지·ask·why: '@' 로 시작하면 글(안의 $…$ 만 수식), 아니면 통째로 TeX. ask·why 는 늘 글. */
+const S={};
+const U=(...c)=>{ const n=c.length-1; return P.add(...c.map((v,i)=>P.m(v,n-i))); };   // U(1,-2,3)=x²-2x+3
+const ev=(p,x)=>{ let s=0; for(const [k,c] of p){ s+=c*x**(+k.split(',')[0]); } return s; };
+const gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b) [a,b]=[b,a%b]; return a; };
+const isSq=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+const LX=r=>P.tex(U(1,-r));              // x-r
+const pL=r=>r===0?'x':'('+LX(r)+')';     // (x-r)
+const fr=(n,d)=>{ if(d<0){ n=-n; d=-d; } const g=gcd(n,d)||1; n/=g; d/=g; return d===1?String(n):(n<0?'-':'')+'\\dfrac{'+Math.abs(n)+'}{'+d+'}'; };
+const sg=n=>(n<0?'-':'+')+Math.abs(n);   // +3 / -3
+const nb=n=>n<0?'('+n+')':String(n);              // 음수만 괄호
+const pw=(p,n)=>{ const t=P.tex(p); return (/^([a-z]|\d+)$/.test(t)?t:'('+t+')')+'^{'+n+'}'; };
+const F0=v=>'f('+v+')';
+/* 조사 — 수식 끝을 소리 내어 읽은 받침으로 */
+function jong(t){ t=String(t).replace(/\$/g,''); if(/\^\{[23]\}\)?$/.test(t)) return 1; const m=t.match(/(\d)\)?\}?\)?$/); if(!m) return 0;
+  return {0:1,1:8,3:1,6:1,7:8,8:8}[m[1]]||0; }          // 0 없음 · 1 있음 · 8 ㄹ
+const ro=t=>'$'+t+'$'+(jong(t)===1?'으로':'로');
+const iga=t=>'$'+t+'$'+(jong(t)?'이':'가');
+const eul=t=>'$'+t+'$'+(jong(t)?'을':'를');
+const ida=t=>'$'+t+'$'+(jong(t)?'이에요':'예요');
+/* 숫자 오답 3개 */
+function nw(ans,cand){ const seen=new Set([ans]), out=[];
+  for(const v of cand){ if(v==null||!Number.isFinite(v)||seen.has(v)) continue; seen.add(v); out.push(v); if(out.length===3) return out.map(String); }
+  for(const d of R.shuf([1,-1,2,-2,3,-3,4,-4])){ const v=ans+d; if(seen.has(v)) continue; seen.add(v); out.push(v); if(out.length===3) break; }
+  return out.map(String); }
+/* 글자 오답 3개 */
+function sw(ans,cand){ const seen=new Set([ans]), out=[]; for(const v of cand){ if(!v||seen.has(v)) continue; seen.add(v); out.push(v); if(out.length===3) break; } return out; }
+/* 곱의 꼴 — fz(c,[다항식,지수]…): 계수 → 홑항 → 괄호 순. 같은 값인지는 fv 로 비교 */
+function fz(c,...fs){ let mono='',par0='';
+  fs.forEach(([p,n=1])=>{ if(p.size===1){ const t=P.tex(p); mono+=n>1?t+'^{'+n+'}':t; } else par0+='('+P.tex(p)+')'+(n>1?'^{'+n+'}':''); });
+  const body=mono+par0; return {t:(c===1&&body?'':c===-1&&body?'-':String(c))+body, p:P.sc(P.mul(P.m(1),...fs.map(([p,n=1])=>P.pow(p,n))),c)}; }
+/* 인수분해 오답 — 정답과 값이 다른 것만, part(덜 끝난 답)는 값이 같아도 넣는다 */
+function fw(ans,cand,part){ const seen=new Set([ans.t]), vals=new Set([P.key(ans.p)]), out=[];
+  if(part&&part.t!==ans.t){ seen.add(part.t); out.push(part.t); }
+  for(const w of R.shuf(cand.filter(Boolean))){ const k=P.key(w.p); if(out.length>=3) break; if(seen.has(w.t)||vals.has(k)) continue; seen.add(w.t); vals.add(k); out.push(w.t); }
+  return out; }
+const FACT='끝까지 인수분해한 식을 고르세요';
+const fq=(o)=>({ask:FACT,q:(o.q||P.tex(o.ans.p))+'=',ans:o.ans.t,wrong:fw(o.ans,o.w,o.part),why:o.why,target:o.target||10000,slow:o.slow,_f:1});
+/* x²+px+q 를 정수 일차식 둘로 — 안 되면 그대로 */
+function fac2(p,q){ const D=p*p-4*q; if(isSq(D)){ const s=Math.sqrt(D), r1=(-p+s)/2, r2=(-p-s)/2; if(Number.isInteger(r1)&&Number.isInteger(r2)) return r1===r2?[[U(1,-r1),2]]:[[U(1,-r1),1],[U(1,-r2),1]]; } return [[U(1,p,q),1]]; }
+/* 조립제법 — 칸 채우기 {a, c:[계수], lv:단 수} → rows:[{top, mid, bot}] */
+function synth(a,c,lv=1){ const rows=[]; let top=c.slice(); for(let l=0;l<lv;l++){ const bot=[top[0]], mid=[null]; for(let i=1;i<top.length;i++){ mid.push(a*bot[i-1]); bot.push(top[i]+mid[i]); } rows.push({top,mid,bot}); top=bot.slice(0,-1); } return rows; }
+
+/* ── 02 항등식과 나머지정리 ── */
+const VAR=['a','b','c'];
+Object.assign(S,{
+  /* DAY1 항등식 */
+  cmp(){ if(Math.random()<.5){ const a=R.int(2,5), B=R.nz(-5,6), q=R.nz(-4,4), r=R.nz(-6,6), b=B-q;
+      return {ask:'$x$에 대한 항등식일 때 $b$의 값은?',q:`ax^{2}+(b${sg(q)})x${sg(r)}=${P.tex(P.add(U(a,0,0),P.m(B,1)))}+c`,ans:String(b),
+        wrong:nw(b,[B+q,B,-b,r]),why:`$x$의 계수끼리 같아요. $b${sg(q)}=${B}$이므로 $b=${b}$`,target:10000,_v:{k:'cmp',B,q}}; }
+    let a,b; do{ a=R.nz(-4,5); b=R.nz(-4,5); }while(a===b||a+b===0);
+    return {ask:'$x$에 대한 항등식일 때 $a$의 값은?',q:`(a+b)x+a-b=${P.tex(U(a+b,a-b))}`,ans:String(a),wrong:nw(a,[b,a+b,a-b,-a]),
+      why:`$a+b=${a+b}$, ${eul('a-b='+(a-b))} 더하면 $2a=${2*a}$`,target:14000}; },
+  sub(){ let p,q,a,b; do{ p=R.nz(-3,3); q=R.nz(-3,3); a=R.nz(-4,4); b=R.nz(-4,4); }while(Math.abs(p)===Math.abs(q)||a+b===0||a*p+b*q===0);
+    const rhs=P.tex(U(a+b,-(a*p+b*q))), eq=`a(${LX(p)})+b(${LX(q)})=${rhs}`;
+    if(Math.random()<.45) return {ask:'항등식이에요. $b$를 바로 구하려면 $x$에 얼마를 넣을까요?',q:eq,ans:String(p),wrong:nw(p,[q,-p,-q]),
+      why:`$a$가 붙은 괄호 ${iga(LX(p))} $0$이 되는 ${eul('x='+p)} 넣어요`,target:8000};
+    return {ask:'$x$에 대한 항등식일 때 $b$의 값은?',q:eq,ans:String(b),wrong:nw(b,[a,-b,-a,b*(p-q)]),
+      why:`${eul('x='+p)} 넣으면 $${p-q===1?'':p-q===-1?'-':p-q}b=${b*(p-q)}$`,target:15000,slow:1}; },
+  kid(){ let x,y,p,q; do{ x=R.nz(-4,4); y=R.nz(-4,4); p=R.nz(-3,3); q=R.nz(-3,3); }while(p===q||x===y||x+y===0||p*x+q*y===0);
+    const r=x+y, s=p*x+q*y, kl=(m,n)=>(m===1?'':m===-1?'-':m)+'k'+sg(n);
+    return {ask:'$k$의 값에 관계없이 항상 성립할 때 $x$의 값은?',q:`(k${sg(p)})x+(k${sg(q)})y=${kl(r,s)}`,ans:String(x),wrong:nw(x,[y,-x,r,s]),
+      why:`$k$에 대하여 정리하면 $x+y=${r}$, $${P.tex(P.add(P.m(p,1),P.m(q,0,1)))}=${s}$`,target:20000,slow:1}; },
+  cond(){ const d=Math.random()<.5, p=R.int(2,4), k=R.nz(-4,4), q=p*k, b=d?-k:k;
+    return {ask:`$x${d?'-':'+'}y=${p}$${jong(p)?'을':'를'} 만족시키는 모든 실수 $x$, $y$에 대하여 성립할 때 $b$의 값은?`,q:`ax+by=${q}`,ans:String(b),wrong:nw(b,[-b,q,p,-q]),
+      why:d?`$x=y+${p}$${jong(p)?'을':'를'} 넣어 $y$로 정리하면 $a+b=0$, $${p}a=${q}$`:`$y=${p}-x$를 넣어 $x$로 정리하면 $a-b=0$, $${p}b=${q}$`,target:15000,slow:1}; },
+  divid(){ const two=Math.random()<.4; const B=two?U(1,R.int(-2,2),R.nz(-3,3)):U(1,R.nz(-4,4)), Q=U(1,R.nz(-4,4)), r=two?U(R.nz(-2,3),R.int(-3,3)):K(R.nz(-5,5));
+    const bq=P.mul(B,Q), A=P.add(bq,r);
+    return {ask:`다항식 $A$를 ${ro(P.tex(B))} 나눈 몫이 $${P.tex(Q)}$, 나머지가 $${P.tex(r)}$일 때 $A$는?`,q:'A=BQ+R',ans:P.tex(A),
+      wrong:pick3(A,[P.add(bq,P.sc(r,-1)),bq,P.add(P.mul(B,r),Q),P.add(B,Q,r)]).map(P.tex),why:`$(${P.tex(B)})(${P.tex(Q)})${P.terms(r)[0][1]>0?'+':''}${P.tex(r)}$ — 전개해서 정리해요`,target:18000,slow:1,_A:[P.tex(B),P.tex(Q),P.tex(r)]}; },
+  coefsum(kind){ let p,q,n; do{ p=R.pick([1,2,2,3]); q=R.nz(-3,3); n=R.pick([3,3,4]); }while(p+q===0||q-p===0||(kind==='even'&&Math.abs(p+q)>3)||Math.abs(p)+Math.abs(q)>4);
+    const f1=(p+q)**n, fm=(q-p)**n, A=i=>'a_{'+i+'}', rhs=[...Array(n+1).keys()].map(i=>A(i)+(i?(i===1?'x':'x^{'+i+'}'):'')).join('+');
+    const all=[...Array(n+1).keys()], half=(f1+fm)/2, odd=(f1-fm)/2, b=P.tex(U(p,q));
+    const eq=`(${b})^{${n}}=${rhs}`;
+    if(kind==='all') return {ask:'$x$에 대한 항등식일 때, 아래 식의 값은?',q:eq,q2:all.map(A).join('+'),ans:String(f1),wrong:nw(f1,[fm,q**n,-f1,p**n]),why:`$x=1$을 넣으면 $${nb(p+q)}^{${n}}=${f1}$`,target:12000};
+    if(kind==='alt') return {ask:'$x$에 대한 항등식일 때, 아래 식의 값은?',q:eq,q2:all.map(i=>(i?(i%2?'-':'+'):'')+A(i)).join(''),ans:String(fm),wrong:nw(fm,[f1,-fm,q**n]),why:`$x=-1$을 넣으면 $${nb(q-p)}^{${n}}=${fm}$`,target:13000};
+    return {ask:'$x$에 대한 항등식일 때, 아래 식의 값은?',q:eq,q2:all.filter(i=>i%2===0).map(A).join('+'),ans:String(half),wrong:nw(half,[odd,f1,f1+fm,fm]),why:`$x=1$을 넣은 값 $${f1}$, $x=-1$을 넣은 값 ${eul(fm)} 더해서 $2$로 나눠요`,target:20000,slow:1}; },
+  sumAll(){ return S.coefsum('all'); }, sumAlt(){ return S.coefsum('alt'); }, sumEven(){ return S.coefsum('even'); },
+
+  /* DAY2 나머지정리 */
+  rem1(){ let a,f,v,g=0; do{ a=R.pick([1,-1,2,-2]); f=U(R.pick([1,1,2]),R.int(-3,3),R.int(-4,4),R.nz(-5,5)); v=ev(f,a); }while((Math.abs(v)>25||v===ev(f,-a))&&g++<60);
+    return {ask:`${ro(LX(a))} 나눈 나머지는?`,q:P.tex(f),ans:String(v),wrong:nw(v,[ev(f,-a),-v,ev(f,0)]),why:`$${LX(a)}=0$이 되는 ${eul('x='+a)} 넣으면 $${v}$`,target:15000}; },
+  rem2(){ let p,q; do{ p=R.pick([2,3,4]); q=R.nz(-5,5); }while(gcd(p,q)!==1);
+    const F=t=>'f\\left('+t+'\\right)', A=F(fr(-q,p));
+    return {ask:`$f(x)$를 ${ro(P.tex(U(p,q)))} 나눈 나머지는?`,q:'',ans:A,wrong:sw(A,R.shuf([F(fr(q,p)),F(fr(-p,q)),F(String(-q)),F(fr(p,q))])),why:`$${P.tex(U(p,q))}=0$이 되는 $x$의 값을 넣어요`,target:8000}; },
+  remquad(){ let p,q,a,b; do{ p=R.nz(-3,3); q=R.nz(-3,3); a=R.nz(-3,3); b=R.int(-4,5); }while(p===q);
+    const m=a*p+b,n=a*q+b,r=U(a,b);
+    return {ask:`$f(x)$를 $${pL(p)}${pL(q)}$${jong(LX(q))===1?'으로':'로'} 나눈 나머지는?`,q:`f(${p})=${m},\\quad f(${q})=${n}`,ans:P.tex(r),wrong:pick3(r,[U(-a,b),U(a,-b),b?U(b,a):null,U(a,m)]).map(P.tex),
+      why:`나머지를 $ax+b$로 놓으면 $${p===1?'':p===-1?'-':p}a+b=${m}$, $${q===1?'':q===-1?'-':q}a+b=${n}$`,target:20000,slow:1,_r:[p,m,q,n]}; },
+  remcub(){ let p,q,a,m,n; do{ p=R.nz(-2,3); q=R.nz(-2,3); a=R.nz(-3,3); m=R.nz(-3,4); n=R.nz(-4,4); }while(Math.abs(p-q)<1||Math.abs(p-q)>2);
+    const l=P.tex(U(m,n)), L=(m>0?'+':'')+l, v=a*(p-q)**2+m*p+n;
+    const head=`$f(x)$를 $${pL(q)}^{2}$으로 나눈 나머지가 ${ida(l)}. `;
+    if(Math.random()<.5) return {ask:head+`$${pL(p)}${pL(q)}^{2}$으로 나눈 나머지를 어떻게 놓을까요?`,q:'',ans:`a${pL(q)}^{2}${L}`,
+      wrong:[`a${pL(p)}^{2}${L}`,`a${pL(p)}${pL(q)}${L}`,`a${pL(q)}${L}`],why:`나머지도 $${pL(q)}^{2}$으로 나누면 $${l}$${jong(l)?'이':'가'} 남아야 해요`,target:12000};
+    return {ask:head+`$f(${p})=${v}$일 때, $${pL(p)}${pL(q)}^{2}$으로 나눈 나머지 $a${pL(q)}^{2}${L}$에서 $a$의 값은?`,q:'',ans:String(a),wrong:nw(a,[-a,v,a*(p-q)**2]),
+      why:`${eul('x='+p)} 넣으면 $${(p-q)**2===1?'':(p-q)**2}a${m*p+n?sg(m*p+n):''}=${v}$`,target:25000,slow:1,_c:[p,q,a,m,n,v]}; },
+  remsub(){ let m,n,a; do{ m=R.pick([2,2,3,-1]); n=R.nz(-5,5); a=R.pick([1,-1,2,-2,3]); }while(m*a+n===a);
+    const v=m*a+n, i=P.tex(U(m,n));
+    return {ask:`$f(${i})$${jong(i)?'을':'를'} ${ro(LX(a))} 나눈 나머지는?`,q:'',ans:F0(v),wrong:sw(F0(v),[F0(a),F0(-a),F0(n),F0(m*-a+n),F0(v+1),F0(v-1)]),why:`$x$ 자리에 $${a}$${jong(a)?'을':'를'} 넣어요. $${m}\\times${a<0?'('+a+')':a}${sg(n)}=${v}$`,target:10000}; },
+  remquo(){ let a,b,k,r; do{ a=R.nz(-3,3); b=R.nz(-3,3); k=R.nz(-4,5); r=R.nz(-5,5); }while(a===b||b-a===1);
+    const v=(b-a)*k+r;
+    return {ask:`몫 $Q(x)$를 ${ro(LX(b))} 나눈 나머지가 $${k}$일 때, $f(x)$를 ${ro(LX(b))} 나눈 나머지는?`,q:`f(x)=(${LX(a)})Q(x)${sg(r)}`,ans:String(v),wrong:nw(v,[k+r,(a-b)*k+r,(b-a)*k,k*r]),
+      why:`$f(${b})=${b-a<0?'('+(b-a)+')':b-a}\\times Q(${b})${sg(r)}$이고 $Q(${b})=${k}$`,target:18000,slow:1}; },
+
+  /* DAY3 인수정리 · 조립제법 */
+  fac1(){ const a=R.nz(-5,5), A=`f(${a})=0`;
+    return {ask:`$f(x)$가 ${ro(LX(a))} 나누어떨어지면?`,q:'',ans:A,wrong:[`f(${-a})=0`,`f(0)=${a}`,`f(${a})=${a}`],why:`$${LX(a)}=0$이 되는 값을 넣으면 $0$이에요`,target:6000}; },
+  fac1n(){ let p,k,c,two,g=0; do{ p=R.pick([1,-1,2,-2,3]); k=R.nz(-6,6); two=Math.random()<.5; c=two?-(p**3+k*p*p):-(p**3+k*p); }while((c===0||Math.abs(c)>30)&&g++<60);
+    return {ask:`${ro(LX(p))} 나누어떨어질 때 $a$의 값은?`,q:`x^{3}+a${two?'x^{2}':'x'}${sg(c)}`,ans:String(k),wrong:nw(k,[-k,c,k+2*p]),why:`$f(${p})=0$에서 $${p**3}${two?(p*p===1?'+':'+'+p*p):(p===1?'+':p===-1?'-':sg(p))}a${sg(c)}=0$`,target:15000,_n:[p,two,c]}; },
+  facq(){ let p,q; do{ p=R.nz(-3,3); q=R.nz(-3,3); }while(p===q||p+q===0||p*q-(p+q)**2===0);
+    const a=p*q-(p+q)**2, b=p*q*(p+q);
+    if(Math.random()<.5){ const A=`@$f(${p})=0$, $f(${q})=0$`;
+      return {ask:`$f(x)$가 $${pL(p)}${pL(q)}$${jong(LX(q))===1?'으로':'로'} 나누어떨어지면?`,q:'',ans:A,wrong:[`@$f(${-p})=0$, $f(${-q})=0$`,`@$f(${p})=f(${q})=1$`,`@$f(${p*q})=0$`],why:'두 일차식 각각으로 나누어떨어져요',target:8000}; }
+    return {ask:`$${pL(p)}${pL(q)}$${jong(LX(q))===1?'으로':'로'} 나누어떨어질 때 $a$의 값은?`,q:`x^{3}+ax+b`,ans:String(a),wrong:nw(a,[-a,b,p*q,p+q]),
+      why:`$f(${p})=0$, $f(${q})=0$을 연립해요`,target:30000,slow:1,_q:[p,q,a,b]}; },
+  same(){ const st=R.pick([0,1]), a=R.pick([1,2,-1,3]), k=R.nz(-4,6), line=Math.random()<.4, rs=[st,st+1,st+2].map(v=>v);
+    const A0=a===1?'':a===-1?'-':a, pr=rs.map(pL).join(''), pm=rs.map(r=>r?`(x+${r})`:'x').join('');
+    if(line){ return {ask:`최고차항의 계수가 $${a}$인 삼차식 $f(x)$는?`,q:rs.map(r=>`f(${r})=${r}`).join(',\\ '),ans:`${A0}${pr}+x`,wrong:[`${A0}${pr}`,`${A0}${pr}-x`,`${A0}${pr}+1`],why:'$f(x)-x$가 세 값에서 모두 $0$이에요',target:12000,_s:[a,rs,'x']}; }
+    return {ask:`최고차항의 계수가 $${a}$인 삼차식 $f(x)$는?`,q:rs.map(r=>`f(${r})`).join('=')+`=${k}`,ans:`${A0}${pr}${sg(k)}`,wrong:[`${A0}${pr}${sg(-k)}`,`${A0}${pm}${sg(k)}`,`${A0}${pr}`],why:`$f(x)${sg(-k)}$${jong(k)?'이':'가'} 세 값에서 모두 $0$이에요`,target:12000,_s:[a,rs,k]}; },
+  big(){ const N=R.pick([7,9,11,19,49,97,99]), m=R.int(5,20), up=Math.random()<.7, D=up?N+1:N-1, v=up?(m%2?N:1):1;
+    return {ask:`${ro(String(D))} 나눈 나머지는?`,q:`${N}^{${m}}`,ans:String(v),wrong:nw(v,[v===1?(up?N:N-1):1,-1,0,2]),
+      why:up?`${ro('x='+N)} 놓고 $x+1$로 나누면 나머지는 $(-1)^{${m}}=${(-1)**m}$`+(m%2?`, 음수이니 $${D}$${jong(D)?'을':'를'} 더해요`:''):`${ro('x='+N)} 놓고 $x-1$로 나누면 나머지는 $1$`,target:12000,_m:[N,m,D]}; },
+  sy(){ let a,c,r; do{ a=R.pick([1,-1,2,-2,3]); c=[R.pick([1,1,2]),R.int(-4,4),R.int(-5,5),R.int(-6,6)]; if(Math.random()<.45) c[R.pick([1,2])]=0; r=synth(a,c); }while(Math.max(...r[0].bot.map(Math.abs),...r[0].mid.slice(1).map(Math.abs))>40);
+    const b=r[0].bot, f=U(...c);
+    return {ask:`조립제법으로 $(${P.tex(f)})\\div(${LX(a)})$ 칸을 채우세요`,q:'',grid:{a,c,lv:1},ans:b.join(','),wrong:[],why:`몫 $${P.tex(U(...b.slice(0,3)))}$, 나머지 $${b[3]}$`,target:45000,slow:1}; },
+  syq(){ let p,q; do{ p=R.pick([2,3]); q=R.nz(-4,4); }while(gcd(p,q)!==1);
+    const d=P.tex(U(p,q)), t=-q>0?`x-${fr(q*-1,p)}`:`x+${fr(q,p)}`, h=`\\dfrac{1}{${p}}`;
+    return {ask:`$f(x)$를 $${t}$로 나눈 몫이 $Q(x)$, 나머지가 $R$일 때, ${ro(d)} 나눈 몫과 나머지는?`,q:'',ans:`@몫 $${h}Q(x)$, 나머지 $R$`,wrong:[`@몫 $${p}Q(x)$, 나머지 $R$`,`@몫 $${h}Q(x)$, 나머지 $${h}R$`,`@몫 $Q(x)$, 나머지 $R$`],
+      why:`$\\left(${t}\\right)Q(x)=(${d})\\times${h}Q(x)$. 나머지는 그대로예요`,target:12000}; },
+  syr(){ let a,c,r; do{ a=R.pick([1,-1,2,-2]); c=[R.pick([1,2,3]),R.nz(-6,6),R.int(-5,6)]; r=synth(a,c,2); }while(r[1].bot[1]===0);
+    const L='('+LX(a)+')';
+    return {ask:`$${P.tex(U(...c))}=p${L}^{2}+q${L}+r$ — 조립제법을 거듭 써서 칸을 채우세요`,q:'',grid:{a,c,lv:2},ans:[r[0].bot,r[1].bot].join('|'),wrong:[],why:`$p=${r[1].bot[0]}$, $q=${r[1].bot[1]}$, $r=${r[0].bot[2]}$ — 나머지가 차례로 $r$, $q$, 마지막 몫이 $p$`,target:45000,slow:1}; },
+  syr3(){ let a,p,q,r,s,f; do{ a=R.pick([1,-1,2]); p=R.pick([1,2,-1]); q=R.nz(-3,3); r=R.nz(-4,4); s=R.nz(-5,5); const L=U(1,-a); f=P.add(P.sc(P.pow(L,3),p),P.sc(P.pow(L,2),q),P.sc(L,r),K(s)); }while(q===r||q===s||r===s);
+    const L='('+LX(a)+')', w=R.pick([['q',q,[r,s,p]],['r',r,[q,s,p]],['s',s,[r,q,-s]]]);
+    return {ask:`항등식일 때 $${w[0]}$의 값은?`,q:`${P.tex(f)}`,q2:`=p${L}^{3}+q${L}^{2}+r${L}+s`,ans:String(w[1]),wrong:nw(w[1],w[2]),why:`조립제법을 거듭 쓰면 나머지가 차례로 $s=${s}$, $r=${r}$, $q=${q}$`,target:35000,slow:1,_t:[a,p,q,r,s]}; },
+});
+
+/* ── 03 인수분해 ── ans = fz 로 만든 '끝까지 인수분해한' 곱. 문제 식은 그 곱을 전개해서 만든다 */
+const YB=(y,q)=>y?P.sc(Y,q):K(q);
+Object.assign(S,{
+  /* DAY1 인수분해 공식 */
+  com(){ const t=R.int(0,2), c=R.pick([2,3]);
+    if(t===0){ const r=R.int(1,4), ans=fz(c,[X],[U(1,r)],[U(1,-r)]); return fq({ans,part:fz(c,[X],[U(1,0,-r*r)]),w:[fz(c,[X],[U(1,-r),2]),fz(c,[X],[U(1,r),2]),fz(c,[X],[U(1,0,r*r)])],why:`먼저 $${c}x$로 묶으면 $${c}x(x^{2}-${r*r})$`}); }
+    if(t===1){ const a=R.int(1,3), b=R.nz(-4,4); if(gcd(a,b)>1) return S.com(); const L=P.add(P.sc(X,a),P.sc(Y,b)), ans=fz(c,[P.m(1,1,1)],[L]);
+      return fq({ans,part:fz(1,[P.m(1,1,1)],[P.sc(L,c)]),w:[fz(c,[P.m(1,1,1)],[P.add(P.sc(X,a),P.sc(Y,-b))]),fz(c,[X],[L]),fz(c,[P.m(1,1,1)],[P.add(P.sc(X,c*a),P.sc(Y,b))])],why:`모든 항에 들어 있는 $${c}xy$를 묶어요`}); }
+    const r=R.nz(-3,3), ans=fz(1,[X],[U(1,r),2]); return fq({ans,part:fz(1,[X],[U(1,2*r,r*r)]),w:[fz(1,[X],[U(1,-r),2]),fz(1,[X],[U(1,r)],[U(1,-r)]),fz(1,[P.m(1,2)],[U(1,2*r)])],why:`$x$로 묶으면 $x(${P.tex(U(1,2*r,r*r))})$`}); },
+  pst(){ const y=Math.random()<.35, p=R.pick([1,2,3]); let q; do{ q=R.int(1,5); }while(gcd(p,q)!==1||(p===1&&q===1&&!y)); const s=R.pick([1,-1]), A=P.sc(X,p), B=YB(y,q*s), N=P.sc(B,-1);
+    const ans=fz(1,[P.add(A,B),2]); return fq({ans,w:[fz(1,[P.add(A,N),2]),fz(1,[P.add(A,B)],[P.add(A,N)]),p>1?fz(1,[P.add(P.sc(X,p*p),B),2]):fz(1,[P.add(A,P.sc(B,2)),2]),fz(1,[P.add(A,YB(y,q*q*s)),2])],
+      why:`양 끝이 $${pw(A,2)}$, $${pw(YB(y,q),2)}$이고, 가운데 항의 부호는 $${s>0?'+':'-'}$`,target:8000}); },
+  dsq(){ const y=Math.random()<.4, p=R.pick([1,2,3,4]); let q; do{ q=R.int(1,5); }while(gcd(p,q)!==1||(p===1&&q===1)); const A=P.sc(X,p), B=YB(y,q), N=P.sc(B,-1);
+    const ans=fz(1,[P.add(A,B)],[P.add(A,N)]); return fq({ans,w:[fz(1,[P.add(A,N),2]),fz(1,[P.add(A,B),2]),p>1?fz(1,[P.add(P.sc(X,p*p),B)],[P.add(X,N)]):fz(1,[P.add(A,YB(y,q*q))],[P.add(A,YB(y,-1))]),fz(1,[P.add(A,YB(y,q*q))],[P.add(A,YB(y,-q*q))])],
+      why:`$${pw(A,2)}-${pw(B,2)}$ 꼴이에요`,target:7000}); },
+  xab(){ let a,b; do{ a=R.nz(-7,7); b=R.nz(-7,7); }while(a===b||a+b===0);
+    const L=v=>[U(1,v)], alt=[]; for(let d=1;d<=Math.abs(a*b);d++) if(a*b%d===0){ alt.push(fz(1,L(d),L(a*b/d)),fz(1,L(-d),L(-a*b/d))); }
+    return fq({ans:fz(1,L(a),L(b)),w:[fz(1,L(-a),L(-b)),fz(1,L(a),L(-b)),fz(1,L(-a),L(b)),...alt.slice(0,6)],why:`더해서 $${a+b}$, 곱해서 $${a*b}$인 두 수는 $${a}$, $${b}$`,target:9000}); },
+  axb(){ let a,b,c,d,g=0; do{ a=R.pick([2,3]); c=R.pick([1,1,2]); b=R.nz(-5,5); d=R.nz(-5,5); }while((gcd(a,b)!==1||gcd(c,d)!==1||a*d+b*c===0||(a===c&&b===d)||(a===c&&b===-d))&&g++<200);
+    const L=(m,n)=>[U(m,n)]; return fq({ans:fz(1,L(a,b),L(c,d)),w:[fz(1,L(a,d),L(c,b)),fz(1,L(a,-b),L(c,-d)),fz(1,L(a,b),L(c,-d)),fz(1,L(a,-b),L(c,d))],
+      why:`대각선으로 곱해 더하면 $${a*d<0?'('+a*d+')':a*d}+${b*c<0?'('+b*c+')':b*c}=${a*d+b*c}$`,target:14000}); },
+  tri(){ const al=R.pick([1,-1,2,-2,3,-3]), be=R.pick([1,-1,2,-2,3,-3]), T=(u,v)=>fz(1,[P.add(X,P.sc(Y,u),K(v)),2]);
+    return fq({ans:T(al,be),w:[T(-al,be),T(al,-be),T(-al,-be)],why:`$xy$ 항의 부호로 $y$의 부호(${al>0?'$+$':'$-$'}), $x$ 항의 부호로 상수의 부호(${be>0?'$+$':'$-$'})를 정해요`,target:13000}); },
+  cub(){ const y=Math.random()<.35, p=R.pick([1,1,2]); let q; do{ q=R.int(1,3); }while(gcd(p,q)!==1); const s=R.pick([1,-1]), A=P.sc(X,p), B=YB(y,q*s), N=P.sc(B,-1), AB=P.mul(A,B);
+    return fq({ans:fz(1,[P.add(A,B),3]),w:[fz(1,[P.add(A,N),3]),fz(1,[P.add(A,B)],[P.add(P.mul(A,A),P.sc(AB,-1),P.mul(B,B))]),fz(1,[P.add(A,B),2],[P.add(A,N)]),fz(1,[P.add(A,YB(y,s*3*q)),3])],
+      why:`양 끝이 $${pw(A,3)}$, $${pw(B,3)}$이고 가운데가 $3a^{2}b$, $3ab^{2}$ 꼴이에요`,target:11000}); },
+  c3(s){ const y=Math.random()<.35, p=R.pick([1,1,2,3]); let q; do{ q=R.int(1,4); }while(gcd(p,q)!==1||(p===1&&q===1&&!y&&Math.random()<.7)); const A=P.sc(X,p), B=YB(y,q*s), AB=P.mul(A,B), A2=P.mul(A,A), B2=P.mul(B,B);
+    return fq({ans:fz(1,[P.add(A,B)],[P.add(A2,P.sc(AB,-1),B2)]),w:[fz(1,[P.add(A,B)],[P.add(A2,AB,B2)]),fz(1,[P.add(A,P.sc(B,-1))],[P.add(A2,AB,B2)]),fz(1,[P.add(A,B),3]),fz(1,[P.add(A,B)],[P.add(A2,P.sc(AB,-2),B2)])].filter(Boolean),
+      why:`$${pw(A,3)}${s>0?'+':'-'}${pw(YB(y,q),3)}$ 꼴 — 뒤 인수의 가운데 항은 앞 인수와 부호가 반대예요`,target:9000}); },
+  c3p(){ return S.c3(1); }, c3m(){ return S.c3(-1); },
+  abc(){ const al=R.pick([1,-1,2]), be=R.pick([1,-1,2,-2]), B=P.sc(Y,al), C=K(be), m=(u,v,s,k)=>{ const b=P.sc(Y,u), c=K(v); return fz(1,[P.add(X,b,c)],[P.add(X2,P.mul(b,b),P.mul(c,c),P.sc(P.mul(X,b),s),P.sc(P.mul(b,c),s),P.sc(P.mul(c,X),k==null?s:k))]); };
+    return fq({ans:m(al,be,-1),w:[m(al,be,1),m(-al,be,-1),m(al,-be,-1),m(al,be,-2)],why:`$a=x$, $b=${P.tex(B)}$, $c=${be}$인 $a^{3}+b^{3}+c^{3}-3abc$ 꼴이에요`,target:18000,slow:1}); },
+  zero(){ let a,b,c; do{ a=R.nz(-6,6); b=R.nz(-6,6); c=-a-b; }while(!c||Math.abs(c)>7||a===b||b===c||a===c); const w=v=>v<0?'('+v+')':String(v), v=3*a*b*c;
+    return {ask:'계산한 값은?',q:`${w(a)}^{3}+${w(b)}^{3}+${w(c)}^{3}`,ans:String(v),wrong:nw(v,[-v,0,v/3,a*b*c*2]),why:`$${w(a)}+${w(b)}+${w(c)}=0$이므로 세제곱의 합은 $3abc$예요`,target:14000}; },
+  qua(){ const q=R.int(1,3), y=Math.random()<.4, B=YB(y,q), XB=P.mul(X,B), B2=P.mul(B,B), M=(u,w=1)=>[P.add(X2,P.sc(XB,u),P.sc(B2,w))];
+    return fq({ans:fz(1,M(1),M(-1)),w:[fz(1,[P.add(X2,B2),2]),fz(1,[M(1)[0],2]),fz(1,M(1,-1),M(-1,-1)),fz(1,M(2),M(-2))],why:`$(x^{2}+${P.tex(B2)})^{2}-${P.tex(P.mul(XB,XB))}$ — 제곱의 차예요`,target:12000}); },
+  again(){ if(Math.random()<.4){ const q=R.int(1,3), y=Math.random()<.4, B=YB(y,q), B2=P.mul(B,B), N=P.sc(B,-1);
+      return fq({ans:fz(1,[P.add(X2,B2)],[P.add(X,B)],[P.add(X,N)]),part:fz(1,[P.add(X2,B2)],[P.add(X2,P.sc(B2,-1))]),w:[fz(1,[P.add(X,B),2],[P.add(X,N),2]),fz(1,[P.add(X,B),4]),fz(1,[P.add(X2,B2),2])],why:'제곱의 차를 두 번 써요',target:10000}); }
+    const q=R.nz(-4,4), p=R.pick([1,1,2]), A=P.sc(X,p), T=(u,v)=>[P.add(A,P.sc(Y,u),K(v))];
+    return fq({ans:fz(1,T(1,q),T(-1,-q)),w:[fz(1,T(1,q),T(-1,q)),fz(1,T(1,-q),T(-1,q)),fz(1,T(1,-q),T(-1,-q))],why:`$y$가 있는 세 항을 묶으면 $${P.tex(P.mul(A,A))}-(y${sg(q)})^{2}$`,target:16000,slow:1}); },
+
+  /* DAY2 복잡한 식의 인수분해 */
+  subt(){ let p,a,b,g=0; do{ p=R.nz(-4,4); a=R.nz(-8,6); b=R.nz(-8,6); }while((a===b||a+b===0||(fac2(p,a).length===1&&fac2(p,b).length===1&&Math.random()<.9))&&g++<300);
+    const T=P.tex(U(1,p,0)), ans=fz(1,...fac2(p,a),...fac2(p,b)), m=a+b;
+    return fq({q:`(${T})^{2}${m===1?'+':m===-1?'-':sg(m)}(${T})${sg(a*b)}`,ans,part:fz(1,[U(1,p,a)],[U(1,p,b)]),w:[fz(1,...fac2(p,-a),...fac2(p,-b)),fz(1,...fac2(p,a),...fac2(p,-b)),fz(1,...fac2(-p,a),...fac2(-p,b)),fz(1,[U(1,p,a+1)],[U(1,p,b-1)])],why:`$${T}=t$로 놓으면 $(t${sg(a)})(t${sg(b)})$`,target:25000,slow:1}); },
+  pair(){ const c=R.nz(-2,4), b=c-1, a=c-R.int(2,3), d=b+c-a, s=R.shuf([a,b,c,d]); /* a+d=b+c */ if(a+d===0) return S.pair();
+    const t=v=>P.tex(U(1,v,0)), f=v=>v===0?'x':`(x${sg(v)})`;
+    return {ask:'둘씩 짝 지어 전개할 때, 공통부분이 되는 식은?',q:s.slice().sort((x,y)=>(x===0?-1:y===0?1:0)).map(f).join(''),ans:t(a+d),wrong:sw(t(a+d),[t(a+b),t(a+c),t(c+d),t(b+d),t(a+d+1),t(a+d-1)]),
+      why:`상수항의 합이 같은 짝은 $${f(a)}${f(d)}$, $${f(b)}${f(c)}$`,target:15000,_p:[a,b,c,d]}; },
+  bq1(){ const r=R.int(1,3); let b; do{ b=R.nz(-6,9); }while(b===r*r||b===-r*r); const ap=r*r;
+    const fb=isSq(b)?[[U(1,Math.sqrt(b))],[U(1,-Math.sqrt(b))]]:[[U(1,0,-b)]];
+    return fq({ans:fz(1,[U(1,r)],[U(1,-r)],...fb),part:fz(1,[U(1,0,-ap)],[U(1,0,-b)]),w:[fz(1,[U(1,0,ap)],[U(1,0,b)]),fz(1,[U(1,r),2],[U(1,0,-b)]),fz(1,[U(1,r)],[U(1,-r)],[U(1,0,b)]),fz(1,[U(1,-r),2],[U(1,0,b)])],why:`$x^{2}=t$로 놓으면 $(t${sg(-ap)})(t${sg(-b)})$. ${eul('x^{2}-'+ap)} 한 번 더 인수분해해요`,target:15000}); },
+  bq2(){ let q,r; do{ q=R.pick([1,2,3,4,-1,-2,-3]); r=R.int(1,4); }while(isSq(r*r-4*q)); const y=0, mid=2*q-r*r, f=P.tex(P.add(P.m(1,4),P.m(mid,2),K(q*q))), T=r===1?'x^{2}':r*r+'x^{2}';
+    if(Math.random()<.5){ const A=`(x^{2}${sg(q)})^{2}-${T}`; return {ask:'$A^{2}-B^{2}$ 꼴로 바꾼 식은?',q:f+'=',ans:A,wrong:[`(x^{2}${sg(q)})^{2}`,`(x^{2}${sg(q)})^{2}+${T}`,`(x^{2}${sg(-q)})^{2}-${T}`],why:`$(x^{2}${sg(q)})^{2}=${P.tex(P.add(P.m(1,4),P.m(2*q,2),K(q*q)))}$이므로 $${T}$${jong(T)?'을':'를'} 빼요`,target:13000,_e:1}; }
+    return fq({q:f,ans:fz(1,[U(1,r,q)],[U(1,-r,q)]),w:[fz(1,[U(1,0,q),2]),fz(1,[U(1,r,-q)],[U(1,-r,-q)]),fz(1,[U(1,r,q),2]),fz(1,[U(1,2*r,q)],[U(1,-2*r,q)])],why:`$(x^{2}${sg(q)})^{2}-${T}$`,target:16000}); },
+  low(){ let a,b; do{ a=R.nz(-4,4); b=R.nz(-4,4); }while(a===b||a+b===0); const s=R.pick([1,1,-1]), M=(u,v,w=s)=>fz(1,[U(1,u)],[P.add(X,P.sc(Y,w),K(v))]);
+    return fq({ans:M(a,b),w:[M(b,a),M(-a,-b),M(-a,b),M(a,-b),M(a,b,-s)],why:`차수가 낮은 $y$로 정리하면 $${s<0?'-':''}(${P.tex(U(1,a))})y$와 $(${P.tex(U(1,a))})(${P.tex(U(1,b))})$`,target:22000,slow:1}); },
+  two(){ let a,b,c,d; do{ a=R.nz(-3,3); c=R.nz(-3,3); b=R.nz(-4,4); d=R.nz(-4,4); }while(a===c||b===d||a+c===0); const L=(u,v)=>[P.add(X,P.sc(Y,u),K(v))], M=(p,q,r,s)=>fz(1,L(p,q),L(r,s));
+    const cy=P.mul(P.add(P.sc(Y,a),K(b)),P.add(P.sc(Y,c),K(d)));
+    return fq({ans:M(a,b,c,d),w:[M(a,d,c,b),M(a,-b,c,-d),M(-a,b,-c,d),M(a,-b,c,d)],why:`$x$가 없는 부분이 $(${P.tex(P.add(P.sc(Y,a),K(b)))})(${P.tex(P.add(P.sc(Y,c),K(d)))})$`,target:28000,slow:1}); },
+
+  /* DAY3 인수정리 · 활용 */
+  cubic(){ let r,p,q; if(Math.random()<.65){ let a,b,c; do{ a=R.pick([1,-1,2,-2]); b=R.nz(-4,4); c=R.nz(-4,4); }while(a===b||b===c||a===c); r=a; p=-(b+c); q=b*c; }
+    else { do{ r=R.pick([1,-1,2,-2]); p=R.int(-3,3); q=R.nz(-4,4); }while(isSq(p*p-4*q)); }
+    const f=P.mul(U(1,-r),U(1,p,q)); const c=[3,2,1,0].map(i=>f.get(i+',0,0')||0); return {r,p,q,f,c}; },
+  root(){ let z,bad; do{ z=S.cubic(); bad=[1,-1,2,-2,3,-3].filter(v=>ev(z.f,v)!==0); }while(bad.length<3);
+    return {ask:'$f(\\alpha)=0$이 되는 $\\alpha$는?',q:`f(x)=${P.tex(z.f)}`,ans:String(z.r),wrong:R.shuf(bad).slice(0,3).map(String),why:`$f(${z.r})=0$이므로 $${LX(z.r)}$${jong(LX(z.r))?'이':'가'} 인수예요`,target:15000,_r:z.r}; },
+  cubf(){ const z=S.cubic(), fs=(r,p,q)=>fz(1,[U(1,-r)],...fac2(p,q)), full=fac2(z.p,z.q), ans=fz(1,[U(1,-z.r)],...full);
+    return fq({ans,part:fz(1,[U(1,-z.r)],[U(1,z.p,z.q)]),w:[fs(-z.r,z.p,z.q),fs(-z.r,-z.p,z.q),fs(z.r,-z.p,z.q),fs(z.r,z.p,-z.q)],why:`$f(${z.r})=0$. 조립제법으로 나눈 몫은 $${P.tex(U(1,z.p,z.q))}$`,target:30000,slow:1}); },
+  syf(){ const z=S.cubic(), b=[1,z.p,z.q,0], ans=fz(1,[U(1,-z.r)],...fac2(z.p,z.q));
+    return {ask:`$f(x)=${P.tex(z.f)}$, $f(${z.r})=0$이에요. 조립제법으로 몫을 구하세요`,q:'',grid:{a:z.r,c:z.c,lv:1},ans:b.join(','),wrong:[],why:`$f(x)=${ans.t}$`,target:45000,slow:1,_syf:[P.tex(z.f),ans.t]}; },
+  coefk(){ let p,k,c,g=0; do{ p=R.pick([1,-1,2,-2]); k=R.nz(-5,5); c=-(p**3+k*p*p-2*p); }while((!c||Math.abs(c)>25)&&g++<50);
+    return {ask:`$${LX(p)}$${jong(LX(p))?'을':'를'} 인수로 가질 때 $a$의 값은?`,q:`x^{3}+ax^{2}-2x${sg(c)}`,ans:String(k),wrong:nw(k,[-k,c,k+p]),why:`$f(${p})=0$에서 $${p**3}${p*p===1?'+':'+'+p*p}a${sg(-2*p)}${sg(c)}=0$`,target:16000,_k:[p,c]}; },
+  calc(){ const t=R.int(0,3);
+    if(t===0){ const m=R.pick([50,100,30]), d=R.int(1,4), v=4*m*d; return {ask:'계산한 값은?',q:`${m+d}^{2}-${m-d}^{2}`,ans:String(v),wrong:nw(v,[2*m*d,v/2+d,4*d*d,2*m]),why:`$(${m+d}+${m-d})(${m+d}-${m-d})=${2*m}\\times${2*d}$`,target:10000,_n:[(m+d)**2-(m-d)**2]}; }
+    if(t===1){ const d=R.int(1,4), m=R.pick([50,100]), n=m-d; return {ask:'계산한 값은?',q:`${n}^{2}+2\\times${n}\\times${d}+${d}^{2}`,ans:String(m*m),wrong:nw(m*m,[(m+d)**2,(n-d)**2,m*m-d*d,m*10]),why:`$(${n}+${d})^{2}=${m}^{2}$`,target:10000,_n:[n*n+2*n*d+d*d]}; }
+    if(t===2){ const n=R.pick([49,99,19]); return {ask:'계산한 값은?',q:`\\dfrac{${n}^{3}+1}{${n}^{2}-${n}+1}`,ans:String(n+1),wrong:nw(n+1,[n-1,n,n*n+1]),why:`분자는 $(${n}+1)(${n}^{2}-${n}+1)$`,target:12000,_n:[(n**3+1)/(n*n-n+1)]}; }
+    const n=R.pick([51,101,21]); return {ask:'계산한 값은?',q:`\\dfrac{${n}^{3}-1}{${n}^{2}+${n}+1}`,ans:String(n-1),wrong:nw(n-1,[n+1,n,n*n-1]),why:`분자는 $(${n}-1)(${n}^{2}+${n}+1)$`,target:12000,_n:[(n**3-1)/(n*n+n+1)]}; },
+  val(){ const t=R.int(0,2), s=R.int(2,6), d=R.int(1,5), m=R.nz(-4,4);
+    if(t===0) return {ask:`$x+y=${s}$, $x-y=${d}$일 때, 식의 값은?`,q:'x^{3}+x^{2}y-xy^{2}-y^{3}',ans:String(s*s*d),wrong:nw(s*s*d,[s*d*d,s*d,s*s+d]),why:'$(x+y)^{2}(x-y)$로 인수분해돼요',target:16000,_xy:[(s+d)/2,(s-d)/2]};
+    if(t===1) return {ask:`$x+y=${s}$, $xy=${m}$일 때, 식의 값은?`,q:'x^{2}y+xy^{2}',ans:String(s*m),wrong:nw(s*m,[s+m,s*s*m,-s*m]),why:'$xy(x+y)$로 인수분해돼요',target:9000};
+    return {ask:`$x-y=${d}$, $xy=${m}$일 때, 식의 값은?`,q:'x^{2}y-xy^{2}',ans:String(d*m),wrong:nw(d*m,[-d*m,d+m,d*d*m]),why:'$xy(x-y)$로 인수분해돼요',target:9000}; },
+  tria(){ const [a,b,c]=R.pick([['a','b','c'],['b','c','a'],['c','a','b']]); const iso=`@$${a}=${b}$인 이등변삼각형`, rt=v=>`@빗변의 길이가 $${v}$인 직각삼각형`, eq='@정삼각형', both=`@$${a}=${b}$인 이등변삼각형 또는 빗변의 길이가 $${c}$인 직각삼각형`;
+    const m=(u,v)=>[u,v].sort().join('');
+    const L=[[`${a}^{2}-${b}^{2}+${m(a,c)}-${m(b,c)}=0`,iso,[rt(a),rt(c),eq],`$(${a}-${b})(${a}+${b}+${c})=0$이고 $${a}+${b}+${c}$는 $0$이 아니에요`],
+      [`${a}^{3}+${m(a+'^{2}',b)}-${m(a,c+'^{2}')}+${m(a,b+'^{2}')}+${b}^{3}-${m(b,c+'^{2}')}=0`,rt(c),[rt(a),iso,eq],`$(${a}+${b})(${a}^{2}+${b}^{2}-${c}^{2})=0$`],
+      [`${a}^{3}+${b}^{3}+${c}^{3}=3abc`,eq,[iso,rt(c),rt(a)],`$${a}+${b}+${c}$는 $0$이 아니므로 $${a}=${b}=${c}$`],
+      [`${a}^{4}-${b}^{4}-${m(a+'^{2}',c+'^{2}')}+${m(b+'^{2}',c+'^{2}')}=0`,both,[iso,rt(c),eq],`$(${a}^{2}-${b}^{2})(${a}^{2}+${b}^{2}-${c}^{2})=0$`]];
+    const z=R.pick(L); return {ask:'세 변의 길이가 $a$, $b$, $c$인 삼각형의 모양은?',q:z[0],ans:z[1],wrong:z[2],why:z[3],target:20000,slow:1}; },
+});
+
+
 const TARGET={sym:7000,rev:7000,coef:10000,
   num:{sqP:9000,sqM:9000,diff:9000,xab:9000,axb:12000,tri:15000,cubeP:14000,cubeM:14000,sumC:9000,difC:9000,x3:15000,quart:10000}};
 function wpick(pairs){ const s=pairs.reduce((a,p)=>a+p[1],0); let r=Math.random()*s; for(const p of pairs){ r-=p[1]; if(r<0) return p[0]; } return pairs[pairs.length-1][0]; }
 
+/* 유형 문제 하나(g02·g03) — speed 면 오래 걸리는 문제·칸 채우기는 빼고. 낼 게 없으면 null */
+function makeS(f,speed){
+  const pool=f.gens.map(g=>[g,5/f.gens.length]); if(f.cq.length) pool.push(['',f.gens.length?2:5]);
+  for(let n=0;n<60;n++){ const k=wpick(pool);
+    if(!k){ const c=R.pick(f.cq); return {fid:f.id,day:f.day,ty:'cq',kind:'방법 고르기',ask:c.ask,q:c.q,ch:R.shuf([{t:c.a,ok:true},...c.w.map(t=>({t,ok:false}))]),target:8000}; }
+    const g=S[k](); if(speed&&(g.slow||g.grid)) continue; if(!g.grid&&g.wrong.length<3) continue;
+    return {fid:f.id,day:f.day,ty:k,kind:g.grid?'조립제법 칸 채우기':g._f?'인수분해하기':'값 구하기',ask:g.ask,q:g.q,q2:g.q2,why:g.why,grid:g.grid,target:g.target,g,
+      ch:g.grid?[]:R.shuf([{t:g.ans,ok:true},...g.wrong.map(t=>({t,ok:false}))])}; }
+  return null; }
 /* 문제 하나 — speed 면 계수 문제는 빼고 */
 function makeQ(f,speed){
+  if(f.gens) return makeS(f,speed);
   const types=[['sym',f.gen?3:6]]; if(f.rev) types.push(['rev',2]);
   if(f.gen){ types.push(['num',5]); if(!speed&&f.gen!=='tri') types.push(['coef',2]); }
   const ty=wpick(types);
@@ -268,7 +533,9 @@ const sb=(typeof supabase!=='undefined')?supabase.createClient(SB_URL,SB_ANON):n
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
 const $=id=>document.getElementById(id);
 const app=()=>$('app');
-const FM={}; BANK.formulas.forEach(f=>FM[f.id]=f);
+const FM={}; Object.values(BANKS).forEach(b=>b.formulas.forEach(f=>FM[f.id]=f));
+const W=()=>BANK.w||'공식', TITLE=()=>BANK.title||'곱셈공식 트레이닝';
+const OK_SP={}; const canSpeed=f=>{ if(!f.gens) return true; if(!(f.id in OK_SP)) OK_SP[f.id]=!!makeS(f,true); return OK_SP[f.id]; };
 
 let TOK='', DEMO=false, NAME='', BAN='', OPENK='';
 let HIST={};    // 공식id → [{o:정답, z:목표 시간 안}] 최근 5개
@@ -284,10 +551,11 @@ function saveLocal(){ lset('hist',HIST); lset('cnt',CNT); lset('best',BEST); }
 /* ── TeX ── */
 function tx(s,disp){ if(typeof katex==='undefined') return E(s);
   try{ return katex.renderToString(s,{throwOnError:false,displayMode:!!disp}); }catch(e){ return E(s); } }
-function txt(s){ return E(s).replace(/\$([^$]+)\$/g,(m,a)=>tx(a.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'))); }
+function txt(s){ return E(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\$([^$]+)\$/g,(m,a)=>tx(a.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'))); }
 
+const cx=s=>String(s)[0]==='@'?txt(String(s).slice(1)):tx(s);   // 선지 — '@' 면 글
 /* ── 여는 시각 ── */
-function openAt(day){ const o=(BANK.open[OPENK]||{})[String(day)]; return o?new Date(o):null; }
+function openAt(day,bk){ const o=((bk||BANK).open[OPENK]||{})[String(day)]; return o?new Date(o):null; }
 function isOpen(day){ if(DEMO) return true; const t=openAt(day); return !!t&&Date.now()>=t.getTime(); }
 const WD='일월화수목금토';
 function fmtOpen(t){ if(!t) return '일정 미정'; const k=new Date(t.getTime()+9*3600e3);
@@ -322,38 +590,45 @@ function home(){
   const open=openFormulas(), core=open.filter(f=>f.core);
   const done=core.filter(f=>state(f.id)==='done').length;
   let h=`<div class="top"><span class="brand">수학은유강</span><span class="who">${E(NAME)}${BAN?' · '+E(BAN):''}</span></div>`;
-  h+=`<h1 class="pl">곱셈공식 트레이닝</h1><div class="sub">${E(BANK.unit)} · 수업한 공식만 열려요</div>`;
+  h+=`<h1 class="pl">${E(TITLE())}</h1><div class="sub">${E(BANK.unit)} · 수업한 ${W()}만 열려요</div>`;
   if(!open.length){
     const t=openAt(1);
     h+=`<div class="card"><b>아직 열리지 않았어요</b><div class="note" style="margin-top:4px">${t?E(fmtOpen(t))+' 수업이 끝나면 열려요~':'이 반 일정이 아직 안 들어갔어요. 쌤한테 알려 주세요~'}</div></div>`;
   } else {
     h+=`<div class="card"><div class="mast"><span class="big pl">${done}</span><span class="of">/ ${core.length} 완성</span>`
-      +`<span class="lb">${done===core.length&&core.length?'열린 공식 모두 완성':'완성까지 '+(core.length-done)+'개'}</span></div>`
+      +`<span class="lb">${done===core.length&&core.length?'열린 '+W()+' 모두 완성':'완성까지 '+(core.length-done)+'개'}</span></div>`
       +`<div class="meter"><i style="width:${core.length?Math.round(done/core.length*100):0}%"></i></div>`
-      +`<div class="chips">${core.map(f=>`<span class="chip ${state(f.id)==='done'?'done':state(f.id)==='ing'?'ing':''}">${tx(f.chip||f.lhs)}</span>`).join('')}</div>`
-      +`<div class="note" style="margin-top:10px">완성 = 최근 3번 연속 정답, 그중 2번은 빠르게. 덜 된 공식이 더 자주 나와요.</div></div>`;
-    h+=`<button class="btn pri" data-go="prac">연습 12문제<small>전개하기 · 공식 고르기 · 계수 구하기 — 틀리면 공식을 바로 보여 줘요</small></button>`;
+      +`<div class="chips">${core.map(f=>`<span class="chip ${state(f.id)==='done'?'done':state(f.id)==='ing'?'ing':''}">${f.gens?txt(f.chip):tx(f.chip||f.lhs)}</span>`).join('')}</div>`
+      +`<div class="note" style="margin-top:10px">완성 = 최근 3번 연속 정답, 그중 2번은 빠르게. 덜 된 ${W()}이 더 자주 나와요.</div></div>`;
+    h+=`<button class="btn pri" data-go="prac">연습 12문제<small>${E(BANK.modes||'전개하기 · 공식 고르기 · 계수 구하기 — 틀리면 공식을 바로 보여 줘요')}</small></button>`;
     h+=`<div class="row2"><button class="btn" data-go="speed">스피드 60초<small>${BEST?'최고 '+BEST+'개':'몇 개나 맞힐까'}</small></button>`
-      +`<button class="btn" data-go="cards">공식 카드<small>가려 놓고 외우기</small></button></div>`;
+      +`<button class="btn" data-go="cards">${W()} 카드<small>가려 놓고 외우기</small></button></div>`;
   }
   h+=`<h2>수업별로 열려요</h2><div class="card days">${BANK.days.map(d=>{ const on=isOpen(d.day);
+      const n=on&&BANK.w?BANK.formulas.filter(f=>f.day===d.day).length:0;
+      if(n) return `<button class="d" data-day="${d.day}"><span class="nm"><small>DAY ${d.day}</small>${E(d.name)}</span><span class="st on">이 수업만 연습 →</span></button>`;
       return `<div class="d"><span class="nm"><small>DAY ${d.day}</small>${E(d.name)}</span><span class="st ${on?'on':''}">${on?(d.ready?'열림':'준비 중'):E(fmtOpen(openAt(d.day)))+' 열림'}</span></div>`; }).join('')}</div>`;
-  h+=`<div class="foot">교재 CORE TRAINING 공통수학1 ${E(BANK.unit)}에서 수업한 공식만 나와요. 숫자는 매번 바뀌어요.${DEMO?'<br>미리보기 — 기록은 이 기기에만 남아요.':''}</div>`;
+  const oth=Object.entries(BANKS).filter(([,b])=>b!==BANK&&(DEMO||b.days.some(d=>{ const t=openAt(d.day,b); return d.ready&&t&&Date.now()>=t.getTime(); })));
+  if(oth.length) h+=`<h2>다른 단원</h2>`+oth.map(([k,b])=>`<button class="btn" data-u="${k}">${E(b.title||'곱셈공식 트레이닝')}<small>${E(b.unit)}</small></button>`).join('');
+  h+=`<div class="foot">교재 CORE TRAINING 공통수학1 ${E(BANK.unit)}에서 수업한 ${W()}만 나와요. 숫자는 매번 바뀌어요.${DEMO?'<br>미리보기 — 기록은 이 기기에만 남아요.':''}</div>`;
   app().innerHTML=h;
   app().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const g=b.dataset.go;
     if(g==='prac') startQuiz('prac'); else if(g==='speed') startQuiz('speed'); else cards(); });
+  app().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startQuiz('prac',null,+b.dataset.day));
+  app().querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const p=new URLSearchParams(location.search); p.set('u',b.dataset.u); if(PREVIEW){ history.replaceState(null,'',location.pathname); boot(b.dataset.u); } else location.search=p.toString(); });
   window.scrollTo(0,0);
 }
 
 /* ── 화면: 공식 카드 ── */
 function cards(){
   const open=openFormulas(); let all=false;
-  const grp=[['먼저 익힐 공식',open.filter(f=>f.core)],['앞 공식에서 만들어 쓰는 공식 · 외우기보다 전개해서 확인',open.filter(f=>!f.core)]];
+  const grp=BANK.w?BANK.days.map(d=>['DAY '+d.day+' · '+d.name,open.filter(f=>f.day===d.day)]):[['먼저 익힐 공식',open.filter(f=>f.core)],['앞 공식에서 만들어 쓰는 공식 · 외우기보다 전개해서 확인',open.filter(f=>!f.core)]];
   const draw=()=>{
     let h=`<div class="qtop"><button class="ghost" id="back">← 처음으로</button><button class="ghost" id="all">${all?'모두 가리기':'모두 보기'}</button></div>`;
-    h+=`<h1 class="pl" style="font-size:20px">공식 카드</h1><div class="sub">오른쪽 식을 떠올린 다음 눌러서 확인해요</div>`;
+    h+=`<h1 class="pl" style="font-size:20px">${W()} 카드</h1><div class="sub">${BANK.w?'방법을':'오른쪽 식을'} 떠올린 다음 눌러서 확인해요</div>`;
     grp.forEach(([t,fs])=>{ if(!fs.length) return; h+=`<h2>${E(t)}</h2>`;
-      fs.forEach(f=>{ h+=`<button class="fc ${all?'':'hide'}" data-f="${f.id}"><div class="nm">${E(f.name)}</div><div class="l">${tx(f.lhs+'=')}</div><div class="r">${tx(f.rhs)}</div></button>`; }); });
+      fs.forEach(f=>{ if(f.gens){ h+=`<button class="fc tx ${all?'':'hide'}" data-f="${f.id}"><div class="l">${txt(f.front)}</div><div class="r">${txt(f.back)}</div></button>`; return; }
+        h+=`<button class="fc ${all?'':'hide'}" data-f="${f.id}"><div class="nm">${E(f.name)}</div><div class="l">${tx(f.lhs+'=')}</div><div class="r">${tx(f.rhs)}</div></button>`; }); });
     app().innerHTML=h;
     $('back').onclick=home; $('all').onclick=()=>{ all=!all; draw(); };
     app().querySelectorAll('.fc').forEach(b=>b.onclick=()=>b.classList.toggle('hide'));
@@ -363,18 +638,19 @@ function cards(){
 
 /* ── 화면: 문제 ── */
 let QZ=null;
-function buildSet(n,only){
-  const pool=only?only.map(id=>FM[id]).filter(Boolean):openFormulas();
+function buildSet(n,only,day){
+  const pool=only?only.map(id=>FM[id]).filter(Boolean):openFormulas().filter(f=>!day||f.day===day);
   const out=[], used={}; let last='';
   for(let i=0;i<n;i++){
-    let cand=pool.filter(f=>f.id!==last&&(used[f.id]||0)<2&&(i>0||only||f.core)); if(!cand.length) cand=pool;
+    let cand=pool.filter(f=>f.id!==last&&(used[f.id]||0)<Math.max(2,Math.ceil(n/pool.length))&&(i>0||only||f.core)); if(!cand.length) cand=pool;
     const f=wpick(cand.map(f=>[f,only?1:weight(f)])); used[f.id]=(used[f.id]||0)+1; last=f.id; out.push(f);
   }
   return out;
 }
-function startQuiz(mode,only){
+function startQuiz(mode,only,day){
   const speed=mode==='speed';
-  QZ={mode,speed,list:speed?[]:buildSet(only?Math.min(12,only.length*2):12,only),i:0,res:[],
+  if(QZ) stopQuiz();
+  QZ={mode,speed,day,list:speed?[]:buildSet(only?Math.min(12,only.length*2):12,only,day),i:0,res:[],
       end:speed?Date.now()+60000:0,last:'',tick:null,lock:false};
   if(speed){ QZ.tick=setInterval(()=>{ const el=$('tm'); if(!el) return; const s=Math.max(0,Math.ceil((QZ.end-Date.now())/1000));
     el.textContent=s; el.classList.toggle('low',s<=10); if(s<=0&&!QZ.lock) finish(); },200); }
@@ -383,7 +659,7 @@ function startQuiz(mode,only){
 function nextQ(){
   if(!QZ) return;
   if(QZ.speed){ if(Date.now()>=QZ.end) return finish();
-    const cand=openFormulas().filter(f=>f.id!==QZ.last); const f=wpick((cand.length?cand:openFormulas()).map(f=>[f,weight(f)]));
+    const sp=openFormulas().filter(canSpeed), cand=sp.filter(f=>f.id!==QZ.last); const f=wpick((cand.length?cand:sp).map(f=>[f,weight(f)]));
     QZ.last=f.id; QZ.q=makeQ(f,true); }
   else { if(QZ.i>=QZ.list.length) return finish(); QZ.q=makeQ(QZ.list[QZ.i],false); }
   const q=QZ.q; QZ.lock=false; QZ.t0=performance.now();
@@ -391,12 +667,54 @@ function nextQ(){
     +(QZ.speed?`<span class="cnt">맞힌 개수 <b>${QZ.res.filter(r=>r.ok).length}</b></span><span class="timer pl" id="tm">${Math.max(0,Math.ceil((QZ.end-Date.now())/1000))}</span>`
               :`<span class="cnt">${QZ.i+1} / ${QZ.list.length}</span>`)+`</div>`;
   if(!QZ.speed) h+=`<div class="bar"><i style="width:${Math.round(QZ.i/QZ.list.length*100)}%"></i></div>`; else h+=`<div style="height:12px"></div>`;
-  h+=`<div class="kind">${E(q.kind)}</div>${q.ask?`<div class="qask">${txt(q.ask)}</div>`:''}<div class="qbig${q.q.length>34?' sm':''}">${tx(q.q,true)}</div>`;
-  h+=`<div class="ch">${q.ch.map((c,k)=>`<button data-k="${k}">${tx(c.t)}</button>`).join('')}</div><div id="fbh"></div>`;
-  app().innerHTML=h; window.scrollTo(0,0);
+  h+=`<div class="kind">${E(q.kind)}</div>${q.ask?`<div class="${askCls(q)}">${txt(q.ask)}</div>`:''}${q.q?`<div class="qbig${q.q.length>34||q.q2?' sm':''}">${tx(q.q,true)}${q.q2?`<div class="q2">${tx(q.q2,true)}</div>`:''}</div>`:`<div style="height:${q.grid?6:14}px"></div>`}`;
+  if(q.grid) return gridQ(h);
+  h+=`<div class="ch">${q.ch.map((c,k)=>`<button data-k="${k}">${cx(c.t)}</button>`).join('')}</div><div id="fbh"></div>`;
+  app().innerHTML=h; window.scrollTo(0,0); fit();
   $('quit').onclick=()=>{ if(QZ.speed||QZ.res.length) finish(); else { stopQuiz(); home(); } };
   app().querySelectorAll('.ch button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
 }
+/* 긴 식은 화면 폭에 맞게 줄인다(14px 까지, 그래도 넘치면 옆으로 민다) */
+function fit(){ app().querySelectorAll('.qbig,.ch button').forEach(e=>{ let z=parseFloat(getComputedStyle(e).fontSize); while(e.scrollWidth>e.clientWidth+1&&z>14){ z-=.5; e.style.fontSize=z+'px'; } }); }
+const askCls=q=>q.ask&&!q.q?'qask lg':'qask';
+/* ── 조립제법 칸 채우기 ── 칸 순서 = 곱한 수(위) → 더한 수(아래), 왼쪽부터. 맨 앞 수는 내려 적어 준다 */
+function gridQ(h){
+  const q=QZ.q, rows=synth(q.grid.a,q.grid.c,q.grid.lv), cells=[];
+  rows.forEach((w,r)=>{ for(let i=1;i<w.top.length;i++){ cells.push({r,k:'m',i,v:w.mid[i]}); cells.push({r,k:'b',i,v:w.bot[i]}); } });
+  QZ.gd={cells,val:cells.map(()=>''),cur:0};
+  const n=rows[0].top.length, at=(r,k,i)=>cells.findIndex(c=>c.r===r&&c.k===k&&c.i===i);
+  const mn=v=>String(v).replace('-','−'), at2=(row,col,span)=>`grid-row:${row};grid-column:${col}${span?' / span '+span:''}`;
+  const box=(r,k,i,row)=>`<button class="cell${k==='b'&&i===rows[r].top.length-1?' rem':''}" data-c="${at(r,k,i)}" style="${at2(row,i+2)}"></button>`;
+  let t=`<div class="syn" style="grid-template-columns:44px repeat(${n},minmax(46px,62px))">`;
+  rows.forEach((w,r)=>{ const m=w.top.length, R0=1+r*3;   // 줄: 계수(앞 단의 아랫줄) · 곱한 수 · 선 · 더한 수
+    if(!r) t+=w.top.map((v,i)=>`<span class="gv" style="${at2(1,i+2)}">${mn(v)}</span>`).join('');
+    t+=`<span class="sa" style="grid-row:${R0} / span 2;grid-column:1">${mn(q.grid.a)}</span>`;
+    for(let i=1;i<m;i++) t+=box(r,'m',i,R0+1);
+    t+=`<i class="ln" style="${at2(R0+2,2,m)}"></i><span class="gv dn" style="${at2(R0+3,2)}">${mn(w.bot[0])}</span>`;
+    for(let i=1;i<m;i++) t+=box(r,'b',i,R0+3); });
+  t+='</div>';
+  h+=t+`<div id="fbh"></div><div class="pad" id="pad">${['1','2','3','⌫','4','5','6','±','7','8','9','0'].map(k=>`<button data-p="${k}">${k==='±'?'+ / −':k}</button>`).join('')}<button class="go" data-p="go">다음 칸</button></div>`;
+  app().innerHTML=h; window.scrollTo(0,0);
+  $('quit').onclick=()=>{ if(QZ.res.length) finish(); else { stopQuiz(); home(); } };
+  app().querySelectorAll('.cell').forEach(b=>b.onclick=()=>{ if(QZ.lock) return; QZ.gd.cur=+b.dataset.c; gridDraw(); });
+  app().querySelectorAll('.pad button').forEach(b=>b.onclick=()=>gridKey(b.dataset.p));
+  gridDraw();
+}
+function gridDraw(){ const g=QZ.gd; app().querySelectorAll('.cell').forEach(b=>{ const j=+b.dataset.c; b.textContent=g.val[j].replace('-','−'); b.classList.toggle('cur',j===g.cur&&!QZ.lock); });
+  const go=app().querySelector('.go'); if(go) go.textContent=g.val.every(v=>/\d/.test(v))?'확인':'다음 칸'; }
+function gridKey(k){ if(!QZ||!QZ.gd||QZ.lock) return; const g=QZ.gd; let v=g.val[g.cur];
+  if(k==='go'){ if(g.val.every(x=>/\d/.test(x))) return gridCheck(); for(let t=1;t<=g.val.length;t++){ const j=(g.cur+t)%g.val.length; if(!/\d/.test(g.val[j])){ g.cur=j; break; } } return gridDraw(); }
+  if(k==='⌫') v=v.slice(0,-1); else if(k==='±') v=v[0]==='-'?v.slice(1):'-'+v; else if(v.replace('-','').length<3) v=(v==='0'?'':v==='-0'?'-':v)+k;
+  g.val[g.cur]=v; gridDraw(); }
+function gridCheck(){ const q=QZ.q, g=QZ.gd, ms=Math.round(performance.now()-QZ.t0); QZ.lock=true;
+  const ok=g.cells.every((c,j)=>Number(g.val[j])===c.v); const ch={t:g.val.map(Number).join(','),ok};
+  record(q,ch,ms); QZ.res.push({fid:q.fid,ok,z:ok&&ms<=q.target,q}); gridDraw();
+  app().querySelectorAll('.cell').forEach(b=>{ const c=g.cells[+b.dataset.c], u=Number(g.val[+b.dataset.c]); b.classList.add(u===c.v?'ok':'no'); if(u!==c.v) b.innerHTML=`${String(c.v).replace('-','−')}<s>${String(u).replace('-','−')}</s>`; });
+  $('pad').remove();
+  $('fbh').innerHTML=`<div class="fb${ok?' good':''}"><b>${ok?'맞았어요':'빨간 칸을 다시 봐요'}</b>${ok?'':`<div class="f t">${txt(FM[q.fid].rule||FM[q.fid].back)}</div>`}<div class="f t">${txt(q.why)}</div></div><button class="btn pri" id="nx" style="margin-top:12px;text-align:center">다음</button>`;
+  $('nx').onclick=()=>{ QZ.gd=null; QZ.i++; nextQ(); }; }
+document.addEventListener('keydown',e=>{ if(!QZ||!QZ.gd) return; if(QZ.lock){ if(e.key==='Enter'&&$('nx')){ e.preventDefault(); $('nx').click(); } return; }
+  const k=/^\d$/.test(e.key)?e.key:{Backspace:'⌫','-':'±',Enter:'go',Tab:'go'}[e.key]; if(k){ e.preventDefault(); gridKey(k); } });
 function answer(k){
   if(!QZ||QZ.lock) return; QZ.lock=true;
   const q=QZ.q, c=q.ch[k], ms=Math.round(performance.now()-QZ.t0);
@@ -405,9 +723,11 @@ function answer(k){
   bs.forEach((b,j)=>{ if(q.ch[j].ok) b.classList.add('ok'); else if(j===k) b.classList.add('no'); else b.classList.add('dim'); });
   const f=FM[q.fid];
   if(c.ok){ setTimeout(()=>{ if(!QZ) return; QZ.i++; nextQ(); }, QZ.speed?380:750); return; }
-  $('fbh').innerHTML=`<div class="fb"><b>이 공식이에요</b><div class="f">${tx(f.lhs+'='+f.rhs)}</div></div>`
+  const slow=f.gens?2600:1600;
+  $('fbh').innerHTML=(f.gens?`<div class="fb"><b>${txt(f.name)}</b><div class="f t">${txt(f.rule||f.back)}</div>${q.why?`<div class="y">이 문제 — ${txt(q.why)}</div>`:''}</div>`
+      :`<div class="fb"><b>이 공식이에요</b><div class="f">${tx(f.lhs+'='+f.rhs)}</div></div>`)
     +(QZ.speed?'':`<button class="btn pri" id="nx" style="margin-top:12px;text-align:center">다음</button>`);
-  if(QZ.speed) setTimeout(()=>{ if(!QZ) return; nextQ(); },1600);
+  if(QZ.speed) setTimeout(()=>{ if(!QZ) return; nextQ(); },slow);
   else $('nx').onclick=()=>{ QZ.i++; nextQ(); };
 }
 function stopQuiz(){ if(QZ&&QZ.tick) clearInterval(QZ.tick); QZ=null; }
@@ -422,24 +742,26 @@ function finish(){
     +`<div class="kpis"><div><b class="pl">${fast}</b><span>빠르게 맞힘</span></div><div><b class="pl">${n-ok}</b><span>틀림</span></div>`
     +(Z.speed?`<div><b class="pl">${BEST}</b><span>최고 기록</span></div>`:'')+`</div></div>`;
   if(wrongF.length){
-    h+=`<h2>틀린 공식</h2><div class="card">${wrongF.map(id=>{ const f=FM[id]; return `<div class="wl"><div class="t">${E(f.name)}</div>${tx(f.lhs+'='+f.rhs)}</div>`; }).join('')}</div>`;
-    h+=`<button class="btn pri" id="re">틀린 공식만 다시<small>${wrongF.length}개 공식 · ${Math.min(12,wrongF.length*2)}문제</small></button>`;
-  } else if(n) h+=`<div class="card"><b>모두 맞혔어요</b><div class="note">완성 안 된 공식이 남아 있으면 한 판 더 해 봐요~</div></div>`;
+    h+=`<h2>틀린 ${W()}</h2><div class="card">${wrongF.map(id=>{ const f=FM[id]; if(f.gens) return `<div class="wl"><div class="t">${txt(f.name)}</div>${txt(f.rule||f.back)}</div>`; return `<div class="wl"><div class="t">${E(f.name)}</div>${tx(f.lhs+'='+f.rhs)}</div>`; }).join('')}</div>`;
+    h+=`<button class="btn pri" id="re">틀린 ${W()}만 다시<small>${wrongF.length}개 ${W()} · ${Math.min(12,wrongF.length*2)}문제</small></button>`;
+  } else if(n) h+=`<div class="card"><b>모두 맞혔어요</b><div class="note">완성 안 된 ${W()}이 남아 있으면 한 판 더 해 봐요~</div></div>`;
   h+=`<div class="row2"><button class="btn" id="again">${Z.speed?'스피드 다시':'한 판 더'}</button><button class="btn" id="hm">처음으로</button></div>`;
   app().innerHTML=h; window.scrollTo(0,0);
   if($('re')) $('re').onclick=()=>startQuiz('prac',wrongF);
-  $('again').onclick=()=>startQuiz(Z.speed?'speed':'prac');
+  $('again').onclick=()=>startQuiz(Z.speed?'speed':'prac',null,Z.day);
   $('hm').onclick=home;
 }
 
 function say(t,s){ $('msg').innerHTML=`<b>${E(t)}</b>${E(s||'')}`; $('msg').style.display=''; app().style.display='none'; }
 
-async function boot(){
+const PREVIEW=/*{PREVIEW}*/false;   // 파일로 보내는 미리보기판(빌드 --preview)만 true
+async function boot(u){
   const p=new URLSearchParams(location.search);
-  TOK=p.get('t')||''; DEMO=p.get('demo')==='1';
+  const uk=typeof u==='string'?u:(p.get('u')||(PREVIEW?'g02':'g01')); BANK=BANKS[uk]||BANKS.g01; document.title=TITLE()+' · 수학은유강';
+  TOK=p.get('t')||''; DEMO=PREVIEW||p.get('demo')==='1';
   if(DEMO){ NAME='미리보기'; }
   else{
-    if(!TOK) return say('링크가 올바르지 않아요.','포털에서 [곱셈공식 트레이닝]을 눌러 들어와 주세요~');
+    if(!TOK) return say('링크가 올바르지 않아요.','포털에서 ['+TITLE()+']을 눌러 들어와 주세요~');
     if(!sb) return say('지금은 열 수 없어요.','잠시 뒤에 다시 열어 주세요.');
     let data,err;
     try{ ({data,error:err}=await sb.rpc('tower_open',{tok:TOK,skey:BANK.set})); }catch(e){ err=e; }
@@ -460,5 +782,5 @@ async function boot(){
   $('msg').style.display='none'; app().style.display='';
   home();
 }
-document.addEventListener('DOMContentLoaded',boot);
+document.addEventListener('DOMContentLoaded',()=>boot());
 </script><script src="/dashboard/track.js" data-page="drill" defer></script></body></html>
