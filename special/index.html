@@ -88,11 +88,13 @@ details.all{margin-top:24px}details.all summary{cursor:pointer;font-weight:700;c
 .cols{display:grid;grid-template-columns:1fr;gap:28px}@media(min-width:820px){.cols{grid-template-columns:1fr 1fr 1fr}}
 .cols h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
 /* 시간표 */
-.tt{margin-top:26px;display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));gap:0 6px}
+.tt{margin-top:26px;display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));gap:0 4px}
 .tt .h{font-size:13.5px;font-weight:700;color:var(--ink);text-align:center;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .tt .tm{position:relative;font-size:12px;color:var(--mute)}.tt .tm span{position:absolute;top:-8px;right:4px}
 .tt .col{position:relative;border-left:1px solid var(--line)}
-.tt .bl{position:absolute;left:3px;right:3px;border-radius:6px;padding:6px 8px;font-size:13px;line-height:1.3;overflow:hidden}
+.tt .bl{position:absolute;left:2px;right:2px;border-radius:6px;padding:6px 7px;font-size:13px;line-height:1.3;overflow:hidden}
+.tt .h.we{color:var(--acc)}
+@media(max-width:600px){.tt{gap:0 2px;grid-template-columns:28px repeat(7,minmax(0,1fr))}.tt .bl{padding:4px 3px;border-radius:4px}.tt .bl b{font-size:11px!important;letter-spacing:-.03em}.tt .bl small{font-size:10px!important}.tt .tm{font-size:11px}}
 .tt .bl b{display:block;font-size:13.5px}.tt .bl small{font-size:11.5px;opacity:.85}
 .tt .reg{background:var(--ink);color:#fff}.tt .reg.maybe{background:#fff;border:1.5px dashed var(--ink);color:var(--ink)}
 .tt .spc{background:var(--acc);color:#fff}.tt .spc.off{background:#fff;border:1.5px dashed #d9b5b5;color:#b48888}
@@ -206,18 +208,16 @@ function ttHTML(){return `<section id="tt"><div class="w"><div class="eb">1월 1
   <p class="lead">특강을 고르면 시간표에 바로 표시돼요.</p><div id="ttg"></div>
   <div class="tt-lg"><span><i style="background:var(--ink)"></i>정규 대수</span><span><i style="background:var(--acc)"></i>고른 특강</span><span><i style="border:1.5px dashed #d9b5b5"></i>고르지 않은 특강</span></div>
   <p class="note" style="margin-top:8px">확률과 통계는 1/16(토) 개강 · 설 연휴 2/6(토)~2/9(화) 휴강</p></div></section>`}
-function drawTT(){const H0=15,H1=22,PX=46,T=isT(),b=myBan();
- const blk=(col,s,e,cls,ti,sm)=>({col,s,e,cls,ti,sm});
- const L=[];
- if(T){L.push(blk(0,18,20,'reg maybe','S반','대수 18–20'));L.push(blk(0,20,22,'reg maybe','A반','대수 20–22'))}
- else L.push(blk(0,b==='S'?18:20,b==='S'?20:22,'reg',b+'반 정규','대수'));
- const m=D.과목.find(o=>o.key==='l3'),h=D.과목.find(o=>o.key==='l4');
- if(m)L.push(blk(0,15,17,'spc'+(SEL.has('l3')?'':' off'),'미적분Ⅰ','15–17 특강'));
- if(h){L.push(blk(1,15,18,'spc'+(SEL.has('l4')?'':' off'),'확률과 통계','15–18 특강'));L.push(blk(2,18,21,'spc'+(SEL.has('l4')?'':' off'),'확률과 통계','18–21 특강'))}
+function drawTT(){const H0=15,H1=22,PX=46,T=isT(),b=myBan(),DAYS='월화수목금토일',MWF=[0,2,4];
+ const L=[],add=(cols,s,e,cls,ti,sm)=>cols.forEach(c=>L.push({c,s,e,cls,ti,sm}));
+ if(T){add(MWF,18,20,'reg maybe','S반','18–20');add(MWF,20,22,'reg maybe','A반','20–22')}
+ else add(MWF,b==='S'?18:20,b==='S'?20:22,'reg',b+'반','대수');
+ if(D.과목.some(o=>o.key==='l3'))add(MWF,15,17,'spc'+(SEL.has('l3')?'':' off'),'미적분Ⅰ','특강');
+ if(D.과목.some(o=>o.key==='l4')){add([5],15,18,'spc'+(SEL.has('l4')?'':' off'),'확통','특강');add([6],18,21,'spc'+(SEL.has('l4')?'':' off'),'확통','특강')}
  const H=(H1-H0)*PX;
  const tm=Array.from({length:H1-H0+1},(_,i)=>`<div style="position:absolute;top:${i*PX}px;right:4px;transform:translateY(-50%)">${H0+i}</div>`).join('');
- const col=c=>`<div class="col" style="height:${H}px">${Array.from({length:H1-H0},(_,i)=>`<div style="position:absolute;left:0;right:0;top:${i*PX}px;border-top:1px solid #f0f1f4"></div>`).join('')}${L.filter(x=>x.col===c).map(x=>`<div class="bl ${x.cls}" style="top:${(x.s-H0)*PX+2}px;height:${(x.e-x.s)*PX-4}px"><b>${x.ti}</b><small>${x.sm}</small></div>`).join('')}</div>`;
- $('#ttg').innerHTML=`<div class="tt"><span></span><div class="h">월·수·금</div><div class="h">토</div><div class="h">일</div><div class="tm" style="height:${H}px;margin-top:10px">${tm}</div>${[0,1,2].map(c=>`<div style="margin-top:10px">${col(c)}</div>`).join('')}</div>${T?'<p class="note" style="margin-top:10px">T반은 S반·A반 중 배정된 한 반만 들어요.</p>':''}`}
+ const col=c=>`<div class="col" style="height:${H}px">${Array.from({length:H1-H0},(_,i)=>`<div style="position:absolute;left:0;right:0;top:${i*PX}px;border-top:1px solid #f0f1f4"></div>`).join('')}${L.filter(x=>x.c===c).map(x=>`<div class="bl ${x.cls}" style="top:${(x.s-H0)*PX+2}px;height:${(x.e-x.s)*PX-4}px"><b>${x.ti}</b><small>${x.sm}</small></div>`).join('')}</div>`;
+ $('#ttg').innerHTML=`<div class="tt"><span></span>${[...DAYS].map((d,i)=>`<div class="h${i>4?' we':''}">${d}</div>`).join('')}<div class="tm" style="height:${H}px;margin-top:10px">${tm}</div>${[0,1,2,3,4,5,6].map(c=>`<div style="margin-top:10px">${col(c)}</div>`).join('')}</div>${T?'<p class="note" style="margin-top:14px">T반은 S반·A반 중 배정된 한 반만 들어요.</p>':''}`}
 
 function applyHTML(){return `<section id="apply"><div class="w"><div class="eb">수강료 및 신청</div><h2>듣고 싶은 특강을 골라 주세요</h2>
   <p class="lead">두 특강 모두 선택 수강이고, 정규 수업과 시간이 겹치지 않아요.</p>
