@@ -154,6 +154,17 @@ const G2={태성:['대수','확률과 통계'],용인:['대수','기하'],삼계
 const G3={고림:['확률과 통계','미적분Ⅱ','기하'],용인:['확률과 통계','미적분Ⅱ'],태성:['미적분Ⅱ','기하']};
 /* 1217 학생별 선택과목(student_elective) — D.선택 배열이면 그 학생 선택 기준, null이면 위 학교 규칙 */
 const CH=()=>Array.isArray(D.선택)?D.선택:null;
+/* 1217 개인화 호칭: 김태윤 → 태윤이 / 남궁서우 → 서우 */
+const SUR2=['남궁','황보','제갈','선우','독고','사공','서문'];
+const GN=()=>{const n=String(D.이름||'').replace(/\s/g,'');return SUR2.some(x=>n.startsWith(x))&&n.length>3?n.slice(2):(n.length>=3?n.slice(1):n)};
+const jong=c=>{const k=(c||'').charCodeAt(0)-0xAC00;return k>=0&&k<11172&&k%28>0};
+const NI=()=>{const g=GN();return g+(jong(g.slice(-1))?'이':'')};
+/* 특강 카드에 '왜 이 학생에게 떴는지' */
+const WHY=o=>{const c=CH(),x=o.선택;
+ if(o.key==='r1')return '대수 진도를 흔들림 없이 따라가도록 골랐어요';
+ if(o.key==='l3')return '2학기 내신 과목이라 겨울에 미리 준비해요';
+ if(x)return c&&c.includes(x)?`선택과목 ${x}에 맞춰 골랐어요`:`${D.학교}고 내신 과목이라 골랐어요`;
+ return ''};
 const G3SPAN={용인:true};   /* 1215 유강: 용인고 고3은 미적분Ⅱ를 1학기+2학기에 걸쳐 배움 */
 let D=null,SEL=new Set(),V=null;
 const RK={l4:0,k2:1,l1:0,l5:0,k3:1,r1:1,l3:2};
@@ -177,7 +188,7 @@ function variant0(){const sc=D.학교||'';
   const span=!!G3SPAN[sc]&&subs.includes('미적분Ⅱ'),hk=subs.includes('확률과 통계'),k3=has('k3');
   const spn=[has('l1')&&'미적분Ⅱ',k3&&'기하'].filter(Boolean);
   return {g3:true,sc,span,grade:'고3',reg:'확률과 통계',regSub:'고3 내신 과목',subs,
-   h1:'고3 내신,<br>겨울방학에 미리 완성합니다',
+   h1:`${E(NI())}의 고3 내신,<br>겨울방학에 미리 완성합니다`,
    sems:[[`${sc}고 고3 내신`,subs.join(' + ')],...(span?[['미적분Ⅱ','1학기 + 2학기에 걸쳐']]:[])],
    regPlan:{t:'12/22 시작 · 화·목·일',p:'화·목 20:00–22:00 · 일 16:00–18:00<br>2월까지 9단원 개념·유형·심화'},
    why:{h:'고3은 학기 중에 새 과목을 나갈 시간이 없어요',lead:`고3에는 <b>${subs.join(', ')}</b>를 내신으로 치르면서 수능까지 함께 준비해야 합니다. 여름방학은 3주 남짓이라 새 과목을 처음부터 공부하기에는 짧습니다. 그래서 이번 겨울에 내신 과목의 기본기를 미리 갖추고, 학기 중에는 내신과 수능에 집중할 수 있도록 준비합니다.`,
@@ -191,9 +202,9 @@ function variant0(){const sc=D.학교||'';
   }}
  const ch=CH(),base=G2[sc]||['대수'],s1=ch?['대수',...base.slice(1).filter(x=>ch.includes(x))]:base;
  const ex=ch?['확률과 통계','기하'].filter(x=>ch.includes(x)&&!base.includes(x)):[],exL=x=>(G3[sc]||[]).includes(x)?'고3 선택 과목':'선택 과목';
- const k2=has('k2'),pre=[has('l4')&&(s1.includes('확률과 통계')?'1학기 ':'')+'확률과 통계',k2&&'1학기 기하','2학기 미적분Ⅰ'].filter(Boolean);
+ const k2=has('k2'),pre=[has('l4')&&(s1.includes('확률과 통계')?'1학기 ':'')+'확률과 통계',k2&&'1학기 기하',has('l3')&&'2학기 미적분Ⅰ'].filter(Boolean);
  return {g3:false,sc,grade:'고2',reg:'대수',s1,
-  h1:'고2 수학,<br>겨울방학에 모두 완성합니다',
+  h1:has('l3')?`${E(NI())}의 고2 수학,<br>겨울방학에 모두 완성합니다`:`${E(NI())}의 고2 수학,<br>대수의 기초부터 단단하게`,
   sems:[[`${sc}고 1학기 내신`,s1.join(' + ')],[`${sc}고 2학기 내신`,'미적분Ⅰ'],...ex.map(x=>[exL(x),x])],
   why:{h:s1.length>1?'1학기엔 두 과목, 여름방학은 3주 남짓':'2학기 미적분Ⅰ, 여름방학만으론 짧아요',
    lead:s1.length>1?`고2 1학기에는 <b>${s1.join('와 ')} 두 과목</b>을 동시에 준비해야 합니다. 여름방학은 3주 남짓이라 미적분Ⅰ을 처음부터 공부하기에는 시간이 부족합니다. 그래서 이번 겨울에 기본기를 갖추고, 학기 중에는 내신에 집중할 수 있도록 준비합니다.`
@@ -204,8 +215,8 @@ function variant0(){const sc=D.학교||'';
    ...(s1.includes('확률과 통계')&&has('l4')?[['확률과 통계','<span class="tag">특강</span>','1학기',[['s0','개념·기본 유형'],['sx','내신 대비'],['',''],['','']]]]:[]),
    ...(ex.includes('확률과 통계')&&has('l4')?[['확률과 통계','<span class="tag">특강</span>',(G3[sc]||[]).includes('확률과 통계')?'고3':'선택',[['s0','개념·기본 유형'],['',''],['',''],['','']]]]:[]),
    ...(s1.includes('기하')?[k2?['기하','<span class="tag">특강</span>','1학기',[['s0','개념·기본 유형'],['sx','내신 대비'],['',''],['','']]]:['기하','<span class="tag g">별도</span>','1학기',[['gx','별도 안내'],['gx2','내신 대비'],['',''],['','']]]]:[]),
-   ['미적분Ⅰ','<span class="tag">특강</span>','2학기',[['s0','개념·기본 유형'],['',''],['s0','심화 학습'],['sx','내신 대비']]]],
-  rmNote:`정규 수업만 들으면 1학기 대수까지 준비되고, 특강을 함께 들으면 ${pre.join(', ')}의 기본기까지 겨울에 갖춥니다.${s1.includes('기하')&&!k2?' 1학기 기하는 따로 안내드려요.':''}`,
+   ...(has('l3')?[['미적분Ⅰ','<span class="tag">특강</span>','2학기',[['s0','개념·기본 유형'],['',''],['s0','심화 학습'],['sx','내신 대비']]]]:[])],
+  rmNote:`정규 수업만 들으면 1학기 대수까지 준비돼요.${pre.length?` 특강을 함께 들으면 ${pre.join(', ')}의 기본기까지 겨울에 갖춰요.`:''}${s1.includes('기하')&&!k2?' 1학기 기하는 따로 안내드려요.':''}`,
   tt:{H0:k2?14:15,days:'월화수목금토일'}}}
 
 /* 다른 선생님 반(1217) — 정규는 그 반 시간표, 특강만 안내. 다부T 윈터 정규(시간표 1217) */
@@ -218,24 +229,31 @@ const GEO={2:{h:'겨울방학에 기하를 먼저 익혀 둬요',lead:'2학년 1
   c:[['2','과목','1학기 신규 과목','대수와 기하를 한 학기에 함께 배워요.'],['7','주','겨울방학 특강','이차곡선부터 벡터까지 개념과 유형을 차근차근 나가요.'],['권장','과목','2028 대입부터','수도권 주요 대학 자연계열에서 기하를 권장과목으로 정했어요.']]},
  3:{h:'겨울방학에 기하의 기본기를 갖춰 둬요',lead:'3학년 1학기에는 미적분과 기하를 한꺼번에 배워요. 고림고는 확률과 통계까지 더해져요. 수능과 내신을 같이 준비해야 하는 학기라, 겨울방학에 기하의 기본기를 갖춰 둬야 해요.',
   c:[['2~3','과목','1학기 내신 범위','미적분·기하를 함께, 고림고는 확률과 통계까지 배워요.'],['7','주','겨울방학 특강','학기 전에 기하 전 범위를 한 바퀴 돌아요.'],['권장','과목','2028 대입부터','수도권 주요 대학 자연계열에서 기하를 권장과목으로 정했어요.']]}};
-function variant(){const v=variant0();if(own())return v;
+const REV={h:'대수를 제대로 하려면 이차식 도구가 손에 익어야 해요',
+ lead:'대수(지수·로그·삼각함수·수열) 문제는 결국 이차방정식·이차부등식·근의 분리·이차함수로 풀리는 경우가 많아요. 공통수학에서 배운 도구가 흔들리면 대수 진도를 따라가기 어려워요. 그래서 겨울방학에 이 도구들을 다시 꺼내 손에 익혀 둬요.',
+ c:[['14','회','도구 복습','이차방정식·이차부등식·근의 분리·이차함수를 대수 문제에 바로 쓰도록 다져요.'],['1','학기','대수 내신','고2 1학기 대수 내신을 흔들림 없이 준비해요.'],['3','주 남짓','짧은 여름방학','여름엔 기본기를 다시 잡을 시간이 부족해요. 겨울에 끝내 둬요.']]};
+function withR1(v){if(v.g3||!has('r1'))return v;
+ v.rows.splice(1,0,['공통수학 복습','<span class="tag">특강</span>','대수 대비',[['s0','이차식 도구 체화'],['',''],['',''],['','']]]);
+ v.tt.H0=Math.min(v.tt.H0,14);
+ v.rmNote=('복습 특강으로 대수에서 계속 쓰는 이차식 도구를 겨울에 다져요. '+(v.rmNote||'')).trim();
+ if(own()||!has('k2'))v.why=REV;
+ return v}
+function variant(){const v=variant0();if(own())return withR1(v);
  const R=REG[D.반]||null;v.other=true;v.R=R;v.reg=R?R.t+'반':'담당 선생님 반';
  v.rows=v.rows.filter(r=>!/tag r/.test(r[1]));
  if(v.g3&&has('l5'))v.rows.unshift(['미적분Ⅱ','<span class="tag">특강</span>','고3 내신',[['s0','기초 개념·기본 유형'],['sx','내신 대비']]]);
- if(!v.g3&&has('r1'))v.rows.unshift(['공통수학 복습','<span class="tag">특강</span>','대수 대비',[['s0','이차식 도구 체화'],['',''],['',''],['','']]]);
- if(!v.g3&&has('r1'))v.tt.H0=Math.min(v.tt.H0,14);
  if(!v.g3)v.rows.unshift(['대수','<span class="tag r">정규</span>','1학기',[['w0','정규 수업'],['ex','내신 대비'],['',''],['','']]]);
  const ks=[...new Set([has('l4')&&'확률과 통계',(has('k2')||has('k3'))&&'기하',has('l3')&&'미적분Ⅰ',(has('l1')||has('l5'))&&'미적분Ⅱ'].filter(Boolean))];
  v.rmNote=ks.length?`특강을 함께 들으면 ${ks.join(', ')}의 기본기까지 겨울에 갖춥니다.`:'';
- if(has('r1'))v.rmNote=('복습 특강으로 대수에서 계속 쓰는 이차식 도구를 겨울에 다져요. '+v.rmNote).trim();
  if(has('k2')||has('k3'))v.why=GEO[v.g3?3:2];
  if(v.g3&&!has('l1'))v.tt.H0=14;
  if(R&&R.b.some(x=>x[1]<v.tt.H0))v.tt.H0=R.b.reduce((m,x)=>Math.min(m,x[1]),v.tt.H0);
- return v}
+ return withR1(v)}
 
 function heroHTML(){const sp=order().map(o=>o.이름).join(' · ');
  return `<div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>${BRAND()}</span><span class="tag">2027 WINTER</span></div>
   <h1>${V.h1}</h1>
+  <p style="margin:12px 0 0;color:rgba(255,255,255,.7);font-size:14px">${E(GN())} 학생의 학교·선택과목에 맞춰 만든 안내예요</p>
   <div class="sems">${V.sems.map(x=>`<div><span>${E(x[0])}</span><b>${E(x[1])}</b></div>`).join('')}</div>
   <div class="who"><div><span>학생</span>${E(D.이름)} · ${E(D.반)}</div><div><span>정규 수업</span>${E(V.reg)}</div>${sp?`<div><span>선택 특강</span>${E(sp)}</div>`:''}</div>
   <div class="cta2"><a class="btn" href="#plan">수업 계획 보기</a>${sp?'<a class="btn a" href="#apply">특강 신청하기</a>':''}</div></div></div>`}
@@ -245,7 +263,7 @@ function planHTML(){const T=isT(),b=myBan();
   :T?`<div><small>정규 · 대수</small><b>12/26 시작 · 주말 → 평일</b><p>12/20(일) 개별 상담 및 오리엔테이션<br>12/26(토)·12/27(일) 주말반<br>12/30부터 월·수·금 S반 또는 A반</p></div>`
   :`<div><small>정규 · 대수</small><b>12/21 시작 · 월·수·금</b><p>${b}반 ${b==='S'?'18:00–20:00':'20:00–22:00'} · 3월 초까지 한 주에 한 단원</p></div>`;
  const sp=order().map(o=>`<div class="opt"><small>선택 특강 · ${E(lbl(o))}</small><b>${E(o.이름)}</b><p>${E(o.요일시간).split(' · ').join(' / ')}<br>${o.기간.split(' ~ ')[0]} 개강</p></div>`).join('');
- return `<section id="plan"><div class="w"><div class="eb">${E(D.이름)} 학생의 겨울방학</div><h2>이번 겨울, 이렇게 공부해요</h2>
+ return `<section id="plan"><div class="w"><div class="eb">${E(NI())}의 겨울방학</div><h2>이번 겨울, 이렇게 공부해요</h2>
   <div class="plan">${reg}${sp}</div>
   ${T?`<div class="tnote"><b>T반은 12월 30일부터 평일반으로 바뀌어요</b>
    <div class="tflow"><span>12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</span><em>→</em><span>12/26·27 · 주말반</span><em>→</em><span>12/30부터 · 월·수·금 S반 18–20 또는 A반 20–22</span></div>
@@ -256,13 +274,13 @@ function whyHTML(){const w=V.why;return `<section><div class="w"><div class="eb"
 
 function roadHTML(){if(!V.rows.length)return '';const n=V.cols.length,gc=`--n:${n}`;
  const row=r=>`<div class="rw" style="${gc}"><div class="sj"><b>${r[0]}</b><small>${r[1]} ${r[2]}</small></div>${r[3].map(c=>`<div class="c ${c[0]}">${c[1]?`<span>${c[1]}</span>`:''}</div>`).join('')}</div>`;
- return `<section><div class="w"><div class="eb">연간 학습 로드맵</div><h2>${V.grade} 수학, 이렇게 준비합니다</h2>
+ return `<section><div class="w"><div class="eb">연간 학습 로드맵</div><h2>${E(NI())}의 ${V.grade} 수학,<br>이렇게 준비해요</h2>
   <div class="rm"><div class="hd" style="${gc}"><span></span>${V.cols.map((c,i)=>`<span class="${i?'':'now'}">${c}</span>`).join('')}</div>${V.rows.map(row).join('')}</div>
   ${V.rmNote?`<p class="rm-note">${E(V.rmNote)}</p>`:''}</div></section>`}
 
 const rows=L=>L.map((x,i)=>{const t=/테스트|점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+1}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join('');
 function spHTML(){
- const card=o=>`<div class="sp"><div class="lb">${E(lbl(o))} · 선택 특강</div><h3>${E(o.이름)}</h3><p class="hl">${E(o.헤드)}</p>
+ const card=o=>`<div class="sp"><div class="lb">${E(lbl(o))} · 선택 특강</div><h3>${E(o.이름)}</h3>${WHY(o)?`<p style="color:var(--acc);font-size:13px;font-weight:600;margin:4px 0 6px">✓ ${E(WHY(o))}</p>`:''}<p class="hl">${E(o.헤드)}</p>
   <dl><dt>수업 기간</dt><dd class="num">${E(o.기간)}</dd><dt>수업 시간</dt><dd class="num">${E(o.요일시간).split(' · ').join('<br>')}</dd>
    <dt>수업 분량</dt><dd><b class="num">총 ${o.횟수}회 · ${hrs(o)}시간</b><br><span class="note">${E(o.주)} · 회당 <span class="t">${o.시간}시간</span></span></dd>
    <dt>학습 범위</dt><dd>${E(o.범위)}</dd><dt>수업 목표</dt><dd>${E(o.목표)}</dd>
@@ -273,9 +291,9 @@ function spHTML(){
  if(V.g3){regT='정규 확률과 통계';regRows=rows(HK)}
  else{regT='정규 대수';regRows=isT()?'<div class="ph">12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</div>'+rows(ALG.T)+'<div class="ph">12/30부터 평일 S·A반과 같은 진도</div>'+ALG.SA.slice(3).map((x,i)=>{const t=/점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+3}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join(''):rows(ALG.SA)}
  const sps=order();
- if(V.other){if(!sps.length)return '';return `<section id="sp"><div class="w"><div class="eb">특강 소개</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
+ if(V.other){if(!sps.length)return '';return `<section id="sp"><div class="w"><div class="eb">${E(NI())}에게 맞춘 특강</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
   <div class="sps${sps.length===1?' one':''}">${sps.map(card).join('')}</div></div></section>`}
- return `<section id="sp"><div class="w"><div class="eb">특강 소개</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
+ return `<section id="sp"><div class="w"><div class="eb">${E(NI())}에게 맞춘 특강</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
   <div class="sps${sps.length===1?' one':''}">${sps.map(card).join('')}</div>
   <details class="all"><summary>전체 진도표 펼치기 (${regT}${sps.length?' · 특강':''})</summary><div class="cols">
    <div><h4>${regT}</h4><div class="cl">${regRows}</div></div>${sps.map(o=>`<div><h4>${E(o.이름)} 특강</h4><div class="cl">${rows(o.커리||[])}</div></div>`).join('')}</div></details></div></section>`}
