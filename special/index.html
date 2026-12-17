@@ -38,7 +38,7 @@ h2{font-size:clamp(24px,4.4vw,32px);line-height:1.3;color:var(--ink);margin:0 0 
 .hero .who span{color:#9aa6ba;margin-right:8px;font-size:13px}
 .hero .cta2{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}.hero .btn{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}.hero .btn.a{background:var(--acc);border-color:var(--acc)}
 </style>
-<div id="app"><div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>수학은유강</span><span class="tag">2027 WINTER</span></div><h1>불러오는 중…</h1></div></div></div>
+<div id="app"><div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i></span><span class="tag">2027 WINTER</span></div><h1>불러오는 중…</h1></div></div></div>
 
 <style>
 /* 내 계획 */
@@ -137,6 +137,9 @@ footer{padding:28px 0 140px;color:var(--mute);font-size:13px}
 <script>
 {
 const sb=supabase.createClient('https://bkgerndnwukvuuqdgnxt.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk');
+/* 1217 ?s= 는 클리닉 예약 DB 링크(재원생 전체, 직원 화면 /admin/special 에서 복사). ?t= 는 예전 포털 토큰 링크 */
+const S=new URLSearchParams(location.search).get('s')||'';
+const cb=supabase.createClient('https://eimaaofxjvirsebknhev.supabase.co','sb_publishable_fgQeXjIDTz5ThnW5Vejvfw_6MSiNuCi');
 const TOK=new URLSearchParams(location.search).get('t')||'',$=s=>document.querySelector(s);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
@@ -158,18 +161,19 @@ const order=()=>[...D.과목].sort((a,b)=>(RK[a.key]??5)-(RK[b.key]??5));
 const lbl=o=>o.key==='l1'&&V.span?'고3 1·2학기 내신 과목':o.key==='l4'&&!V.g3&&!V.s1.includes('확률과 통계')?((G3[V.sc]||[]).includes('확률과 통계')?'고3 과목':'선택 과목'):o.학기;
 const hrs=o=>o.횟수*(o.시간||0);
 const has=k=>D.과목.some(o=>o.key===k);
-function msg(t,d){$('#app').innerHTML=`<div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>수학은유강</span><span class="tag">2027 WINTER</span></div><h1>${E(t)}</h1><p>${d}</p></div></div>`}
+const OWN=['고1A','고1S','고1T','고2A'],own=()=>!D||OWN.includes(D.반),BRAND=()=>D?(own()?'수학은유강':'필탑 고등수학과'):(S?'필탑 고등수학과':'수학은유강');
+function msg(t,d){$('#app').innerHTML=`<div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>${BRAND()}</span><span class="tag">2027 WINTER</span></div><h1>${E(t)}</h1><p>${d}</p></div></div>`}
 async function load(){
-  if(TOK.length<16)return msg('링크를 다시 확인해 주세요','팀톡으로 받은 링크로 들어와 주세요.');
-  const r=await sb.rpc('special_apply_open',{tok:TOK});
+  if((S||TOK).length<16)return msg('링크를 다시 확인해 주세요','팀톡으로 받은 링크로 들어와 주세요.');
+  const r=S?await cb.rpc('special_open',{tok:S}):await sb.rpc('special_apply_open',{tok:TOK});
   if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 열어 주세요.');
   if(!r.data)return msg('안내 대상이 아니에요','링크가 맞는지 확인해 주시거나 카카오톡 채널로 문의해 주세요.');
   D=r.data;SEL=new Set(D.내신청?.과목||[]);V=variant();render()}
 const isT=()=>D.반==='고1T', myBan=()=>D.반.slice(-1);
 
 /* 학년·학교에 따라 바뀌는 내용 */
-function variant(){const sc=D.학교||'';
- if(D.학년==='고2'){const ch=CH(),subs=ch?['확률과 통계','미적분Ⅱ','기하'].filter(x=>ch.includes(x)):(G3[sc]||['확률과 통계','미적분Ⅱ']);
+function variant0(){const sc=D.학교||'';
+ if(D.학년==='고2'){const ch=CH(),pick=ch?['확률과 통계','미적분Ⅱ','기하'].filter(x=>ch.includes(x)):[],subs=pick.length?pick:(G3[sc]||['확률과 통계','미적분Ⅱ']);
   const span=!!G3SPAN[sc]&&subs.includes('미적분Ⅱ'),hk=subs.includes('확률과 통계'),k3=has('k3');
   const spn=[has('l1')&&'미적분Ⅱ',k3&&'기하'].filter(Boolean);
   return {g3:true,sc,span,grade:'고3',reg:'확률과 통계',regSub:'고3 내신 과목',subs,
@@ -204,15 +208,34 @@ function variant(){const sc=D.학교||'';
   rmNote:`정규 수업만 들으면 1학기 대수까지 준비되고, 특강을 함께 들으면 ${pre.join(', ')}의 기본기까지 겨울에 갖춥니다.${s1.includes('기하')&&!k2?' 1학기 기하는 따로 안내드려요.':''}`,
   tt:{H0:k2?14:15,days:'월화수목금토일'}}}
 
+/* 다른 선생님 반(1217) — 정규는 그 반 시간표, 특강만 안내. 다부T 윈터 정규(시간표 1217) */
+const REG={고1B:{t:'고2B',p:'월·수·금 18:00–20:00',b:[[[0,2,4],18,20]]},고1Q:{t:'고2Q',p:'화·목 18:00–20:00 · 토 14:00–16:00',b:[[[1,3],18,20],[[5],14,16]]},
+ 고2M:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]},고2Z:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]}};
+/* 기하 특강 '왜 필요' (다부T 인계 1215 확정 문구) */
+const GEO={2:{h:'겨울방학에 기하를 먼저 익혀 둬요',lead:'2학년 1학기에는 대수와 기하를 함께 배워요. 학기 중에 새 과목을 처음 시작하면 내신 대비가 빠듯해요. 그래서 시간이 넉넉한 겨울방학에 기하의 개념과 기본 유형을 먼저 익혀 둬요.',
+  c:[['2','과목','1학기 신규 과목','대수와 기하를 한 학기에 함께 배워요.'],['7','주','겨울방학 특강','이차곡선부터 벡터까지 개념과 유형을 차근차근 나가요.'],['권장','과목','2028 대입부터','수도권 주요 대학 자연계열에서 기하를 권장과목으로 정했어요.']]},
+ 3:{h:'겨울방학에 기하의 기본기를 갖춰 둬요',lead:'3학년 1학기에는 미적분과 기하를 한꺼번에 배워요. 고림고는 확률과 통계까지 더해져요. 수능과 내신을 같이 준비해야 하는 학기라, 겨울방학에 기하의 기본기를 갖춰 둬야 해요.',
+  c:[['2~3','과목','1학기 내신 범위','미적분·기하를 함께, 고림고는 확률과 통계까지 배워요.'],['7','주','겨울방학 특강','학기 전에 기하 전 범위를 한 바퀴 돌아요.'],['권장','과목','2028 대입부터','수도권 주요 대학 자연계열에서 기하를 권장과목으로 정했어요.']]}};
+function variant(){const v=variant0();if(own())return v;
+ const R=REG[D.반]||null;v.other=true;v.R=R;v.reg=R?R.t+'반':'담당 선생님 반';
+ v.rows=v.rows.filter(r=>!/tag r/.test(r[1]));
+ if(!v.g3)v.rows.unshift(['대수','<span class="tag r">정규</span>','1학기',[['w0','정규 수업'],['ex','내신 대비'],['',''],['','']]]);
+ const ks=[...new Set([has('l4')&&'확률과 통계',(has('k2')||has('k3'))&&'기하',has('l3')&&'미적분Ⅰ',has('l1')&&'미적분Ⅱ'].filter(Boolean))];
+ v.rmNote=ks.length?`특강을 함께 들으면 ${ks.join(', ')}의 기본기까지 겨울에 갖춥니다.`:'';
+ if(has('k2')||has('k3'))v.why=GEO[v.g3?3:2];
+ if(v.g3&&!has('l1'))v.tt.H0=14;
+ if(R&&R.b.some(x=>x[1]<v.tt.H0))v.tt.H0=R.b.reduce((m,x)=>Math.min(m,x[1]),v.tt.H0);
+ return v}
+
 function heroHTML(){const sp=order().map(o=>o.이름).join(' · ');
- return `<div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>수학은유강</span><span class="tag">2027 WINTER</span></div>
+ return `<div class="hero"><div class="w"><div class="top"><span class="brand"><i></i><i></i>${BRAND()}</span><span class="tag">2027 WINTER</span></div>
   <h1>${V.h1}</h1>
   <div class="sems">${V.sems.map(x=>`<div><span>${E(x[0])}</span><b>${E(x[1])}</b></div>`).join('')}</div>
   <div class="who"><div><span>학생</span>${E(D.이름)} · ${E(D.반)}</div><div><span>정규 수업</span>${E(V.reg)}</div>${sp?`<div><span>선택 특강</span>${E(sp)}</div>`:''}</div>
   <div class="cta2"><a class="btn" href="#plan">수업 계획 보기</a>${sp?'<a class="btn a" href="#apply">특강 신청하기</a>':''}</div></div></div>`}
 
 function planHTML(){const T=isT(),b=myBan();
- const reg=V.g3?`<div><small>정규 · 확률과 통계</small><b>${V.regPlan.t}</b><p>${V.regPlan.p}</p></div>`
+ const reg=V.other?`<div><small>정규${D.담당?' · '+E(D.담당)+' 선생님':''}</small><b>${E(V.reg)}</b><p>${V.R?E(V.R.p):'정규 수업 시간은 담당 선생님 안내를 따라요'}</p></div>`:V.g3?`<div><small>정규 · 확률과 통계</small><b>${V.regPlan.t}</b><p>${V.regPlan.p}</p></div>`
   :T?`<div><small>정규 · 대수</small><b>12/26 시작 · 주말 → 평일</b><p>12/20(일) 개별 상담 및 오리엔테이션<br>12/26(토)·12/27(일) 주말반<br>12/30부터 월·수·금 S반 또는 A반</p></div>`
   :`<div><small>정규 · 대수</small><b>12/21 시작 · 월·수·금</b><p>${b}반 ${b==='S'?'18:00–20:00':'20:00–22:00'} · 3월 초까지 한 주에 한 단원</p></div>`;
  const sp=order().map(o=>`<div class="opt"><small>선택 특강 · ${E(lbl(o))}</small><b>${E(o.이름)}</b><p>${E(o.요일시간).split(' · ').join(' / ')}<br>${o.기간.split(' ~ ')[0]} 개강</p></div>`).join('');
@@ -225,11 +248,11 @@ function planHTML(){const T=isT(),b=myBan();
 function whyHTML(){const w=V.why;return `<section><div class="w"><div class="eb">겨울방학 특강이 필요한 이유</div><h2>${E(w.h)}</h2><p class="lead">${w.lead}</p>
   <div class="why2">${w.c.map(c=>`<div><div class="n num">${c[0]}<small>${c[1]}</small></div><h3>${c[2]}</h3><p>${c[3]}</p></div>`).join('')}</div></div></section>`}
 
-function roadHTML(){const n=V.cols.length,gc=`--n:${n}`;
+function roadHTML(){if(!V.rows.length)return '';const n=V.cols.length,gc=`--n:${n}`;
  const row=r=>`<div class="rw" style="${gc}"><div class="sj"><b>${r[0]}</b><small>${r[1]} ${r[2]}</small></div>${r[3].map(c=>`<div class="c ${c[0]}">${c[1]?`<span>${c[1]}</span>`:''}</div>`).join('')}</div>`;
  return `<section><div class="w"><div class="eb">연간 학습 로드맵</div><h2>${V.grade} 수학, 이렇게 준비합니다</h2>
   <div class="rm"><div class="hd" style="${gc}"><span></span>${V.cols.map((c,i)=>`<span class="${i?'':'now'}">${c}</span>`).join('')}</div>${V.rows.map(row).join('')}</div>
-  <p class="rm-note">${E(V.rmNote)}</p></div></section>`}
+  ${V.rmNote?`<p class="rm-note">${E(V.rmNote)}</p>`:''}</div></section>`}
 
 const rows=L=>L.map((x,i)=>{const t=/테스트|점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+1}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join('');
 function spHTML(){
@@ -244,6 +267,8 @@ function spHTML(){
  if(V.g3){regT='정규 확률과 통계';regRows=rows(HK)}
  else{regT='정규 대수';regRows=isT()?'<div class="ph">12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</div>'+rows(ALG.T)+'<div class="ph">12/30부터 평일 S·A반과 같은 진도</div>'+ALG.SA.slice(3).map((x,i)=>{const t=/점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+3}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join(''):rows(ALG.SA)}
  const sps=order();
+ if(V.other){if(!sps.length)return '';return `<section id="sp"><div class="w"><div class="eb">특강 소개</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
+  <div class="sps${sps.length===1?' one':''}">${sps.map(card).join('')}</div></div></section>`}
  return `<section id="sp"><div class="w"><div class="eb">특강 소개</div><h2>우리 아이가 이 수업을 듣고<br>어디까지 하게 되나요</h2>
   <div class="sps${sps.length===1?' one':''}">${sps.map(card).join('')}</div>
   <details class="all"><summary>전체 진도표 펼치기 (${regT}${sps.length?' · 특강':''})</summary><div class="cols">
@@ -255,9 +280,11 @@ function ttHTML(){return `<section id="tt"><div class="w"><div class="eb">1월 �
   <p class="note" style="margin-top:8px">설 연휴 2/6(토)~2/9(화) 휴강</p></div></section>`}
 function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
  const L=[],add=(cols,s,e,cls,ti,sm)=>cols.forEach(c=>L.push({c,s,e,cls,ti,sm})),sp=k=>'spc'+(SEL.has(k)?'':' off');
- if(V.g3){add([1,3],20,22,'reg','확통','정규');add([6],16,18,'reg','확통','정규');if(has('l1'))add([1,3],12,15,sp('l1'),'미적Ⅱ','특강');if(has('k3'))add([2,4],14,17,sp('k3'),'기하','특강')}
- else{const MWF=[0,2,4];
-  if(T){add(MWF,18,20,'reg maybe','S반','18–20');add(MWF,20,22,'reg maybe','A반','20–22')}
+ const MWF=[0,2,4];
+ if(V.other)(V.R?V.R.b:[]).forEach(x=>add(x[0],x[1],x[2],'reg',V.R.t,'정규'));
+ if(V.g3){if(!V.other){add([1,3],20,22,'reg','확통','정규');add([6],16,18,'reg','확통','정규')}if(has('l1'))add([1,3],12,15,sp('l1'),'미적Ⅱ','특강');if(has('k3'))add([2,4],14,17,sp('k3'),'기하','특강')}
+ else{
+  if(V.other);else if(T){add(MWF,18,20,'reg maybe','S반','18–20');add(MWF,20,22,'reg maybe','A반','20–22')}
   else add(MWF,b==='S'?18:20,b==='S'?20:22,'reg',b+'반','대수');
   if(has('l3'))add(MWF,15,17,sp('l3'),'미적분Ⅰ','특강');
   if(has('k2'))add([1,3],14,17,sp('k2'),'기하','특강');
@@ -265,19 +292,19 @@ function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
  const H=(H1-H0)*PX;
  const tm=Array.from({length:H1-H0+1},(_,i)=>`<div style="position:absolute;top:${i*PX}px;right:4px;transform:translateY(-50%)">${H0+i}</div>`).join('');
  const col=c=>`<div class="col" style="height:${H}px">${Array.from({length:H1-H0},(_,i)=>`<div style="position:absolute;left:0;right:0;top:${i*PX}px;border-top:1px solid #f0f1f4"></div>`).join('')}${L.filter(x=>x.c===c).map(x=>`<div class="bl ${x.cls}" style="top:${(x.s-H0)*PX+2}px;height:${(x.e-x.s)*PX-4}px"><b>${x.ti}</b><small>${x.sm}</small></div>`).join('')}</div>`;
- $('#ttg').innerHTML=`<div class="tt"><span></span>${[...DAYS].map((d,i)=>`<div class="h${i>4?' we':''}">${d}</div>`).join('')}<div class="tm" style="height:${H}px;margin-top:10px">${tm}</div>${[0,1,2,3,4,5,6].map(c=>`<div style="margin-top:10px">${col(c)}</div>`).join('')}</div>${T?'<p class="note" style="margin-top:14px">T반은 S반·A반 중 배정된 한 반만 들어요.</p>':''}`}
+ $('#ttg').innerHTML=`<div class="tt"><span></span>${[...DAYS].map((d,i)=>`<div class="h${i>4?' we':''}">${d}</div>`).join('')}<div class="tm" style="height:${H}px;margin-top:10px">${tm}</div>${[0,1,2,3,4,5,6].map(c=>`<div style="margin-top:10px">${col(c)}</div>`).join('')}</div>${T?'<p class="note" style="margin-top:14px">T반은 S반·A반 중 배정된 한 반만 들어요.</p>':''}${V.other&&!V.R?'<p class="note" style="margin-top:14px">정규 수업 시간은 담당 선생님 안내를 따라요.</p>':''}`}
 
 function applyHTML(){if(!D.과목.length)return '';return `<section id="apply"><div class="w"><div class="eb">수강료 및 신청</div><h2>듣고 싶은 특강을 골라 주세요</h2>
-  <p class="lead">${D.과목.length>1?'모든 특강은':'특강은'} 선택 수강이고, 정규 수업과 시간이 겹치지 않아요.</p>
+  <p class="lead">${D.과목.length>1?'모든 특강은':'특강은'} 선택 수강이에요.${own()?' 정규 수업과 시간이 겹치지 않아요.':''}</p>
   <div class="picks">${order().map(o=>`<label class="pk"><input type="checkbox" value="${E(o.key)}"${SEL.has(o.key)?' checked':''}${D.닫힘?' disabled':''}><span><b>${E(o.이름)} 특강</b><small>${E(lbl(o))} · ${E(o.주)} · 총 ${o.횟수}회 ${hrs(o)}시간</small></span><span class="pr num">회당 ${won(o.회당)}</span></label>`).join('')}</div>
   <div class="err" id="err"></div><div id="saved"></div></div></section>`}
 
 function noticeHTML(){return `<section><div class="w"><div class="eb">유의사항 및 문의</div><h2>신청 전에 확인해 주세요</h2>
-  <ul class="ntc"><li><span>휴강</span>설 연휴 2/6(토) ~ 2/9(화)는 정규·특강 모두 휴강해요.</li>
+  <ul class="ntc"><li><span>휴강</span>설 연휴 2/6(토) ~ 2/9(화)는 ${own()?'정규·특강 모두':'특강도'} 휴강해요.</li>
    <li><span>진도</span>회차별 진도는 반 상황에 따라 조금 달라질 수 있어요.</li></ul>
-  <a class="ask" href="${KAKAO}" target="_blank" rel="noopener">카카오톡 채널로 문의하기 →</a></div></section><footer><div class="w">수학은유강 · 필탑학원</div></footer>`}
+  ${own()?`<a class="ask" href="${KAKAO}" target="_blank" rel="noopener">카카오톡 채널로 문의하기 →</a>`:'<p class="note">문의는 담당 선생님께 남겨 주세요.</p>'}</div></section><footer><div class="w">${own()?'수학은유강 · 필탑학원':'필탑학원 고등수학과'}</div></footer>`}
 
-function render(){
+function render(){document.title='2027 WINTER · '+BRAND();
  $('#app').innerHTML=heroHTML()+planHTML()+whyHTML()+roadHTML()+spHTML()+ttHTML()+applyHTML()+noticeHTML();
  document.querySelectorAll('.pk input').forEach(i=>i.onchange=()=>{i.checked?SEL.add(i.value):SEL.delete(i.value);sync()});
  document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>openCur(b.dataset.cur));
@@ -297,7 +324,7 @@ async function submit(){const b=$('#go'),items=[...SEL];
  if(!items.length&&!D.내신청){document.getElementById('apply').scrollIntoView();toast('신청할 특강을 먼저 골라 주세요');return}
  if(!items.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='안 듣는 걸로 저장?';return}
  b.disabled=true;$('#err').textContent='';
- const r=await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:D.내신청?.메모||''});
+ const r=S?await cb.rpc('special_set',{tok:S,p_items:items}):await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:D.내신청?.메모||''});
  b.disabled=false;
  if(r.error||r.data?.오류){$('#err').textContent=(r.data&&r.data.오류)||'저장하지 못했어요. 다시 시도해 주세요.';document.getElementById('apply').scrollIntoView();return}
  D.내신청={과목:items,메모:D.내신청?.메모||'',수정일:r.data.수정일};saved();sync();toast(items.length?'신청됐어요':'저장했어요')}
