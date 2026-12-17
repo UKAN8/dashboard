@@ -156,7 +156,7 @@ const G3={고림:['확률과 통계','미적분Ⅱ','기하'],용인:['확률과
 const CH=()=>Array.isArray(D.선택)?D.선택:null;
 const G3SPAN={용인:true};   /* 1215 유강: 용인고 고3은 미적분Ⅱ를 1학기+2학기에 걸쳐 배움 */
 let D=null,SEL=new Set(),V=null;
-const RK={l4:0,k2:1,l1:0,k3:1,l3:2};
+const RK={l4:0,k2:1,l1:0,l5:0,k3:1,l3:2};
 const order=()=>[...D.과목].sort((a,b)=>(RK[a.key]??5)-(RK[b.key]??5));
 const lbl=o=>o.key==='l1'&&V.span?'고3 1·2학기 내신 과목':o.key==='l4'&&!V.g3&&!V.s1.includes('확률과 통계')?((G3[V.sc]||[]).includes('확률과 통계')?'고3 과목':'선택 과목'):o.학기;
 const hrs=o=>o.횟수*(o.시간||0);
@@ -210,7 +210,9 @@ function variant0(){const sc=D.학교||'';
 
 /* 다른 선생님 반(1217) — 정규는 그 반 시간표, 특강만 안내. 다부T 윈터 정규(시간표 1217) */
 const REG={고1B:{t:'고2B',p:'월·수·금 18:00–20:00',b:[[[0,2,4],18,20]]},고1Q:{t:'고2Q',p:'화·목 18:00–20:00 · 토 14:00–16:00',b:[[[1,3],18,20],[[5],14,16]]},
- 고2M:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]},고2Z:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]}};
+ 고2M:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]},
+ /* 규진T 윈터 정규(시간표 1217) */ 고1Z:{t:'고2Z',p:'월·수·금 18:00–20:00',b:[[[0,2,4],18,20]]},
+ 고2B:{t:'고3 확통B',p:'화·목 18:00–20:00 · 토 12:00–14:00',b:[[[1,3],18,20],[[5],12,14]]},고2K:{t:'고3 확통B',p:'화·목 18:00–20:00 · 토 12:00–14:00',b:[[[1,3],18,20],[[5],12,14]]},고2Z:{t:'고3MZ',p:'월·수·금 20:00–22:00',b:[[[0,2,4],20,22]]}};
 /* 기하 특강 '왜 필요' (다부T 인계 1215 확정 문구) */
 const GEO={2:{h:'겨울방학에 기하를 먼저 익혀 둬요',lead:'2학년 1학기에는 대수와 기하를 함께 배워요. 학기 중에 새 과목을 처음 시작하면 내신 대비가 빠듯해요. 그래서 시간이 넉넉한 겨울방학에 기하의 개념과 기본 유형을 먼저 익혀 둬요.',
   c:[['2','과목','1학기 신규 과목','대수와 기하를 한 학기에 함께 배워요.'],['7','주','겨울방학 특강','이차곡선부터 벡터까지 개념과 유형을 차근차근 나가요.'],['권장','과목','2028 대입부터','수도권 주요 대학 자연계열에서 기하를 권장과목으로 정했어요.']]},
@@ -219,8 +221,9 @@ const GEO={2:{h:'겨울방학에 기하를 먼저 익혀 둬요',lead:'2학년 1
 function variant(){const v=variant0();if(own())return v;
  const R=REG[D.반]||null;v.other=true;v.R=R;v.reg=R?R.t+'반':'담당 선생님 반';
  v.rows=v.rows.filter(r=>!/tag r/.test(r[1]));
+ if(v.g3&&has('l5'))v.rows.unshift(['미적분Ⅱ','<span class="tag">특강</span>','고3 내신',[['s0','기초 개념·기본 유형'],['sx','내신 대비']]]);
  if(!v.g3)v.rows.unshift(['대수','<span class="tag r">정규</span>','1학기',[['w0','정규 수업'],['ex','내신 대비'],['',''],['','']]]);
- const ks=[...new Set([has('l4')&&'확률과 통계',(has('k2')||has('k3'))&&'기하',has('l3')&&'미적분Ⅰ',has('l1')&&'미적분Ⅱ'].filter(Boolean))];
+ const ks=[...new Set([has('l4')&&'확률과 통계',(has('k2')||has('k3'))&&'기하',has('l3')&&'미적분Ⅰ',(has('l1')||has('l5'))&&'미적분Ⅱ'].filter(Boolean))];
  v.rmNote=ks.length?`특강을 함께 들으면 ${ks.join(', ')}의 기본기까지 겨울에 갖춥니다.`:'';
  if(has('k2')||has('k3'))v.why=GEO[v.g3?3:2];
  if(v.g3&&!has('l1'))v.tt.H0=14;
@@ -262,7 +265,7 @@ function spHTML(){
    <dt>학습 범위</dt><dd>${E(o.범위)}</dd><dt>수업 목표</dt><dd>${E(o.목표)}</dd>
    <dt>수강료</dt><dd class="num">회당 ${won(o.회당)}</dd></dl>
   <h4>수업은 이렇게 진행됩니다</h4><ul>${(o.진행||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ul>
-  <div class="act"><button class="btn" data-cur="${E(o.key)}">${o.횟수}회차 커리큘럼 보기</button></div></div>`;
+  ${(o.커리||[]).length?`<div class="act"><button class="btn" data-cur="${E(o.key)}">${o.횟수}회차 커리큘럼 보기</button></div>`:''}</div>`;
  let regRows,regT;
  if(V.g3){regT='정규 확률과 통계';regRows=rows(HK)}
  else{regT='정규 대수';regRows=isT()?'<div class="ph">12/19(토) 휴강 · 12/20(일) 개별 상담 및 오리엔테이션</div>'+rows(ALG.T)+'<div class="ph">12/30부터 평일 S·A반과 같은 진도</div>'+ALG.SA.slice(3).map((x,i)=>{const t=/점검/.test(x[1]);return `<div class="${t?'t':''}"><span class="k num">${i+3}</span><span class="d num">${E(x[0])}</span><span>${E(x[1])}</span></div>`}).join(''):rows(ALG.SA)}
@@ -282,7 +285,7 @@ function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
  const L=[],add=(cols,s,e,cls,ti,sm)=>cols.forEach(c=>L.push({c,s,e,cls,ti,sm})),sp=k=>'spc'+(SEL.has(k)?'':' off');
  const MWF=[0,2,4];
  if(V.other)(V.R?V.R.b:[]).forEach(x=>add(x[0],x[1],x[2],'reg',V.R.t,'정규'));
- if(V.g3){if(!V.other){add([1,3],20,22,'reg','확통','정규');add([6],16,18,'reg','확통','정규')}if(has('l1'))add([1,3],12,15,sp('l1'),'미적Ⅱ','특강');if(has('k3'))add([2,4],14,17,sp('k3'),'기하','특강')}
+ if(V.g3){if(!V.other){add([1,3],20,22,'reg','확통','정규');add([6],16,18,'reg','확통','정규')}if(has('l1'))add([1,3],12,15,sp('l1'),'미적Ⅱ','특강');if(has('k3'))add([2,4],14,17,sp('k3'),'기하','특강');if(has('l5'))add([1,3],14,17,sp('l5'),'미적Ⅱ 기초','특강')}
  else{
   if(V.other);else if(T){add(MWF,18,20,'reg maybe','S반','18–20');add(MWF,20,22,'reg maybe','A반','20–22')}
   else add(MWF,b==='S'?18:20,b==='S'?20:22,'reg',b+'반','대수');
