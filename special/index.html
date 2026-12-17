@@ -156,7 +156,7 @@ const G3={고림:['확률과 통계','미적분Ⅱ','기하'],용인:['확률과
 const CH=()=>Array.isArray(D.선택)?D.선택:null;
 const G3SPAN={용인:true};   /* 1215 유강: 용인고 고3은 미적분Ⅱ를 1학기+2학기에 걸쳐 배움 */
 let D=null,SEL=new Set(),V=null;
-const RK={l4:0,k2:1,l1:0,l5:0,k3:1,l3:2};
+const RK={l4:0,k2:1,l1:0,l5:0,k3:1,r1:1,l3:2};
 const order=()=>[...D.과목].sort((a,b)=>(RK[a.key]??5)-(RK[b.key]??5));
 const lbl=o=>o.key==='l1'&&V.span?'고3 1·2학기 내신 과목':o.key==='l4'&&!V.g3&&!V.s1.includes('확률과 통계')?((G3[V.sc]||[]).includes('확률과 통계')?'고3 과목':'선택 과목'):o.학기;
 const hrs=o=>o.횟수*(o.시간||0);
@@ -222,9 +222,12 @@ function variant(){const v=variant0();if(own())return v;
  const R=REG[D.반]||null;v.other=true;v.R=R;v.reg=R?R.t+'반':'담당 선생님 반';
  v.rows=v.rows.filter(r=>!/tag r/.test(r[1]));
  if(v.g3&&has('l5'))v.rows.unshift(['미적분Ⅱ','<span class="tag">특강</span>','고3 내신',[['s0','기초 개념·기본 유형'],['sx','내신 대비']]]);
+ if(!v.g3&&has('r1'))v.rows.unshift(['공통수학 복습','<span class="tag">특강</span>','대수 대비',[['s0','이차식 도구 체화'],['',''],['',''],['','']]]);
+ if(!v.g3&&has('r1'))v.tt.H0=Math.min(v.tt.H0,14);
  if(!v.g3)v.rows.unshift(['대수','<span class="tag r">정규</span>','1학기',[['w0','정규 수업'],['ex','내신 대비'],['',''],['','']]]);
  const ks=[...new Set([has('l4')&&'확률과 통계',(has('k2')||has('k3'))&&'기하',has('l3')&&'미적분Ⅰ',(has('l1')||has('l5'))&&'미적분Ⅱ'].filter(Boolean))];
  v.rmNote=ks.length?`특강을 함께 들으면 ${ks.join(', ')}의 기본기까지 겨울에 갖춥니다.`:'';
+ if(has('r1'))v.rmNote=('복습 특강으로 대수에서 계속 쓰는 이차식 도구를 겨울에 다져요. '+v.rmNote).trim();
  if(has('k2')||has('k3'))v.why=GEO[v.g3?3:2];
  if(v.g3&&!has('l1'))v.tt.H0=14;
  if(R&&R.b.some(x=>x[1]<v.tt.H0))v.tt.H0=R.b.reduce((m,x)=>Math.min(m,x[1]),v.tt.H0);
@@ -291,6 +294,7 @@ function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
   else add(MWF,b==='S'?18:20,b==='S'?20:22,'reg',b+'반','대수');
   if(has('l3'))add(MWF,15,17,sp('l3'),'미적분Ⅰ','특강');
   if(has('k2'))add([1,3],14,17,sp('k2'),'기하','특강');
+  if(has('r1'))add([2,4],14,17,sp('r1'),'공수 복습','특강');
   if(has('l4')){add([5],15,18,sp('l4'),'확통','특강');add([6],18,21,sp('l4'),'확통','특강')}}
  const H=(H1-H0)*PX;
  const tm=Array.from({length:H1-H0+1},(_,i)=>`<div style="position:absolute;top:${i*PX}px;right:4px;transform:translateY(-50%)">${H0+i}</div>`).join('');
