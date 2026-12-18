@@ -220,5 +220,7 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const x=A.명단.find(m=>m.sid===b.dataset.f), t=Math.random()<.5, o=shuf(inn().filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; go(()=>act('quiz',{문제:mix([...A.문제,{id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1,who:x.이름}])})); });
   $('#rs').onclick=()=>confirm('정말 처음부터 다시 할까요?')&&go(()=>act('reset')); }
 
-if(Q.has('admin')) admin().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else if(Q.has('beam')) beam().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else student();
+/* 연습: 폰 네 대를 한 화면에 */
+if(Q.has('sim')) app.innerHTML=`<div style="display:flex;gap:10px;padding:10px;height:100vh;justify-content:center">${Q.get('sim').split(',').slice(0,4).map((t,i)=>`<iframe title="연습 폰 ${i+1}" src="?t=${encodeURIComponent(t)}" style="flex:1;max-width:400px;border:1px solid var(--bd);border-radius:22px;background:var(--bg)"></iframe>`).join('')}</div>`;
+else if(Q.has('admin')) admin().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else if(Q.has('beam')) beam().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else student();
 </script></body></html>
