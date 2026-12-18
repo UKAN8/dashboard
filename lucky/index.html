@@ -221,7 +221,14 @@ const isF=q=>q.id[0]==='f', mix=L=>{ const B=L.filter(q=>!isF(q)), F=L.filter(is
 const used=x=>!!x.사실&&A.문제.some(q=>isF(q)&&q.q.startsWith(`"${x.사실}"`));
 /* 다른 친구 이름이 들어간 문장은 자동으로 넣지 않는다 */
 const named=x=>!!x.사실&&ROSTER.some(n=>n!==x.이름&&(x.사실.includes(n)||n.length>2&&x.사실.includes(n.slice(1)))), todo=()=>inn().filter(x=>x.사실&&!used(x)&&!named(x));
-const mkQ=x=>{ const t=Math.random()<.5, o=shuf(inn().filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; return {id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1,who:x.이름}; };
+/* 앞 문제로 유추되지 않게 친구 문제를 한꺼번에 짠다 (1218 유강): 한 사람당 한 문제, 이미 주인공으로 공개된 친구 이름은 뒤에 다시 안 쓴다.
+   끝까지 헷갈리게 주인공이 안 밝혀진 친구를 두 명 이상 남긴다 */
+const maxF=()=>Math.max(0,inn().length-2);
+function makeF(L){ const all=inn().map(x=>x.이름), base=A.문제.filter(q=>!isF(q)).map(q=>q.q).join('\n'), busy=new Set(all.filter(n=>base.includes(n+' 얘기다'))), n=L.length, T=shuf(L.map((_,i)=>i%2===(Math.random()<.5?1:0))), open=new Set(), named=new Set();
+  return L.map((x,j)=>{ const c=all.filter(m=>m!==x.이름&&!open.has(m)&&!busy.has(m)), f=c.filter(m=>!named.has(m)), p=f.length?f:c, w=T[j]||!p.length?x.이름:p[Math.floor(Math.random()*p.length)]; open.add(x.이름); named.add(w);
+    return {id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w} 얘기다`,o:['O','X'],a:w===x.이름?0:1,who:x.이름}; }); }
+/* 넣기·빼기마다 친구 문제를 처음부터 다시 짠다 */
+const inQ=()=>inn().filter(used), setF=L=>go(()=>act('quiz',{문제:mix([...A.문제.filter(q=>!isF(q)),...makeF(shuf(L).slice(0,maxF()))])}));
 async function admin(){ if(!await login()) return; redraw=drawA; const f=async()=>{ try{ if(!go.b){ A=await act('get'); if(ROSTER.r!==RID){ ROSTER=ROOMS.N; ROSTER.r=RID; } drawA(); } }catch(e){ if(!A) app.innerHTML=`<div class="ad err">${E(e.message)}</div>`; } }; await f(); setInterval(f,1500); }
 function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document.activeElement?.matches('textarea,input,select')) return; drawA.k=k;
   const drafts=[...document.querySelectorAll('details')].map(d=>d.open), q=A.단계==='퀴즈'?A.문제[A.번호]:null;
@@ -230,7 +237,7 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
    ${A.단계!=='끝'&&!(A.단계==='상자'&&A.차례)?`<button class="${A.단계==='공개'&&left()?'':'pri go'}" id="nx" style="margin-top:8px">${nextLb()}</button>`:''}</section>
   <section><h2>등원 체크 ${inn().length}/${A.명단.length}</h2><div class="rs">${A.명단.map(x=>`<button data-c="${E(x.sid)}" class="${x.체크?'on':''}" aria-pressed="${x.체크}">${E(x.이름)}<small>${x.체크?(x.폰?'폰 입장':'폰 아직')+' · '+sg(x.점)+'점':'잠금'}</small></button>`).join('')}</div><div class="rw" style="margin-top:8px"><button id="ad">다른 반 학생 추가</button></div></section>
   ${A.단계==='입장'?`<section><h2>애들이 적은 문제 ${inn().filter(x=>x.사실).length}개${inn().some(used)?`, ${inn().filter(used).length}개 넣음`:''}</h2>
-   ${todo().length?`<button class="pri go" id="fa" style="min-height:52px;font-size:17px">${todo().length}개 전부 퀴즈에 넣기</button>`:''}
+   ${todo().length&&inQ().length<maxF()?`<button class="pri go" id="fa" style="min-height:52px;font-size:17px">${Math.min(todo().length,maxF()-inQ().length)}개 ${todo().length>maxF()-inQ().length?'골라서':'전부'} 퀴즈에 넣기</button>`:''}
    ${inn().filter(x=>x.사실).map(x=>`<div class="fx"><span><b>${E(x.이름)}</b> ${E(x.사실)}${named(x)?'<br><span class="err">친구 이름이 있어서 전부 넣기에서 빠져요</span>':''}</span>${used(x)?`<button data-fx="${E(x.sid)}">빼기</button>`:`<button data-f="${E(x.sid)}">넣기</button>`}</div>`).join('')||'<p class="t2">입장한 친구가 적으면 여기에 떠요.</p>'}</section>`:''}
   <details><summary>퀴즈 문제 ${A.문제.length}개</summary><p class="t2">한 줄에 한 문제, 끝에 정답을 적어요.<br>유강쌤 고향은 부산이다 | O</p><textarea id="qt" aria-label="퀴즈 문제">${E(qT(A.문제))}</textarea><div class="rw"><button class="pri" id="qs">저장</button></div>
 </details>
@@ -244,10 +251,10 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
   $('#ad').onclick=()=>{ const n=prompt('추가할 학생 이름'); if(n) go(()=>act('add',{이름:n})); };
   $('#qs').onclick=()=>go(()=>act('quiz',{문제:qP($('#qt').value,A.문제)}));
   $('#gs').onclick=()=>go(()=>act('gifts',{선물:$('#gt').value.split('\n').map(s=>s.trim()).filter(Boolean)}));
-  const byS=s=>A.명단.find(m=>m.sid===s), put=L=>go(()=>act('quiz',{문제:mix([...A.문제,...L])}));
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>put([mkQ(byS(b.dataset.f))]));
-  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{ const x=byS(b.dataset.fx); go(()=>act('quiz',{문제:mix(A.문제.filter(q=>!(isF(q)&&q.q.startsWith(`"${x.사실}"`))))})); });
-  if($('#fa')) $('#fa').onclick=()=>put(todo().map(mkQ));
+  const byS=s=>A.명단.find(m=>m.sid===s);
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ if(inQ().length>=maxF()) return alert(`지금 인원이면 ${maxF()}개까지예요. 더 넣으면 남은 사람으로 정답이 유추돼요.`); setF([...inQ(),byS(b.dataset.f)]); });
+  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>setF(inQ().filter(x=>x.sid!==b.dataset.fx)));
+  if($('#fa')) $('#fa').onclick=()=>setF([...inQ(),...todo()]);
   $('#rs').onclick=()=>confirm('정말 처음부터 다시 할까요?')&&go(()=>act('reset')); }
 
 /* 연습: 폰 네 대를 한 화면에 */
