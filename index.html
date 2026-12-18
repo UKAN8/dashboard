@@ -3248,6 +3248,10 @@ async function loadAuto(cls,day){
     // (1106) 과제 보완 클리닉 — 최근 10일, 학생마다 가장 최근 회차 하나. 표가 없으면(v60 전) 조용히 건너뛴다
     await Promise.resolve(sb.from('hw_clinic_check').select('*').eq('반',cls).gte('갱신',new Date(Date.now()-10*864e5).toISOString()).order('회차',{ascending:false}))
       .then(r=>{(r&&r.data||[]).forEach(x=>{if(!HWC[x['학생ID']])HWC[x['학생ID']]=x;});}).catch(()=>{});
+    // (1218) 콘솔 '클리닉 보강' 칸에 직접 넣은 보강이면 그 사유를 딱지에 쓴다 (clinic_manual, 같은 회차·학생)
+    const hk=[...new Set(Object.values(HWC).map(x=>x['회차']))];
+    if(hk.length)await Promise.resolve(sb.from('clinic_manual').select('회차,학생ID,사유').in('회차',hk))
+      .then(r=>{(r&&r.data||[]).forEach(m=>{const h=HWC[m['학생ID']];if(h&&h['회차']===m['회차'])h['직접사유']=String(m['사유']||'').trim()||'보강';});}).catch(()=>{});
     const [ra,rl,rh]=await Promise.all([sb.rpc('console_auto',{p_cls:cls,p_day:day}),
                                      Promise.resolve(sb.rpc('console_loop_start',{p_cls:cls,p_day:day})).catch(()=>null),
                                      NOCLASS?null:Promise.resolve(sb.rpc('console_hw_rate',{p_cls:cls,p_day:day})).catch(()=>null)]);
@@ -3329,6 +3333,14 @@ function loopSpan(){
   if(!LOOPSTART||st>d)return 0;
   return Math.min(7,Math.round((Date.parse(d)-Date.parse(st))/864e5)+1);
 }
+/* (1218 유강 "소율이 과제 다 되었는데 경고 딱지가 왜") 클리닉 과제가 생기는 이유는 셋 — 결석 · 과제 미흡 · 콘솔에서 직접 넣은 보강.
+   전엔 결석이 아니면 모두 '과제 보완'이라 과제 100% 인 '테스트 미흡' 보강도 과제 미흡처럼 보였다. */
+function hwcLack(hc){return (hc['이행률']!=null&&hc['이행률']<100)||(hc['미완']||[]).length>0;}
+function hwcKind(hc){
+  if(hc['결석'])return '결석 보강';
+  const w=hc['직접사유']||'', m=!w||w==='보강'?'클리닉 보강':/보강$/.test(w)?w:w+' 보강';
+  return hwcLack(hc)?(w?'과제 보완 + '+m:'과제 보완'):m;
+}
 function autoLine(id){
   const a=AUTO[id];if(!a)return pzTag(id)?`<div class="recent autoline">${pzTag(id)}</div>`:'';
   const out=[],B=AUTOB&&AUTOB['묶음'];
@@ -3368,9 +3380,9 @@ function autoLine(id){
   if(hc){
     /* (1110 유강 "그렇게 된 경우 콘솔에 자동으로 추가학습이 잡혀져서") 과제 미흡은 과제 마감(수업 30분 전)에,
        결석은 [마감] 뒤에 클리닉이 잡힌다 — 이 칩이 콘솔의 '추가학습'이다. 리포트도 같은 값(예약 있으면 날짜, 없으면 대상). */
-    const kd='추가학습 · '+(hc['결석']?'결석 보강':'과제 보완');   // (1107 v62) 결석 2시간 · 도착~완료 동안 보완 체크 · 완료 뒤 보완 후 이행률
-    const ht=`${hc['결석']?'결석 보강(2시간)':'과제 보완'} 클리닉 · ${hc['회차']} 회차 이행 ${hc['이행률']??'-'}%${hc['보완후']!=null?' → 보완 후 '+hc['보완후']+'%':''}`;
-    out.push(hc['상태']==='완료'?`<span class="ac ok" title="${esc(ht)}">${kd} 완료 ✓${hc['보완후']!=null?' '+(hc['이행률']??'-')+'→'+hc['보완후']+'%':''}</span>`
+    const kn=hwcKind(hc), kd='추가학습 · '+esc(kn), fx=hc['보완후']!=null&&hwcLack(hc);   // (1107 v62) 결석 2시간 · 도착~완료 동안 보완 체크 · 완료 뒤 보완 후 이행률
+    const ht=`${hc['결석']?'결석 보강(2시간)':kn} 클리닉 · ${hc['회차']} 회차 이행 ${hc['이행률']??'-'}%${fx?' → 보완 후 '+hc['보완후']+'%':''}`;
+    out.push(hc['상태']==='완료'?`<span class="ac ok" title="${esc(ht)}">${kd} 완료 ✓${fx?' '+(hc['이행률']??'-')+'→'+hc['보완후']+'%':''}</span>`
       :hc['상태']==='도착'?`<span class="ac" title="${esc(ht)}">${kd} 중 (클리닉실)</span>`
       :hc['상태']==='예약'?`<span class="ac" title="${esc(ht)}">${kd} ${fmtDue(hc['예약'])}</span>`
       :hc['상태']==='예약대기'?`<span class="ac bad" title="${esc(ht)}">${kd} 대상 · 예약 전</span>`:'');
