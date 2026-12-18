@@ -79,6 +79,8 @@ button:disabled{opacity:.4;cursor:default} button:focus-visible{outline:3px soli
 .rv.fake .sl{color:#fff;font-size:11vh}.rv .sb{font-size:3.4vh;min-height:5vh}
 @keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
 .cf{position:absolute;top:-4vh;width:1.4vh;height:2.6vh;animation:fall linear forwards}@keyframes fall{to{transform:translateY(115vh) rotate(900deg)}}
+.gi{height:9vh;aspect-ratio:1;object-fit:cover;border-radius:1vh;background:#fff}.gi.big{height:44vh;border-radius:3vh;box-shadow:0 2vh 5vh rgba(0,0,0,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}.rv.end:has(.gi.big){gap:2.5vh}.rv.end:has(.gi.big) .sl{font-size:9vh}.rv.end:has(.gi.big) .who{font-size:6vh}
+.ph .gi{height:auto;width:min(64vw,260px);margin:0 auto;border-radius:18px}
 /* 진행 */
 .ad{max-width:760px;margin:0 auto;padding:16px 16px 80px;display:grid;gap:18px}.ad h2{font-size:19px;margin-bottom:8px}
 .ad textarea{width:100%;min-height:170px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
@@ -107,7 +109,7 @@ async function pull(){ if(busy) return; busy=true;
 const wrap=(b,c='')=>`<div class="ph ${c}"><header><b>${E(S?.이름||'럭키드로우')}</b>${S?.체크?`<span class="tk">${sg(S.점)}점</span>`:''}</header><div class="mid">${b}</div></div>`;
 const RCC=[['#d9414e','#fff'],['#ffd27a','#2b1c00'],['#24407a','#fff'],['#1f6b4b','#fff'],['#f3e9e6','#2a1a1c'],['#6b3a7d','#fff'],['#b3541e','#fff'],['#15616d','#fff']];
 function recap(){ const r=RC; if(!r) return '';
-  if(r.카드?.length){ const L=r.카드; return `<div class="rc" tabindex="0" aria-label="내 한 학기 리캡">${L.map((c,i)=>{ const z=c.f?RCC[0]:RCC[(i+1)%RCC.length], n=[...String(c.n)].length; return `<div style="background:${z[0]};color:${z[1]}"><p>${E(c.t)}</p><div class="n" style="font-size:${n<=6?60:n<=9?44:n<=14?34:27}px;line-height:1.2">${E(c.n)}</div><p>${E(c.b)}</p></div>`; }).join('')}</div><p class="t2">옆으로 넘겨 보세요 (${L.length}장)</p>`; }
+  if(r.카드?.length){ const L=r.카드; return `<div class="rc" tabindex="0" aria-label="내 한 학기 리캡">${L.map((c,i)=>{ const z=c.f?RCC[0]:RCC[(i+1)%RCC.length], n=[...String(c.n)].length; return `<div style="background:${z[0]};color:${z[1]}"><p>${E(c.t)}</p><div class="n" style="font-size:${n<=6?60:n<=9?44:n<=14?34:27}px;line-height:1.2">${E(c.n)}</div><p>${E(c.b)}</p></div>`; }).join('')}</div><p class="t2" style="margin:0">옆으로 넘겨 보세요 (${L.length}장)</p><p class="t2" style="margin:0;font-size:12px">과제 기록은 실제로 푼 시간이 아니라 포털에서 체크한 문제와 시간 기준이에요. (10월 19일부터)</p>`; }
   const p=r.찍음?Math.round(r.찍맞*100/r.찍음):0;
   const t=r.찍음>=10&&p>=35?['찍신','찍어도 맞는 손을 가졌어요']:r.자정>=40?['새벽형 인간','남들 잘 때 풀었어요']:r.질문>=25?['질문왕','모르면 바로 물어봤어요']:r.모의>=12?['모의고사 러너','한 회 한 회 다 달렸어요']:r.루프>=250?['루프 장인','될 때까지 반복했어요']:['꾸준함의 정석','한 학기를 끝까지 왔어요'];
   const c=(bg,fg,h)=>`<div style="background:${bg};color:${fg}">${h}</div>`, o=[];
@@ -123,8 +125,8 @@ function drawS(){ const k=JSON.stringify([S,!!RC]); if(k===last) return;
   if(document.activeElement?.id==='fx'&&S?.단계==='입장') return;
   if(!S) return app.innerHTML=wrap('<h1>링크가 맞지 않아요</h1><p class="t2">포털 오늘 탭의 럭키드로우 카드로 들어와 주세요.</p>');
   if(!S.체크){ return app.innerHTML=wrap((S.리캡&&RC)?`<h1>내 한 학기</h1>${recap()}`:`<h1>${S.방&&!S.끝?'등원하면 열려요':'오늘은 열린 럭키드로우가 없어요'}</h1><p class="t2">${S.방&&!S.끝?'학원에 오면 유강쌤이 열어 줄게요. 화면은 자동으로 바뀌어요.':'등원하는 날 다시 들어와 주세요.'}</p>`); }
-  if(S.내선물&&S.단계==='공개') return app.innerHTML=wrap(`<p class="d" style="font-size:22px;margin:0">${S.내상자}번 상자</p><h1 style="font-size:42px">${E(S.내선물)}</h1><p style="font-size:19px;margin:0">${E(S.이름)} 선물이에요</p>`,'won');
-  if(S.단계==='입장'){ app.innerHTML=wrap(`<h1>입장 완료!</h1><p class="t2">맞히면 +1점, 틀리거나 안 누르면 −1점이에요. 점수가 높은 사람부터 선물 상자를 골라요. 동점이면 빨리 맞힌 사람이 먼저예요.</p><div style="text-align:left;display:grid;gap:8px;margin-top:12px"><label for="fx"><b>나에 대한 사소한 사실 하나</b><br><span class="t2">친구들이 누구인지 맞히는 문제로 나올 수 있어요. 앞 화면에 공개돼요.</span></label><span class="t2" style="font-size:14px">이런 거 좋아요</span><ul class="ex"><li>샤워할 때 노래를 부른다</li><li>아직도 애착 인형이랑 같이 잔다</li><li>안 아픈데 아프다고 하고 수업을 빠진 적이 있다</li><li>나는 가끔 유강쌤을 때리고 싶다</li></ul><input id="fx" maxlength="40" placeholder="아무도 모를 것 같은 내 얘기" value="${E(S.사실||'')}"><button class="pri" id="fs">${S.사실?'고치기':'보내기'}</button><span id="fm" class="t2" role="status">${S.사실?'보냈어요.':''}</span></div>`);
+  if(S.내선물&&S.단계==='공개') return app.innerHTML=wrap(`<p class="d" style="font-size:22px;margin:0">${S.내상자}번 상자</p>${S.내그림?`<img class="gi" src="${E(S.내그림)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<h1 style="font-size:42px">${E(S.내선물)}</h1><p style="font-size:19px;margin:0">${E(S.이름)} 선물이에요</p>`,'won');
+  if(S.단계==='입장'){ app.innerHTML=wrap(`<h1>입장 완료!</h1><p class="t2">맞히면 +1점, 틀리거나 안 누르면 −1점이에요. 점수가 높은 사람부터 선물 상자를 골라요. 동점이면 빨리 맞힌 사람이 먼저예요.</p><div style="text-align:left;display:grid;gap:8px;margin-top:12px"><label for="fx"><b>나에 대한 사소한 사실 하나</b><br><span class="t2">친구들이 누구인지 맞히는 문제로 나올 수 있어요. 앞 화면에 공개돼요. 친구 이름은 쓰지 말아요.</span></label><span class="t2" style="font-size:14px">이런 거 좋아요</span><ul class="ex"><li>샤워할 때 노래를 부른다</li><li>아직도 애착 인형이랑 같이 잔다</li><li>안 아픈데 아프다고 하고 수업을 빠진 적이 있다</li><li>나는 가끔 유강쌤을 때리고 싶다</li></ul><input id="fx" maxlength="40" placeholder="아무도 모를 것 같은 내 얘기" value="${E(S.사실||'')}"><button class="pri" id="fs">${S.사실?'고치기':'보내기'}</button><span id="fm" class="t2" role="status">${S.사실?'보냈어요.':''}</span></div>`);
     $('#fs').onclick=async()=>{ try{ const r=await rpc('lucky_fact',{tok:TOK,txt:$('#fx').value}); $('#fm').textContent=r?.err||'보냈어요.'; $('#fx').blur(); }catch(e){ $('#fm').textContent='못 보냈어요. 다시 눌러 주세요.'; } }; return; }
   if(S.단계==='퀴즈'&&S.문제){ const ox=isOX(S.문제.o), ok=S.공개&&S.내답===S.정답;
     app.innerHTML=wrap(`<p class="t2" style="margin:0">${S.번호+1} / ${S.총}</p><h1 style="font-size:26px">${S.공개?(ok?'정답! +1점':S.내답==null?'다음 문제부터 같이 해요':S.내답<0?'안 눌렀어요, −1점':'땡! −1점'):E(S.문제.q)}</h1><div class="ops ${ox?'two':''}">${S.문제.o.map((o,i)=>`<button class="op ${S.내답===i?'me':''} ${S.공개?(i===S.정답?'right':'off'):''}" style="--c:var(--o${i%4})" data-a="${i}" ${S.공개?'disabled':''}>${E(o)}</button>`).join('')}</div><p class="t2" id="am" role="status">${S.공개?'':S.내답==null?'꼭 눌러야 해요! 안 누르면 −1점이에요.':'골랐어요. 마감 전까지 바꿀 수 있어요.'}</p>`);
@@ -139,20 +141,20 @@ function drawS(){ const k=JSON.stringify([S,!!RC]); if(k===last) return;
 function student(){ pull(); setInterval(pull,1500); setInterval(()=>{ if(buf){ const n=Math.min(buf,30); buf=0; rpc('lucky_tap',{tok:TOK,n}).catch(()=>{}); } },900); }
 
 /* ── 교사 공통 ── */
-let A=null, RID=Q.get('room')||'', ROOMS=[], T=null;
+let ROSTER=[], A=null, RID=Q.get('room')||'', ROOMS=[], T=null;
 const act=(a,p={})=>rpc('lucky_admin',{act:a,rid:RID,p});
 const inn=()=>A.명단.filter(x=>x.체크), full=()=>A.단계==='상자'&&!A.차례, nmOf=s=>A.명단.find(x=>x.sid===s)?.이름||'';
 const gsum=()=>Math.min(100,Math.round(inn().reduce((a,x)=>a+x.탭,0)*100/Math.max(1,inn().length*25)));
 const left=()=>A.상자.filter(b=>!b.at).length;
 const nextLb=()=>({입장:A.문제.length?'퀴즈 시작':'리캡 보기',퀴즈:A.공개?'점수 보기':'정답 공개',점수:A.번호+1<A.문제.length?'다음 문제':'리캡 보기',리캡:'상자 고르기',상자:'상자 열러 가기',공개:'결과 보기',끝:'끝'}[A.단계]);
 const noAns=()=>A.단계==='퀴즈'&&!A.공개?inn().filter(x=>A.답[x.sid]==null):[];
-const goNext=()=>{ const na=noAns(); if(na.length&&!confirm(`아직 안 누른 친구: ${na.map(x=>x.이름).join(', ')}\n그대로 공개하면 −1점이에요. 공개할까요?`)) return; if(A.단계==='상자'&&A.차례||A.단계==='끝') return; if(A.단계==='공개'&&left()&&!confirm(`아직 안 연 상자가 ${left()}개 있어요. 결과로 넘어갈까요?`)) return; const p={단계:A.단계,번호:A.번호,공개:A.공개}; go(()=>act('next',p)); };
+const goNext=()=>{ const nf=A.단계==='입장'?inn().filter(x=>x.사실&&!used(x)).length:0; if(nf&&!confirm(`애들이 적은 문제 ${nf}개가 아직 안 들어갔어요.\n그냥 시작할까요? (넣으려면 취소하고 진행 화면에서 넣기)`)) return; const na=noAns(); if(na.length&&!confirm(`아직 안 누른 친구: ${na.map(x=>x.이름).join(', ')}\n그대로 공개하면 −1점이에요. 공개할까요?`)) return; if(A.단계==='상자'&&A.차례||A.단계==='끝') return; if(A.단계==='공개'&&left()&&!confirm(`아직 안 연 상자가 ${left()}개 있어요. 결과로 넘어갈까요?`)) return; const p={단계:A.단계,번호:A.번호,공개:A.공개}; go(()=>act('next',p)); };
 /* 고른 순서대로 하나씩 연다. 주인 없는 상자는 맨 뒤 */
 const openOne=()=>{ const b=A.상자.map((x,i)=>({...x,i})).filter(x=>!x.at).sort((x,y)=>(x.n||99)-(y.n||99))[0]; if(b) go(()=>act('open',{i:b.i})); }, openAll=()=>go(()=>act('open'));
-const boxes=on=>{ const n=A.상자.length; return `<div class="bxs" style="--k:${n<=8?4:n<=12?4:n<=15?5:6}">${A.상자.map((b,i)=>`<button class="bx ${b.at?'op':''}" data-b="${i}" ${on(b)?'':'disabled'}>${b.at?`<i>${E(b.이름||'주인 없음')}</i><b>${E(b.g)}</b>`:`<b class="${b.이름?'tag':''}">${b.이름?E(b.이름):i+1}</b>`}</button>`).join('')}</div>`; };
+const boxes=on=>{ const n=A.상자.length; return `<div class="bxs" style="--k:${n<=8?4:n<=12?4:n<=15?5:6}">${A.상자.map((b,i)=>`<button class="bx ${b.at?'op':''}" data-b="${i}" ${on(b)?'':'disabled'}>${b.at?`<i>${E(b.이름||'주인 없음')}</i>${pic(b.g)}<b>${E(b.g)}</b>`:`<b class="${b.이름?'tag':''}">${b.이름?E(b.이름):i+1}</b>`}</button>`).join('')}</div>`; };
 const bindB=()=>document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.b; go(()=>act(A.단계==='상자'?'pick':'open',{i})); });
 async function login(){ let s=null; try{ s=(await sb.auth.getSession()).data.session; }catch(e){} if(!s){ app.innerHTML='<div class="ad"><h2>로그인이 필요해요</h2><p><a href="/dashboard/" style="color:var(--acc)">대시보드</a>에서 로그인한 뒤 새로고침해 주세요.</p></div>'; return false; }
-  ROOMS=await act('rooms'); const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10); if(!RID) RID=(ROOMS.find(r=>r.날짜===d&&r.단계!=='끝')||ROOMS.find(r=>r.날짜===d)||ROOMS[0])?.id; return true; }
+  ROOMS=await act('rooms'); ROOMS.N=ROOMS.flatMap(r=>r.명단||[]); const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10); if(!RID) RID=(ROOMS.find(r=>r.날짜===d&&r.단계!=='끝')||ROOMS.find(r=>r.날짜===d)||ROOMS[0])?.id; return true; }
 let qn=Promise.resolve(); const go=f=>{ go.b=(go.b||0)+1; return qn=qn.then(async()=>{ try{ const r=await f(); if(r?.id){ A=r; redraw(); } }catch(e){ alert(e.message||e); } go.b--; }); };
 let redraw=()=>{};
 
@@ -166,6 +168,7 @@ function hit(at,d,v,f){ if(!on()) return; const t=ac.currentTime+at, n=Math.max(
 const FX={ join(){ tone(660,0,.12); tone(990,.07,.2); }, ask(){ tone(523,0,.14,{w:'square',v:.12}); tone(784,.13,.3,{w:'square',v:.12}); }, ans(){ [784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.35)); }, score(){ [0,.09,.18,.27].forEach((t,i)=>{ hit(t,.08,.35,900); tone(330+i*70,t,.12); }); tone(660,.4,.5); },
   recap(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.8,{v:.2})); }, pick(){ hit(0,.09,.6,700); tone(880,.05,.18); }, full(){ [523,659,784].forEach((f,i)=>tone(f,i*.1,.4)); tone(1047,.32,.8); }, tick(p){ tone(500+900*p,0,.05,{w:'square',v:.13}); }, drum(v){ hit(0,.07,v,420); },
   fake(){ [392,370,349].forEach((f,i)=>tone(f,i*.24,.24,{w:'sawtooth',v:.16})); tone(330,.72,.75,{w:'sawtooth',v:.16,to:262}); }, win(){ hit(0,.7,.55,6000); [523,523,523,698,880].forEach((f,i)=>tone(f,[0,.12,.24,.36,.36][i],i<3?.13:.9,{w:'square',v:.13})); [1047,1319,1568,2093].forEach((f,i)=>tone(f,.55+i*.08,.5,{v:.2})); } };
+const pic=(g,c='')=>{ const u=A?.그림?.[g]; return u?`<img class="gi ${c}" src="${E(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''; };
 let was=null; function cues(){ const n={s:A.단계+A.번호+A.공개,i:inn().length,p:A.상자.filter(x=>x.sid).length}; if(was){ if(n.s!==was.s){ ({퀴즈:A.공개?FX.ans:FX.ask,점수:FX.score,리캡:FX.recap,상자:FX.ask,공개:FX.full,끝:FX.recap}[A.단계])?.(); } else if(n.i>was.i&&A.단계==='입장') FX.join(); else if(n.p>was.p) FX.pick(); } was=n; }
 /* 개봉: 흔들림 → 선물 이름 슬롯 → (가끔 속임수) → 공개. 누르거나 스페이스면 상자판으로 */
 let rv=null, seen=null; const wait=ms=>new Promise(f=>setTimeout(f,ms));
@@ -177,7 +180,7 @@ async function reveal(b,i){ rv={done:false}; const me=rv, fill=['포토카드(�
   clearInterval(roll);
   if(!fill.includes(b.g)&&Math.random()<.35){ FX.fake(); d.classList.add('fake'); bx.classList.add('o'); sl.textContent='포토카드(유강)!'; await wait(1300); sb.textContent='…인 줄 알았지?'; await wait(900); d.classList.remove('fake'); }
   else { sl.textContent='…'; await wait(800); bx.classList.add('o'); await wait(350); }
-  FX.win(); d.classList.add('end'); sl.textContent=b.g; sb.textContent='축하해요!'; const C=['#d9414e','#2f6fd0','#23855c','#fff','#8d2530'];
+  FX.win(); d.classList.add('end'); sl.insertAdjacentHTML('beforebegin',pic(b.g,'big')); sl.textContent=b.g; sb.textContent='축하해요!'; const C=['#d9414e','#2f6fd0','#23855c','#fff','#8d2530'];
   for(let k=0;k<70;k++){ const c=document.createElement('i'); c.className='cf'; c.style.cssText=`left:${Math.random()*100}%;background:${C[k%5]};animation-duration:${1.8+Math.random()*2}s;animation-delay:${Math.random()*.6}s`; d.append(c); }
   me.done=true; }
 function closeRv(){ if(!rv?.done) return; rv.el.remove(); rv=null; drawB.k=''; drawB(); }
@@ -186,7 +189,7 @@ async function beam(){ if(!await login()) return; redraw=drawB; const f=async()=
   onkeydown=e=>{ if(e.target.matches('select')) return; if(/^[mMㅡ]$/.test(e.key)){ mute=!mute; return; } if(rv){ if(e.key===' '||e.key==='ArrowRight'){ e.preventDefault(); closeRv(); } return; } if(e.key==='ArrowRight'){ e.preventDefault(); if(!(A.단계==='공개'&&left())) goNext(); } if(e.key===' '&&A.단계==='공개'){ e.preventDefault(); openOne(); } }; }
 const ctl=()=>`<div class="ctl">${ac&&ac.state==='running'?'':'<button id="so">🔊 소리 켜기</button>'}${A.단계==='공개'&&left()?`<button id="o1">다음 상자 (스페이스)</button>`:''}${A.단계!=='끝'&&!(A.단계==='상자'&&A.차례)&&!(A.단계==='공개'&&left())?`<button id="nx">${nextLb()} →</button>`:''}</div>`;
 const tiles=()=>{ const L=inn(); return `<div class="gr" style="--k:${L.length>12?6:L.length>8?5:4}">${L.map(x=>`<div class="nm in">${E(x.이름)}<small>${x.폰?'입장':'등원'}</small></div>`).join('')}</div>`; };
-function drawB(){ if(rv) return; cues();
+let pre=false; function drawB(){ if(rv) return; if(!pre&&A.그림){ pre=true; Object.values(A.그림).forEach(u=>{ const i=new Image(); i.referrerPolicy='no-referrer'; i.src=u; }); } cues();
   const op=A.상자.map((x,i)=>x.at?i:-1).filter(i=>i>=0), fresh=seen?op.filter(i=>!seen.has(i)):[]; seen=new Set(op);
   if(A.단계==='공개'&&fresh.length===1){ reveal(A.상자[fresh[0]],fresh[0]); return; }
   const k=JSON.stringify([A,T]); if(k===drawB.k) return; drawB.k=k;
@@ -197,7 +200,7 @@ function drawB(){ if(rv) return; cues();
   else if(A.단계==='점수'){ const q=A.문제[A.번호], L=inn().sort((x,y)=>y.점-x.점||(y.점?x.초-y.초:0)||x.이름.localeCompare(y.이름));
     b=`<h1>현재 점수</h1><div class="sc" style="--r:${Math.ceil(L.length/2)}">${L.map((x,i)=>{ const a=A.답[x.sid], d=a==null?0:a===q.a?1:-1; return `<div class="${i<3&&x.점>0?'top':''}"><i>${i+1}</i><b>${E(x.이름)}</b><em class="${d>0?'up':d<0?'dw':''}">${d?sg(d):'·'}</em><strong>${sg(x.점)}</strong></div>`; }).join('')}</div><div class="foot t2">${A.번호+1} / ${A.문제.length}문제까지</div>`; }
   else if(A.단계==='리캡'){ if(!T){ T={}; act('total').then(t=>{ T=t||{}; drawB(); }); }
-    b=`<h1>${E(A.제목)}의 한 학기</h1><div class="big4">${[['과제에서 푼 문제',N(T.문항)],['본 모의테스트',N(T.모의)+'회'],['찍어서 맞힌 비율',(T.찍음?Math.round(T.찍맞*100/T.찍음):0)+'%'],['남긴 질문',N(T.질문)+'개']].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div><div class="foot">내 리캡은 폰에서 볼 수 있어요</div>`; }
+    b=`<h1>${E(A.제목)}의 한 학기</h1><div class="big4">${[['과제에서 푼 문제',N(T.문항)],['본 모의테스트',N(T.모의)+'회'],['찍어서 맞힌 비율',(T.찍음?Math.round(T.찍맞*100/T.찍음):0)+'%'],['남긴 질문',N(T.질문)+'개']].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div><div class="foot">내 리캡은 폰에서 볼 수 있어요<div class="t2" style="font-size:2.1vh;margin-top:1vh">과제는 포털에서 체크한 문제 기준이에요 (10월 19일부터)</div></div>`; }
   else if(A.단계==='상자'){ const has=new Set(A.상자.map(x=>x.sid)), o=A.순서.find(x=>x.sid===A.차례);
     b=`<h1>${A.차례?`${E(nmOf(A.차례))}, 상자를 골라 주세요`:'상자 주인이 다 정해졌어요!'}</h1>${boxes(x=>A.차례&&!x.sid)}<div class="lg">${A.순서.filter(x=>inn().some(m=>m.sid===x.sid)).map((x,i)=>`<span class="${x.sid===A.차례?'now':has.has(x.sid)?'dn':''}">${i+1} ${E(x.이름)} ${sg(x.점)}</span>`).join('')}</div>`; }
   else if(A.단계==='공개') b=`<h1>${left()?(gsum()>=100?'상자를 열어요!':'폰을 연타해서 기운을 모아요'):'모두 축하해요!'}</h1>${left()?`<div class="bar"><i style="width:${gsum()}%"></i></div>`:''}${boxes(x=>!x.at)}`;
@@ -212,16 +215,22 @@ const shuf=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math
 /* 친구들 문제(id 가 f 로 시작)를 유강쌤 문제 사이사이에 고르게 (1218 유강) */
 const isF=q=>q.id[0]==='f', mix=L=>{ const B=L.filter(q=>!isF(q)), F=L.filter(isF), o=[]; let j=0; const at=F.map((_,k)=>Math.round((k+1)*B.length/(F.length+1)));
   for(let i=0;i<=B.length;i++){ while(j<F.length&&at[j]===i) o.push(F[j++]); if(i<B.length) o.push(B[i]); } return o; };
-const used=x=>A.문제.some(q=>isF(q)&&q.q.startsWith(`"${x.사실}"`));
-async function admin(){ if(!await login()) return; redraw=drawA; const f=async()=>{ try{ if(!go.b){ A=await act('get'); drawA(); } }catch(e){ if(!A) app.innerHTML=`<div class="ad err">${E(e.message)}</div>`; } }; await f(); setInterval(f,1500); }
+const used=x=>!!x.사실&&A.문제.some(q=>isF(q)&&q.q.startsWith(`"${x.사실}"`));
+/* 다른 친구 이름이 들어간 문장은 자동으로 넣지 않는다 */
+const named=x=>!!x.사실&&ROSTER.some(n=>n!==x.이름&&(x.사실.includes(n)||n.length>2&&x.사실.includes(n.slice(1)))), todo=()=>inn().filter(x=>x.사실&&!used(x)&&!named(x));
+const mkQ=x=>{ const t=Math.random()<.5, o=shuf(inn().filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; return {id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1,who:x.이름}; };
+async function admin(){ if(!await login()) return; redraw=drawA; const f=async()=>{ try{ if(!go.b){ A=await act('get'); if(ROSTER.r!==RID){ ROSTER=ROOMS.N; ROSTER.r=RID; } drawA(); } }catch(e){ if(!A) app.innerHTML=`<div class="ad err">${E(e.message)}</div>`; } }; await f(); setInterval(f,1500); }
 function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document.activeElement?.matches('textarea,input,select')) return; drawA.k=k;
   const drafts=[...document.querySelectorAll('details')].map(d=>d.open), q=A.단계==='퀴즈'?A.문제[A.번호]:null;
   app.innerHTML=`<div class="ad"><div class="rw"><select id="rm" aria-label="반">${ROOMS.map(r=>`<option value="${r.id}" ${r.id===RID?'selected':''}>${E(r.제목)} ${r.날짜.slice(5)}</option>`).join('')}</select><b class="d">${A.단계}${q?` ${A.번호+1}/${A.문제.length}`:''}</b><a href="?beam&room=${RID}" target="_blank" style="color:var(--acc);margin-left:auto">빔 화면 열기</a></div>
   <section>${q?`<p><b>${E(q.q)}</b><br>정답 ${E(q.o[q.a])} · 답한 친구 ${Object.keys(A.답).length}/${inn().length}</p>${noAns().map(x=>`<div class="fx"><span>${E(x.이름)} ${x.폰?'':'(폰 없음)'}</span><span class="rw">${q.o.map((o,i)=>`<button data-an="${E(x.sid)}" data-ai="${i}">${E(o)}</button>`).join('')}</span></div>`).join('')}`:''}${A.단계==='상자'?`<p>${A.차례?`<b>${E(nmOf(A.차례))}</b> 차례예요. 폰이 없으면 여기서 대신 골라 줘요.`:'상자 주인이 다 정해졌어요.'}</p><div class="rw">${A.차례?A.상자.map((x,i)=>x.sid?'':`<button data-b="${i}">${i+1}번</button>`).join(''):''}${A.상자.some(x=>x.sid)?'<button id="ud">마지막 선택 취소</button>':''}</div>`:''}${A.단계==='공개'?`<p>게이지 ${gsum()}% · 안 연 상자 ${left()}개</p><div class="rw">${left()?'<button class="pri" id="o1">하나 열기</button><button id="oa">한꺼번에 열기</button>':''}</div>`:''}
    ${A.단계!=='끝'&&!(A.단계==='상자'&&A.차례)?`<button class="${A.단계==='공개'&&left()?'':'pri go'}" id="nx" style="margin-top:8px">${nextLb()}</button>`:''}</section>
   <section><h2>등원 체크 ${inn().length}/${A.명단.length}</h2><div class="rs">${A.명단.map(x=>`<button data-c="${E(x.sid)}" class="${x.체크?'on':''}" aria-pressed="${x.체크}">${E(x.이름)}<small>${x.체크?(x.폰?'폰 입장':'폰 아직')+' · '+sg(x.점)+'점':'잠금'}</small></button>`).join('')}</div><div class="rw" style="margin-top:8px"><button id="ad">다른 반 학생 추가</button></div></section>
+  ${A.단계==='입장'?`<section><h2>애들이 적은 문제 ${inn().filter(x=>x.사실).length}개${inn().some(used)?`, ${inn().filter(used).length}개 넣음`:''}</h2>
+   ${todo().length?`<button class="pri go" id="fa" style="min-height:52px;font-size:17px">${todo().length}개 전부 퀴즈에 넣기</button>`:''}
+   ${inn().filter(x=>x.사실).map(x=>`<div class="fx"><span><b>${E(x.이름)}</b> ${E(x.사실)}${named(x)?'<br><span class="err">친구 이름이 있어서 전부 넣기에서 빠져요</span>':''}</span>${used(x)?`<button data-fx="${E(x.sid)}">빼기</button>`:`<button data-f="${E(x.sid)}">넣기</button>`}</div>`).join('')||'<p class="t2">입장한 친구가 적으면 여기에 떠요.</p>'}</section>`:''}
   <details><summary>퀴즈 문제 ${A.문제.length}개</summary><p class="t2">한 줄에 한 문제, 끝에 정답을 적어요.<br>유강쌤 고향은 부산이다 | O</p><textarea id="qt" aria-label="퀴즈 문제">${E(qT(A.문제))}</textarea><div class="rw"><button class="pri" id="qs">저장</button></div>
-   ${inn().filter(x=>x.사실).map(x=>`<div class="fx"><span><b>${E(x.이름)}</b> ${E(x.사실)}</span>${used(x)?'<span class="t2">넣었음</span>':`<button data-f="${E(x.sid)}">문제로</button>`}</div>`).join('')||'<p class="t2">친구들이 적은 사실이 여기에 모여요. 누르면 문제 사이사이에 들어가요.</p>'}</details>
+</details>
   <details><summary>선물 ${A.선물.length}개, 모자라면 포토카드·담요로 채움</summary><textarea id="gt" aria-label="선물">${E(A.선물.join('\n'))}</textarea><button class="pri" id="gs">저장</button></details>
   <details><summary>처음부터 다시</summary><p class="t2">등원 체크, 답, 상자가 모두 지워져요. 문제와 선물은 남아요.</p><button id="rs">이 반 초기화</button></details></div>`;
   document.querySelectorAll('details').forEach((d,i)=>d.open=!!drafts[i]);
@@ -232,7 +241,10 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
   $('#ad').onclick=()=>{ const n=prompt('추가할 학생 이름'); if(n) go(()=>act('add',{이름:n})); };
   $('#qs').onclick=()=>go(()=>act('quiz',{문제:qP($('#qt').value,A.문제)}));
   $('#gs').onclick=()=>go(()=>act('gifts',{선물:$('#gt').value.split('\n').map(s=>s.trim()).filter(Boolean)}));
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const x=A.명단.find(m=>m.sid===b.dataset.f), t=Math.random()<.5, o=shuf(inn().filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; go(()=>act('quiz',{문제:mix([...A.문제,{id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1,who:x.이름}])})); });
+  const byS=s=>A.명단.find(m=>m.sid===s), put=L=>go(()=>act('quiz',{문제:mix([...A.문제,...L])}));
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>put([mkQ(byS(b.dataset.f))]));
+  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{ const x=byS(b.dataset.fx); go(()=>act('quiz',{문제:mix(A.문제.filter(q=>!(isF(q)&&q.q.startsWith(`"${x.사실}"`))))})); });
+  if($('#fa')) $('#fa').onclick=()=>put(todo().map(mkQ));
   $('#rs').onclick=()=>confirm('정말 처음부터 다시 할까요?')&&go(()=>act('reset')); }
 
 /* 연습: 폰 네 대를 한 화면에 */
