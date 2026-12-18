@@ -105,7 +105,10 @@ async function pull(){ if(busy) return; busy=true;
   catch(e){ if(!S) app.innerHTML=wrap('<h1>연결하는 중</h1><p class="t2">와이파이를 확인해 주세요. 자동으로 다시 연결돼요.</p>'); }
   busy=false; }
 const wrap=(b,c='')=>`<div class="ph ${c}"><header><b>${E(S?.이름||'럭키드로우')}</b>${S?.체크?`<span class="tk">${sg(S.점)}점</span>`:''}</header><div class="mid">${b}</div></div>`;
-function recap(){ const r=RC; if(!r) return ''; const p=r.찍음?Math.round(r.찍맞*100/r.찍음):0;
+const RCC=[['#d9414e','#fff'],['#ffd27a','#2b1c00'],['#24407a','#fff'],['#1f6b4b','#fff'],['#f3e9e6','#2a1a1c'],['#6b3a7d','#fff'],['#b3541e','#fff'],['#15616d','#fff']];
+function recap(){ const r=RC; if(!r) return '';
+  if(r.카드?.length){ const L=r.카드; return `<div class="rc" tabindex="0" aria-label="내 한 학기 리캡">${L.map((c,i)=>{ const z=c.f?RCC[0]:RCC[(i+1)%RCC.length], n=[...String(c.n)].length; return `<div style="background:${z[0]};color:${z[1]}"><p>${E(c.t)}</p><div class="n" style="font-size:${n<=6?60:n<=9?44:n<=14?34:27}px;line-height:1.2">${E(c.n)}</div><p>${E(c.b)}</p></div>`; }).join('')}</div><p class="t2">옆으로 넘겨 보세요 (${L.length}장)</p>`; }
+  const p=r.찍음?Math.round(r.찍맞*100/r.찍음):0;
   const t=r.찍음>=10&&p>=35?['찍신','찍어도 맞는 손을 가졌어요']:r.자정>=40?['새벽형 인간','남들 잘 때 풀었어요']:r.질문>=25?['질문왕','모르면 바로 물어봤어요']:r.모의>=12?['모의고사 러너','한 회 한 회 다 달렸어요']:r.루프>=250?['루프 장인','될 때까지 반복했어요']:['꾸준함의 정석','한 학기를 끝까지 왔어요'];
   const c=(bg,fg,h)=>`<div style="background:${bg};color:${fg}">${h}</div>`, o=[];
   o.push(c('#d9414e','#fff',`<p>과제에서 푼 문제</p><div class="n">${N(r.문항)}</div><p>그중 ${N(r.한번에)}개는 한 번에 맞혔어요.</p>`));
