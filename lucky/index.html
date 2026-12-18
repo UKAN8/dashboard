@@ -193,6 +193,10 @@ const qT=L=>L.map(q=>q.q+' | '+(isOX(q.o)?q.o[q.a]:q.o.map((o,i)=>(i===q.a?'*':'
 function qP(txt,old){ return txt.split('\n').map(s=>s.trim()).filter(Boolean).map((s,n)=>{ let [q,...o]=s.split('|').map(x=>x.trim()); if(o.length===1&&/^[OX]$/i.test(o[0])) o=o[0].toUpperCase()==='O'?['*O','X']:['O','*X']; const a=o.findIndex(x=>x.startsWith('*')); if(o.length<2||o.length>4||a<0||o.filter(x=>x.startsWith('*')).length>1) throw new Error(`${n+1}번째 줄: 문장 | O 또는 문장 | X 로 적어 주세요`);
   const oo=o.map(x=>x.replace(/^\*/,'').trim()); return {id:old.find(x=>x.q===q)?.id||'q'+Math.random().toString(36).slice(2,9),q,o:oo,a}; }); }
 const shuf=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+/* 친구들 문제(id 가 f 로 시작)를 유강쌤 문제 사이사이에 고르게 (1218 유강) */
+const isF=q=>q.id[0]==='f', mix=L=>{ const B=L.filter(q=>!isF(q)), F=L.filter(isF), o=[]; let j=0; const at=F.map((_,k)=>Math.round((k+1)*B.length/(F.length+1)));
+  for(let i=0;i<=B.length;i++){ while(j<F.length&&at[j]===i) o.push(F[j++]); if(i<B.length) o.push(B[i]); } return o; };
+const used=x=>A.문제.some(q=>isF(q)&&q.q.startsWith(`"${x.사실}"`));
 async function admin(){ if(!await login()) return; redraw=drawA; const f=async()=>{ try{ if(!go.b){ A=await act('get'); drawA(); } }catch(e){ if(!A) app.innerHTML=`<div class="ad err">${E(e.message)}</div>`; } }; await f(); setInterval(f,1500); }
 function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document.activeElement?.matches('textarea,input,select')) return; drawA.k=k;
   const drafts=[...document.querySelectorAll('details')].map(d=>d.open), q=A.단계==='퀴즈'?A.문제[A.번호]:null;
@@ -201,7 +205,7 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
    ${A.단계!=='끝'&&!(A.단계==='상자'&&A.차례)?`<button class="${A.단계==='공개'&&left()?'':'pri go'}" id="nx" style="margin-top:8px">${nextLb()}</button>`:''}</section>
   <section><h2>등원 체크 ${inn().length}/${A.명단.length}</h2><div class="rs">${A.명단.map(x=>`<button data-c="${E(x.sid)}" class="${x.체크?'on':''}" aria-pressed="${x.체크}">${E(x.이름)}<small>${x.체크?(x.폰?'폰 입장':'폰 아직')+' · '+sg(x.점)+'점':'잠금'}</small></button>`).join('')}</div><div class="rw" style="margin-top:8px"><button id="ad">다른 반 학생 추가</button></div></section>
   <details><summary>퀴즈 문제 ${A.문제.length}개</summary><p class="t2">한 줄에 한 문제, 끝에 정답을 적어요.<br>유강쌤 고향은 부산이다 | O</p><textarea id="qt" aria-label="퀴즈 문제">${E(qT(A.문제))}</textarea><div class="rw"><button class="pri" id="qs">저장</button></div>
-   ${inn().filter(x=>x.사실).map(x=>`<div class="fx"><span><b>${E(x.이름)}</b> ${E(x.사실)}</span><button data-f="${E(x.sid)}">문제로</button></div>`).join('')||'<p class="t2">친구들이 적은 사실이 여기에 모여요.</p>'}</details>
+   ${inn().filter(x=>x.사실).map(x=>`<div class="fx"><span><b>${E(x.이름)}</b> ${E(x.사실)}</span>${used(x)?'<span class="t2">넣었음</span>':`<button data-f="${E(x.sid)}">문제로</button>`}</div>`).join('')||'<p class="t2">친구들이 적은 사실이 여기에 모여요. 누르면 문제 사이사이에 들어가요.</p>'}</details>
   <details><summary>선물 ${A.선물.length}개, 모자라면 포토카드·담요로 채움</summary><textarea id="gt" aria-label="선물">${E(A.선물.join('\n'))}</textarea><button class="pri" id="gs">저장</button></details>
   <details><summary>처음부터 다시</summary><p class="t2">등원 체크, 답, 상자가 모두 지워져요. 문제와 선물은 남아요.</p><button id="rs">이 반 초기화</button></details></div>`;
   document.querySelectorAll('details').forEach((d,i)=>d.open=!!drafts[i]);
@@ -212,7 +216,7 @@ function drawA(){ const k=JSON.stringify({...A,now:0}); if(k===drawA.k||document
   $('#ad').onclick=()=>{ const n=prompt('추가할 학생 이름'); if(n) go(()=>act('add',{이름:n})); };
   $('#qs').onclick=()=>go(()=>act('quiz',{문제:qP($('#qt').value,A.문제)}));
   $('#gs').onclick=()=>go(()=>act('gifts',{선물:$('#gt').value.split('\n').map(s=>s.trim()).filter(Boolean)}));
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const x=A.명단.find(m=>m.sid===b.dataset.f), t=Math.random()<.5, o=shuf(A.명단.filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; go(()=>act('quiz',{문제:[...A.문제,{id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1}]})); });
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const x=A.명단.find(m=>m.sid===b.dataset.f), t=Math.random()<.5, o=shuf(A.명단.filter(m=>m.sid!==x.sid))[0], w=t||!o?x:o; go(()=>act('quiz',{문제:mix([...A.문제,{id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w.이름} 얘기다`,o:['O','X'],a:w===x?0:1}])})); });
   $('#rs').onclick=()=>confirm('정말 처음부터 다시 할까요?')&&go(()=>act('reset')); }
 
 if(Q.has('admin')) admin().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else if(Q.has('beam')) beam().catch(e=>app.innerHTML=`<div class="ad err">${E(e.message)}</div>`); else student();
