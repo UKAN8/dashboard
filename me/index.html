@@ -1832,8 +1832,8 @@ function partsOf(d){
       +`<span class="t"><b>오늘 수업 설문</b><span class="dim"> 10/26 수업 어땠는지 · 1분</span></span>`
       +`<a class="n mid" href="${E(surl)}" style="text-decoration:none;font-weight:600">시작 →</a></div></div>`+P.diag;
   }
-  // (1218 유강) 럭키드로우 — 고1A·S 만, 12/18 하루. 입장은 유강쌤 등원 체크 뒤에만 열린다(서버에서 막음). 페이지 = _lucky/, DB = schema_v127
-  if(/^고1[AS]/.test(String(d.학생.반||'').trim()) && Date.now() < new Date('2026-12-19T00:00:00+09:00').getTime()){
+  // (1218 유강) 럭키드로우 — 12/18 고1A·S(끝) → 12/20 고2A·고2T 하루. 입장은 유강쌤 등원 체크 뒤에만 열린다(서버에서 막음). 페이지 = _lucky/, DB = schema_v127
+  if(/^(고2A|고1T|고2T)/.test(String(d.학생.반||'').trim()) && Date.now() < new Date('2026-12-21T00:00:00+09:00').getTime()){   // (1220) 고2A 16시 · 고2T(현 고1T) 18시
     const tk=new URLSearchParams(location.search).get('t')||d.토큰||'';
     P.diag=`<div class="card" style="border-color:rgba(243,210,122,.5);background:rgba(243,210,122,.08)"><div class="row">`
       +`<span class="t"><b>럭키드로우</b><span class="dim"> 등원하면 열려요 · OX 퀴즈 · 선물 상자</span></span>`
