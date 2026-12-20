@@ -224,9 +224,10 @@ const named=x=>!!x.사실&&ROSTER.some(n=>n!==x.이름&&(x.사실.includes(n)||n
 /* 앞 문제로 유추되지 않게 친구 문제를 한꺼번에 짠다 (1218 유강): 한 사람당 한 문제, 이미 주인공으로 공개된 친구 이름은 뒤에 다시 안 쓴다.
    끝까지 헷갈리게 주인공이 안 밝혀진 친구를 두 명 이상 남긴다 */
 const maxF=()=>Math.max(0,inn().length-2);
-function makeF(L){ const all=inn().map(x=>x.이름), base=A.문제.filter(q=>!isF(q)).map(q=>q.q).join('\n'), busy=new Set(all.filter(n=>base.includes(n+' 얘기다'))), n=L.length, T=shuf(L.map((_,i)=>i%2===(Math.random()<.5?1:0))), open=new Set(), named=new Set();
-  return L.map((x,j)=>{ const c=all.filter(m=>m!==x.이름&&!open.has(m)&&!busy.has(m)), f=c.filter(m=>!named.has(m)), p=f.length?f:c, w=T[j]||!p.length?x.이름:p[Math.floor(Math.random()*p.length)]; open.add(x.이름); named.add(w);
-    return {id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 이건 ${w} 얘기다`,o:['O','X'],a:w===x.이름?0:1,who:x.이름}; }); }
+/* (1220 유강 "OX 말고 누구인지 맞추기") 이름 4개 중 주인공 고르기. 틀린 보기는 아직 주인공으로 안 밝혀진 친구 중에서, 보기로 덜 나온 순 */
+function makeF(L){ const all=inn().map(x=>x.이름), open=new Set(), cnt={};
+  return L.map(x=>{ const c=shuf(all.filter(m=>m!==x.이름&&!open.has(m))).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)).slice(0,3), o=shuf([x.이름,...c]); o.forEach(n=>cnt[n]=(cnt[n]||0)+1); open.add(x.이름);
+    return {id:'f'+Math.random().toString(36).slice(2,9),q:`"${x.사실}" 누구 얘기일까?`,o,a:o.indexOf(x.이름),who:x.이름}; }); }
 /* 넣기·빼기마다 친구 문제를 처음부터 다시 짠다 */
 const inQ=()=>inn().filter(used), setF=L=>go(()=>act('quiz',{문제:mix([...A.문제.filter(q=>!isF(q)),...makeF(shuf(L).slice(0,maxF()))])}));
 async function admin(){ if(!await login()) return; redraw=drawA; const f=async()=>{ try{ if(!go.b){ A=await act('get'); if(ROSTER.r!==RID){ ROSTER=ROOMS.N; ROSTER.r=RID; } drawA(); } }catch(e){ if(!A) app.innerHTML=`<div class="ad err">${E(e.message)}</div>`; } }; await f(); setInterval(f,1500); }
