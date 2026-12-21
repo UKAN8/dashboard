@@ -1978,7 +1978,8 @@ function partsOf(d){
     +qkBasic+ttCard+(coreOn(d)&&!/^(예비|고[123])/.test(String(d.학생.반||'').trim())?`<div id="supp-card"></div>`:'')   /* (1221) 새 시즌 세트는 기말 마감이 없어 보충 루프 카드 숨김 — 내신 대비 시작하면 되돌린다 */   /* (1201) 예비 = 보충 루프 숨김(기말 마감 없음) */+`<div class="qk qk-rv" id="qk-rv" style="display:none"></div>`+(qk[1]?`<div class="qk">${qa(qk[1])}</div>`:'');
   // (1110 유강 "데일리리포트 데이터도 포털에") 수업 리포트 — portal_view '리포트'(report_link, 최근 30개).
   //   밤 렌더 뒤 portal_links.py 가 v5 링크(상세 페이지)를 담는다. v5 가 없는 옛 날짜는 v4 이미지(7일 서명) 그대로.
-  const RP=(Array.isArray(d.리포트)?d.리포트:[]).filter(r=>r&&r.url&&r.날짜);
+  const RP0=subjStart(d.학생.반);   // (1221 유강) 과목 시작일 전 리포트는 새 포털에서 숨김
+  const RP=(Array.isArray(d.리포트)?d.리포트:[]).filter(r=>r&&r.url&&r.날짜&&(!RP0||String(r.날짜).slice(0,10)>=RP0));
   P._rp=RP;
   const rpD=x=>{ const t=String(x).slice(0,10), [y,m,dd]=t.split('-').map(Number); return `${m}/${dd}(${'일월화수목금토'[new Date(y,m-1,dd).getDay()]})`; };
   P.reports=`<h2>수업 리포트<small>수업 다음 날 올라와요</small></h2>`
