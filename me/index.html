@@ -707,7 +707,7 @@ a.bc:active .bt{box-shadow:inset 0 0 0 1px var(--acc)}
 /* (1221 P22) 새 포털 v2 */
 body.v2 #hero-core{margin:14px 0 4px}body.v2 #hero-core>div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;min-width:0}
 body.v2 #hero-core i{display:block;font-style:normal;font-size:12px;color:var(--dim)}body.v2 #hero-core b{display:block;font-size:20px;font-weight:600;margin-top:2px;font-family:'Paperlogy','Pretendard Variable',sans-serif}body.v2 #hero-core b small{font-size:12px}body.v2 #hero-core em{display:block;font-style:normal;font-size:12px;color:var(--tx2)}
-body.v2 .t2row em{flex:none;white-space:nowrap}body.v2 .t2row small{display:block;color:var(--dim);font-size:12.5px;line-height:1.5;margin-top:2px}
+body.v2 .t2row em{flex:none;white-space:nowrap}.t2fold{width:100%;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--bd);text-align:left;cursor:pointer}body.v2 .t2row small{display:block;color:var(--dim);font-size:12.5px;line-height:1.5;margin-top:2px}
 .t2tip{display:block;background:var(--raised);border-radius:14px;padding:13px 15px;margin:0 0 14px}.t2tip b{display:block;font-size:14.5px}.t2tip span{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
 .pvsay{margin-top:18px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.7}.pvsay small{display:block;color:var(--dim);font-size:12.5px;margin-bottom:2px}
 .pvold{margin-top:6px;font-size:13.5px;color:var(--tx2)}.pvold summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.pvold div{padding:8px 0;border-top:1px solid var(--bd)}.pvold small{display:block;color:var(--dim);font-size:12px}
@@ -2149,7 +2149,7 @@ async function mountWR(tok){
     presetSave:async(n,f)=>{ const r=await sb.rpc('wr_preset_save',{tok,p_name:n,p_spec:f}); return r.error?{오류:'저장하지 못했어요'}:r.data; },
     presetDel:async(n)=>{ const r=await sb.rpc('wr_preset_del',{tok,p_name:n}); return r.error?{오류:'지우지 못했어요'}:r.data; },
     link:(j,k)=>k==='문제'?j.문제url:j.해설url,
-    onLoad:S=>{ try{ WR.record($('wr-rec'),S); }catch(e){} }
+    onLoad:S=>{ try{ WR.record($('wr-rec'),S); }catch(e){} try{ if(V2ON()) setTimeout(drawToday2,0); }catch(e){} }
   });
 }
 const TASK_TAB=`<div id="fix-host"></div><div id="hw-host"></div><div id="myq-host"></div><div id="sm-host"></div><div class="none" id="hw-empty" style="display:none">지금 열려 있는 과제가 없어요. 수업에서 과제를 받으면 여기에 체크 카드가 생겨요.</div>`;
@@ -2361,6 +2361,7 @@ function drawCore(){
 function drawSupp(m,go,md){
   const box=$('supp-card'); if(!box) return;
   const s=m.supp; if(!s){ box.innerHTML=''; return; }
+  if(V2ON()&&m.eta&&m.eta.exam&&String(m.eta.exam)<SEASON_START){ box.innerHTML=''; return; }   // (1221) 지난 시즌 세트 — 새 시즌 루프 세트가 들어오면 저절로 바뀐다
   const e=m.eta||{}, w=!!s.behind&&!s.re;
   const goal=w&&(e.b2||e.b3)?`<div class="sup-g"><span>지금 속도<b>${e.mid?md(e.mid):'기말 뒤'}</b></span><i>→</i><span>보충 주 2회<b>${e.b2?md(e.b2):'—'}</b></span>${e.b3?`<span>주 3회<b>${md(e.b3)}</b></span>`:''}${e.exam?`<small>기말 ${md(e.exam)}</small>`:''}</div>`:'';
   const head=s.re?'기말 범위 루프 완성 · 감 유지하기':s.clinic?'클리닉 보완':w?'기말 전에 완성하려면':'졸업을 앞당기려면';   // (1130) s.re = 다 졸업 → 취약 루프 다시 풀기
@@ -3796,7 +3797,7 @@ function render2(d){
   const S={오늘:[],단원:[],질문:[],기록:[]};
   S.오늘.push(`<div id="t2-main"><div id="t2-head"></div><div id="t2-list"></div>`
     +`<div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div>`
-    +`<div class="t2sec">더 하고 싶으면</div><div id="supp-card"></div><div id="wr-host"></div><div class="t2none" id="t2-more-none">지금은 더 할 게 없어요. 수업 뒤 보충 루프가 열리면 여기에 떠요.</div>`
+    +`<div class="t2sec">더 하고 싶으면</div><div id="supp-card"></div><button type="button" class="t2row t2fold" id="wr-tog" hidden><span>틀렸던 문제 다시 풀기<small>리플레이 트레이닝 · 원하는 만큼만</small></span><em>열기 ⌄</em></button><div id="wr-host" hidden></div><div class="t2none" id="t2-more-none">지금은 더 할 게 없어요. 수업 뒤 보충 루프가 열리면 여기에 떠요.</div>`
     +`<div class="t2sec">예약</div><a class="t2row" href="${E(clinicUrl(d))}" target="_blank" rel="noopener"><span>주간고사 · 클리닉 예약</span><em>열기 →</em></a></div>`
     +`<div id="t2-page" hidden><button type="button" class="t2back" id="t2-back">← 오늘로</button>`+(bkU?`<a class="t2tip" href="${E(bkU)}"><b>막힌 문항이 있나요?</b><span>번호를 누르면 힌트 → 단계별 풀이 → 정답 · 코어 가이드</span></a>`:'')+`<div id="fix-host"></div><div id="hw-host"></div><div id="sm-host"></div><div class="none" id="hw-empty" style="display:none">지금 열려 있는 과제가 없어요.</div></div>`);
   S.단원.push(`<div id="ach-rec"></div>`, drillCard(d), `<h2>수업 자료<small>영상 · 강의노트 · 써킷 · 내 과제</small></h2><div class="card" id="lib-host"><div class="none">자료 목록을 불러오는 중…</div></div><div class="card" id="hb-card" style="display:none"></div>`);
@@ -3814,6 +3815,7 @@ function render2(d){
   mountTasks(tok); mountSW(tok); mountMP(tok);
   if(P.core) mountCore(tok,P.core,null);
   $('t2-back').onclick=()=>closePage2();
+  $('wr-tog').onclick=()=>{ const h=$('wr-host'), o=h.hidden; h.hidden=!o; $('wr-tog').querySelector('em').textContent=o?'접기 ⌃':'열기 ⌄'; if(o) tabLog2('리플레이'); };
   $('t2-ask').onclick=()=>openPage2('hw');
   drawToday2();
   $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
@@ -3856,7 +3858,8 @@ function drawToday2(){
   L.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const x=V2.items[+b.dataset.i]; if(x.href) location.href=x.href; else if(x.page) openPage2(x.page); else if(x.tab) goTab(x.tab); });
   const bd=document.querySelector('[data-bdg="오늘"]'); if(bd){ bd.textContent=I.length>9?'9+':String(I.length); bd.classList.toggle('on',I.length>0); }
   const bq=document.querySelector('[data-bdg="질문"]'); if(bq){ bq.textContent=String(an); bq.classList.toggle('on',an>0); }
-  const mn=$('t2-more-none'); if(mn) mn.style.display=(($('supp-card')||{}).innerHTML||'').trim()||(($('wr-host')||{}).innerHTML||'').trim()?'none':'';
+  const wt=$('wr-tog'), wh=$('wr-host'); if(wt&&wh) wt.hidden=!(wh.innerHTML||'').trim();
+  const mn=$('t2-more-none'); if(mn) mn.style.display=(($('supp-card')||{}).innerHTML||'').trim()||(wh&&(wh.innerHTML||'').trim())?'none':'';
 }
 /* (1221 설문 반영) 학부모 — 선생님 한마디(리포트 코멘트 = 1순위 요청 35명 중 16명) · 다음 수업(시간표 공지 요청).
  *  portal_extra(schema_v130) 가 없으면 두 칸 모두 안 그린다. */
@@ -3888,9 +3891,9 @@ async function mountParent2(tok,d){
   try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
   const today=todayOf(d), from=new Date(Date.parse(today)-6*864e5).toISOString().slice(0,10);
   const att=((T&&T.att)||[]).filter(x=>String(x[0]).slice(0,10)>=from), ok=att.filter(x=>/출석|응시/.test(x[1])).length;
-  const last=a=>a&&a.length?a[a.length-1][1]:null, ht=last(T&&T.ht), rt=last(T&&T.rt);
+  const last=a=>{ const L=(a||[]).filter(x=>String(x[0]).slice(0,10)>=from); return L.length?L[L.length-1][1]:null; }, ht=last(T&&T.ht), rt=last(T&&T.rt);   // (1221) 이번 주 것만 — 지난 시즌 값이 '이번 주'처럼 보이지 않게
   const wk=(W||[])[0], ws=wk&&(String(wk.점수||'').match(/([\d.]+)\s*점/)||[])[1];
-  const head=!att.length?'이번 주 수업 기록이 아직 없어요':ok===att.length?'이번 주 수업에<br>모두 출석했습니다':`이번 주 출석 ${ok} / ${att.length}`;
+  const head=!att.length?'이번 주 수업 기록은<br>아직 없어요':ok===att.length?'이번 주 수업에<br>모두 출석했습니다':`이번 주 출석 ${ok} / ${att.length}`;
   const t=(i,v,u)=>`<div><i>${i}</i><b>${v==null?'—':v}<small>${v==null?'':u}</small></b></div>`;
   let Q=[]; try{ const r=await sb.rpc('portal_my_questions',{tok}); if(!r.error&&Array.isArray(r.data)) Q=r.data.filter(q=>String(q.시각||'').slice(0,10)>=from); }catch(e){}
   V2.pq={n:Q.length,ok:Q.filter(q=>q.상태==='해결').length}; drawWeak2();
