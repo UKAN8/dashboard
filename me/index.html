@@ -3108,6 +3108,7 @@ function drawMP(msg){
 }
 async function mountSW(tok){
   const host=$('sw-host'); if(!host||!tok) return;
+  if(todayOf({})>=SEASON_START&&QP.get('sw')!=='1') return;   // (1221) 기말 서술형 대비는 지난 시즌 — 새 시즌엔 숨김(다음 내신 대비 때 날짜를 옮긴다). 미리보기 &sw=1
   SW.tok=tok;
   try{ const r=await sb.rpc('sw_portal',{tok}); SW.sets=(r&&!r.error&&Array.isArray(r.data))?r.data:[]; }catch(e){ SW.sets=[]; }
   drawSW();
