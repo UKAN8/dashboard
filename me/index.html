@@ -948,7 +948,7 @@ const mqWho=q=>{ let n=String(q.답변자||'').trim(); if(!n||n==='조교') retu
 async function mountMyQ(tok){
   const host=$('myq-host'); if(!host||!tok) return;
   MQ.tok=tok;
-  try{ const r=await sb.rpc('portal_my_questions',{tok}); if(r.error||!Array.isArray(r.data)) return; MQ.rows=r.data; }catch(e){ return; }
+  try{ const r=await sb.rpc('portal_my_questions',{tok}); if(r.error||!Array.isArray(r.data)) return; MQ.rows=r.data; if(oldHide()) MQ.rows=MQ.rows.filter(q=>String(q.시각||'').slice(0,10)>=SEASON_START); }catch(e){ return; }   /* (1221) 지난 시즌 질문 숨김 */
   if(!MQ.rows.length){ host.innerHTML=''; return; }
   if(MQ.rows.some(q=>!(q.과제||{}).판)&&!MQ.lib){ try{ const r=await fetch(LIB_URL+'lib.json?v='+Math.floor(Date.now()/6e5),{cache:'no-store'}); MQ.lib=r.ok?await r.json():{}; }catch(e){ MQ.lib={}; } }
   drawMyQ();
@@ -2671,7 +2671,7 @@ function drawLib(host,opt){
       .forEach(x=>rows.push({d:x.날짜,ds:[x.날짜],t:x.제목||`${x.학교명} ${x.묶음}`,sub:`${x.단원} · ${x.문항}문항`,prt:x.프린트,vs:x.영상||[],pin:!!x.고정})); }   /* (1128 유강 "고림고1 프린트 수업 자료탭 최상단 고정") 학습자료.json '고정':true */   /* (1119) 프린트 해설 수업 영상 */
   (LIB.mine||[]).forEach(m=>{ rows.push({d:m.날짜,ds:[m.날짜],t:m.종류+(m.판?` No.${m.판}`:'')+(m.문항수?` · ${m.문항수}문항`:''),sub:'나만의 과제',mine:m,vs:[]}); });
   rows.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-  if(opt.from) rows.splice(0,rows.length,...rows.filter(r=>r.pin||String(r.d)>=opt.from));
+  if(opt.from) rows.splice(0,rows.length,...rows.filter(r=>(r.pin&&!opt.season)||String(r.d)>=opt.from));
   if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>String(r.d)<opt.to));
   { const pins=rows.filter(r=>r.pin); if(pins.length&&!opt.to){ const rest=rows.filter(r=>!r.pin); rows.splice(0,rows.length,...pins,...rest); }   /* 고정 = 맨 위(기말 모드 날짜 필터와 무관) — '지난 자료' 접힘 목록엔 안 넣음 */
     else if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>!r.pin)); }
@@ -2691,7 +2691,7 @@ function drawLib(host,opt){
       +`<div class="note">풀이가 아직 어려우면 <b>기초 훈련</b>(한 단계씩 같이 풀기), 변형 안 풀었으면 <b>원본 훈련</b>, 변형까지 풀었으면 <b>변형 훈련</b>. 교과서는 <b>시작</b>. 푼 기록은 선생님께 전달돼요.</div></div>`;
     hc.style.display='';
   }
-  if(!rows.length) H.push(opt.from?`<div class="none">기말 범위 수업 영상·기출 모의 시험지·해설이 올라오면 여기에 모여요.</div>`:`<div class="none">아직 ${E(ban)} 수업 자료가 없어요.</div>`);
+  if(!rows.length) H.push(opt.season?`<div class="none">새 시즌 수업 영상·써킷·내 과제가 올라오면 여기에 모여요.</div>`:opt.from?`<div class="none">기말 범위 수업 영상·기출 모의 시험지·해설이 올라오면 여기에 모여요.</div>`:`<div class="none">아직 ${E(ban)} 수업 자료가 없어요.</div>`);
   else{
     const n=Math.min(rows.length,LIB.showN);
     H.push(rows.slice(0,n).map(r=>{
@@ -3441,7 +3441,7 @@ HW.seen=HW.seen||{};
 const ansSeen=qid=>!!HW.seen[qid];
 function ansList(){
   const out=[];
-  HW.list.forEach(a=>Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); else if(q.상태==='대기'&&q.보충요청&&q.방식!=='방문') out.push({a,k,q,more:1}); }));   // (1129 v98) 조교쌤 보충 요청도 여기
+  HW.list.forEach(a=>{ if(oldHide()&&String(a.날짜||'')<SEASON_START) return; Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); else if(q.상태==='대기'&&q.보충요청&&q.방식!=='방문') out.push({a,k,q,more:1}); }); });   // (1129 v98) 조교쌤 보충 요청도 여기
   return out;
 }
 function ansCard(){
@@ -3701,6 +3701,7 @@ async function mountTrend(tok,RP,CFG,BAN){
   let T=null, W=null;
   try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error&&r.data) T=r.data; }catch(e){}
   try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
+  if(W&&V2ON()) W=W.filter(w=>String(w.주차||'').slice(0,10)>=SEASON_START);   // (1221 유강 "주간고사 데이터도 리셋") 새 시즌부터만 — DB 는 그대로
   try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=mkMerge(r.data,BAN); }catch(e){}   // (1118 v87) 함수가 없으면 조용히 넘어간다
   try{ await abLoad(tok); }catch(e){}   // (1130 v100) 함수가 없으면 카드만 빠진다
   const rp={}; (RP||[]).forEach(x=>{ rp[String(x.날짜).slice(0,10)]=x.url; });
@@ -3755,7 +3756,10 @@ function alertHW(m){ const h=$('hw-host'); if(!h) return; let d=h.querySelector(
  * 지금은 주소에 &v=2 를 붙일 때만 열린다(시험판). 새 화면만 따로 짜고, 과제 체크·질문·기록·자료 그리기 함수는 그대로 쓴다.
  *   오늘 = 루프·리뷰·모의·보완·과제·조교 답을 마감 순 한 목록으로 · 과제 체크는 목록을 누르면 열리는 화면(탭 아님)
  *   미리보기: &v=2&who=p (학부모) · &who=s (학생) */
-const V2ON=()=>QP.get('v')!=='1';   // (1221 유강 "b안 전환하고 바로 적용") 새 포털이 기본 — 옛 화면은 &v=1 (2주 뒤 정리)
+const V2ON=()=>QP.get('v')!=='1';
+/* (1221 유강 "고2AS, 고3A 지난시즌 영상이랑 질문카드 모두 숨김") 과목이 바뀐 반은 새 포털에서 12/21 전 수업 자료·질문 카드를 안 보인다(기록은 DB 에 그대로). 고1A(지난 예비고1A)는 같은 커리라 그대로 */
+const OLDHIDE_BAN=/^(고2A|고2S|고3A)$/;
+const oldHide=()=>V2ON()&&!!V2.d&&OLDHIDE_BAN.test(String(V2.d.학생.반||'').trim());   // (1221 유강 "b안 전환하고 바로 적용") 새 포털이 기본 — 옛 화면은 &v=1 (2주 뒤 정리)
 const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
   ['단원','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],
   ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
@@ -3811,7 +3815,7 @@ function render2(d){
   MQ.open=true;
   $('v2-who').onclick=()=>setWho2('학부모');
   wireTabs(); wireReports(); wireReport(tok);
-  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school);
+  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,oldHide()?{from:SEASON_START,season:1}:undefined);
   mountTasks(tok); mountSW(tok); mountMP(tok);
   if(P.core) mountCore(tok,P.core,null);
   $('t2-back').onclick=()=>closePage2();
@@ -3888,7 +3892,7 @@ async function mountParent2(tok,d){
   const box=$('pv-sum'); if(!box) return;
   let T=null, W=null;
   try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error) T=r.data; }catch(e){}
-  try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
+  try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data.filter(w=>String(w.주차||'').slice(0,10)>=SEASON_START); }catch(e){}   // (1221) 주간고사 새 시즌부터
   const today=todayOf(d), from=new Date(Date.parse(today)-6*864e5).toISOString().slice(0,10);
   const att=((T&&T.att)||[]).filter(x=>String(x[0]).slice(0,10)>=from), ok=att.filter(x=>/출석|응시/.test(x[1])).length;
   const last=a=>{ const L=(a||[]).filter(x=>String(x[0]).slice(0,10)>=from); return L.length?L[L.length-1][1]:null; }, ht=last(T&&T.ht), rt=last(T&&T.rt);   // (1221) 이번 주 것만 — 지난 시즌 값이 '이번 주'처럼 보이지 않게
