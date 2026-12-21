@@ -707,7 +707,10 @@ a.bc:active .bt{box-shadow:inset 0 0 0 1px var(--acc)}
 /* (1221 P22) 새 포털 v2 */
 body.v2 #hero-core{margin:14px 0 4px}body.v2 #hero-core>div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;min-width:0}
 body.v2 #hero-core i{display:block;font-style:normal;font-size:12px;color:var(--dim)}body.v2 #hero-core b{display:block;font-size:20px;font-weight:600;margin-top:2px;font-family:'Paperlogy','Pretendard Variable',sans-serif}body.v2 #hero-core b small{font-size:12px}body.v2 #hero-core em{display:block;font-style:normal;font-size:12px;color:var(--tx2)}
-body.v2 .v2who{display:inline-block;margin:6px 0 2px;font-size:13px;color:var(--dim);text-decoration:underline}
+body.v2 #mt-who{display:none!important}
+body.v2 .v2who{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 2px;font-size:13px;color:var(--dim)}
+body.v2 .v2who button{font:inherit;font-size:13px;color:var(--tx2);background:var(--raised);border:1px solid var(--bd);border-radius:9px;padding:7px 12px;min-height:36px;cursor:pointer}
+.wh button{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--raised);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-top:10px;cursor:pointer}.wh .t2sub{margin-bottom:10px}.wh b{display:block;font-size:17px}.wh small{display:block;color:var(--tx2);font-size:13px;margin-top:2px}
 .t2big{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:26px;line-height:1.3;margin-top:16px}
 .t2sub{color:var(--tx2);font-size:13.5px;margin-top:2px}
 #t2-list{margin-top:14px}
@@ -3746,18 +3749,31 @@ const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path
   ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
   ['기록','<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/>']];
 const V2={d:null,who:'학생',items:[]};
-function who2(){ const q=QP.get('who'); if(q==='p') return '학부모'; if(q==='s') return '학생'; try{ return localStorage.getItem('mt_who')==='학부모'?'학부모':'학생'; }catch(e){ return '학생'; } }
+function who2(){ const q=QP.get('who'); if(q==='p') return '학부모'; if(q==='s') return '학생'; try{ const w=localStorage.getItem('mt_who'); return w==='학부모'?'학부모':w==='학생'?'학생':''; }catch(e){ return '학생'; } }
+/* (1221 유강 "초기에 학부모나 학생으로 선택 후 모드 변경할 수 있어야") 처음 연 폰은 고르는 화면부터 — 고른 값은 그 폰(mt_who)에 남고 방문 기록(visit_who)에도 반영. 위쪽 [바꾸기]로 언제든 바꾼다 */
+function setWho2(w){ try{ localStorage.setItem('mt_who',w); const dev=localStorage.getItem('mt_dev'); if(dev) sb.rpc('visit_who',{p_dev:dev,p_who:w}).then(()=>{},()=>{}); }catch(e){}
+  const u=new URL(location.href); u.searchParams.delete('who'); u.searchParams.delete('tab'); location.replace(u.toString()); }
+function chooseWho2(d){
+  const P=partsOf(d);
+  $('app').innerHTML=P.head+`<div class="wh"><div class="t2big">누가 보고 계세요?</div><div class="t2sub">고른 대로 화면이 바뀌어요. 나중에 위쪽 [바꾸기]로 언제든 바꿀 수 있어요.</div>`
+    +`<button type="button" data-who="학생"><b>학생이에요</b><small>오늘 할 일 · 과제 체크 · 질문</small></button>`
+    +`<button type="button" data-who="학부모"><b>학부모예요</b><small>이번 주 요약 · 수업 리포트 · 성적 기록</small></button></div>`+P.foot;
+  $('app').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho2(b.dataset.who));
+  $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
+}
 const v2url=w=>{ const u=new URL(location.href); u.searchParams.set('who',w); u.searchParams.delete('tab'); return u.toString(); };
 const md2=x=>{ const d=new Date(x); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 function clinicUrl(d){ return `https://book.ukan.kr/me?a=piltop&b=${encodeURIComponent(String(d.학생.반||'').trim())}&n=${encodeURIComponent(String(d.학생.이름||'').trim())}`; }
 function render2(d){
   const P=partsOf(d), tok=d.토큰||QP.get('t')||'', ban=String(d.학생.반||'').trim(), school=String(d.학생.학교||'').trim();
   V2.d=d; V2.who=who2(); PRE_ON=true; document.body.classList.add('v2');
-  const sw=`<a class="v2who" href="${E(v2url(V2.who==='학부모'?'s':'p'))}">${V2.who==='학부모'?'학생 화면 보기':'학부모 보기'}</a>`;
+  if(!V2.who) return chooseWho2(d);
+  const sw=`<div class="v2who"><span>${V2.who==='학부모'?'학부모 보기':'학생 보기'}</span><button type="button" id="v2-who">${V2.who==='학부모'?'학생 화면으로 바꾸기':'학부모 보기로 바꾸기'}</button></div>`;
   if(V2.who==='학부모'){
     document.body.classList.add('v2p');
     $('app').innerHTML=P.head+sw+`<div id="pv-sum"><div class="none">불러오는 중…</div></div>`+P.reports
       +`<h2>자세한 기록</h2><div id="trend-host"></div><div class="hk" id="hero-core" style="margin-top:12px"></div><div id="ach-rec"></div>`+P.foot;
+    $('v2-who').onclick=()=>setWho2('학생');
     wireReports(); mountTrend(tok,P._rp,finalCfg(ban),ban); mountParent2(tok,d);
     if(P.core) mountCore(tok,P.core,null);
     $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`; return;
@@ -3779,6 +3795,7 @@ function render2(d){
   S.기록.push(`<div class="hk" id="hero-core"></div>`, `<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, `<div id="wr-rec"></div>`, P.reports, `<div id="pr-host" style="display:none"></div>`);
   $('app').innerHTML=P.head+sw+tabsHTML(S)+P.foot;
   MQ.open=true;
+  $('v2-who').onclick=()=>setWho2('학부모');
   wireTabs(); wireReports(); wireReport(tok);
   mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school);
   mountTasks(tok); mountSW(tok); mountMP(tok);
