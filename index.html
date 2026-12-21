@@ -730,7 +730,7 @@ const stuLink = (sid, name) => `<a class="nm" href="#stu/${encodeURIComponent(si
 
 /* 시간표 — 오늘 수업 반 */
 let TT = null;
-async function timetable() { if (!TT) TT = (await soft(sb.from('timetable').select('반,요일,시작,끝'))) || []; return TT; }
+async function timetable() { if (!TT) TT = (await soft(sb.from('timetable').select('반,요일,시작,끝,시작일,종료일'))) || []; return TT; }
 const ttToday = () => (TT || []).filter(r => r.요일 === DOW[KST(Date.now()).getUTCDay()]).sort((a, b) => +a.시작 - +b.시작);
 
 /* CORE 개념·유형 이름 — 배포된 CORE 페이지 안의 BANK (대시보드·학생 페이지와 같은 방식) */
@@ -878,6 +878,12 @@ async function daysOf(ban) {
     soft(sb.from('class_log').select('날짜').eq('반', ban).order('날짜', { ascending: false }).limit(40)),
     soft(sb.from('daily_log').select('날짜').eq('반', ban).order('날짜', { ascending: false }).limit(600))]);
   const set = new Set([...(d || []), ...(dl || [])].map(r => r.날짜)); set.add(today());
+  /* (1222 유강 "고2AS 마감 안쳤더니 월요일 날짜가 안보이네") 아무것도 저장 안 한 수업일도 고를 수 있게 — 시간표상 지난 14일 수업일을 넣는다 */
+  const tt = (await timetable()).filter(r => r.반 === ban);
+  for (let i = 1; i <= 14; i++) {
+    const t = Date.parse(today() + 'T00:00:00Z') - i * 864e5, dw = DOW[new Date(t).getUTCDay()], ds = new Date(t).toISOString().slice(0, 10);
+    if (tt.some(r => r.요일 === dw && (!r.시작일 || r.시작일 <= ds) && (!r.종료일 || ds <= r.종료일))) set.add(ds);
+  }
   return (DAYS[ban] = [...set].filter(x => x <= today()).sort().reverse());
 }
 async function drawCtx() {
@@ -5710,13 +5716,13 @@ async function planFill(cls,today){
     const a=await sb.from('hw_assign').select('날짜,세트키,단원코드').eq('반',cls).is('학생ID',null).gte('날짜',from).lte('날짜',today).order('날짜');
     if(a.error||!a.data||!a.data.length)return null;
     const keys=[...new Set(a.data.map(r=>r.세트키))];
-    const s=await sb.from('hw_set').select('세트키,단원명,DAY,단원코드').in('세트키',keys);
+    const s=await sb.from('hw_set').select('세트키,단원명,DAY,단원코드,과목').in('세트키',keys);
     if(s.error||!s.data)return null;
     const S={};s.data.forEach(r=>S[r.세트키]=r);
     const items=a.data.map(r=>S[r.세트키]).filter(x=>x&&x.DAY&&x.단원명&&x.단원명!=='개별과제');
     if(!items.length)return null;
     const last=items[items.length-1];
-    const subj=cls.startsWith('고2')?'미적분1':'공통수학2';
+    const subj=last.과목||(cls.startsWith('고3')?'확률과 통계':cls.startsWith('고2')?'대수':'공통수학1');   // (1221 유강 "진도에 미적1") 새 시즌 — 과목은 세트(hw_set.과목)에서
     const code=String(last.단원코드||'').padStart(2,'0');
     const 진도='CORE TRAINING_'+subj+' '+code+' '+last.단원명+' '+last.DAY;
     const nm=x=>String(x.단원명).replace(/\s+\(/g,'(')+' '+x.DAY;
