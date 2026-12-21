@@ -2440,7 +2440,7 @@ function achHTML(m,sheet){
         +`<span class="hw">${r.n?`과제 ${r.n} ·${(r.cnt[1]||0)?` ①${r.cnt[1]}`:''}${(r.cnt[2]||0)?` ②${r.cnt[2]}`:''}${(r.cnt[3]||0)+(r.cnt[4]||0)?` ③④${(r.cnt[3]||0)+(r.cnt[4]||0)}`:''}${(r.cnt[5]||0)?` ⑤${r.cnt[5]}`:''}`:'과제 —'}</span>`
         +`<b style="color:${col(r.sc)}">${r.sc==null?'—':pc(r.sc)}</b></div>`).join('')+`</div>`);
   });
-  if(A.rv.length) H.push(`<div class="card ach"><div class="ach-h"><b>리뷰테스트</b><span>${A.rv.length}회</span></div>`
+  if(A.rv.length&&!V2ON()) H.push(`<div class="card ach"><div class="ach-h"><b>리뷰테스트</b><span>${A.rv.length}회</span></div>`
     +`<div class="ach-rv">${A.rv.slice(-8).map(r=>`<div><i>${+String(r.날짜).slice(5,7)}/${+String(r.날짜).slice(8,10)}</i><b>${Math.round(Number(r.점수))}</b></div>`).join('')}</div></div>`);
   H.push(`<div class="note" style="margin-top:6px">기본기 = 루프 칸 상태(졸업·1회·다시) · 과제 = 개별과제 체크(① 한 번에 ② 고쳐서 ③ 해설 보고 ④ 질문해서 ⑤ 해설 봐도 모름). ⑥ 안 푼 문항은 빼고 계산해요.</div>`);
   return H.join('');
