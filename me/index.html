@@ -3705,7 +3705,7 @@ async function mountTrend(tok,RP,CFG,BAN){
   try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
   const S0=subjStart(BAN);   // (1221 유강 "대상과목이 바뀐거니까") 과목 시작일부터 — 주간고사·모의·실력·리뷰/이행 추이. DB 는 그대로
   if(W&&S0) W=W.filter(w=>String(w.주차||'').slice(0,10)>=S0);
-  try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=mkMerge(r.data,BAN); if(S0) MK_DATA=MK_DATA.filter(m=>String(m.날짜||'').slice(0,10)>=S0); }catch(e){}   // (1118 v87) 함수가 없으면 조용히 넘어간다
+  try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=S0?r.data.filter(m=>String(m.날짜||'').slice(0,10)>=S0&&String(m.과목||'').replace(/\s/g,'')===String((subjOf(BAN)||{}).과목||'').replace(/\s/g,'')):mkMerge(r.data,BAN); }catch(e){}   // (1221) 과목이 같은 모의만 — 반 이름이 겹친 지난 반 모의 일정(고1모의 표)은 안 쓴다   // (1118 v87) 함수가 없으면 조용히 넘어간다
   try{ await abLoad(tok); }catch(e){}   // (1130 v100) 함수가 없으면 카드만 빠진다
   const rp={}; (RP||[]).forEach(x=>{ rp[String(x.날짜).slice(0,10)]=x.url; });
   const md=x=>{ const [y,m,d]=String(x).slice(0,10).split('-').map(Number); return `${m}/${d}`; };
