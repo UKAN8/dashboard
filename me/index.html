@@ -2677,6 +2677,7 @@ function drawLib(host,opt){
   (LIB.mine||[]).forEach(m=>{ rows.push({d:m.날짜,ds:[m.날짜],t:m.종류+(m.판?` No.${m.판}`:'')+(m.문항수?` · ${m.문항수}문항`:''),sub:'나만의 과제',mine:m,vs:[]}); });
   rows.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   if(opt.from) rows.splice(0,rows.length,...rows.filter(r=>(r.pin&&!opt.season)||String(r.d)>=opt.from));
+  if(opt.season){ const sj=((subjOf(ban)||{}).과목||'').replace(/[\sⅠ1]/g,''); if(sj) rows.splice(0,rows.length,...rows.filter(r=>!(r.g||r.reg||r.book)||!r.sub||String(r.sub).replace(/[\sⅠ1]/g,'')===sj)); }   // (1221) 새 시즌 — 반 이름이 같은 지난 반 자료(옛 고1A 공수2 기출 등)는 과목이 달라 뺀다
   if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>String(r.d)<opt.to));
   { const pins=rows.filter(r=>r.pin); if(pins.length&&!opt.to){ const rest=rows.filter(r=>!r.pin); rows.splice(0,rows.length,...pins,...rest); }   /* 고정 = 맨 위(기말 모드 날짜 필터와 무관) — '지난 자료' 접힘 목록엔 안 넣음 */
     else if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>!r.pin)); }
