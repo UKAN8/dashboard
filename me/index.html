@@ -2138,6 +2138,7 @@ async function mountSM(tok){
  *  제작 서버가 열리기 전(wr_config 제작=off)엔 만든 자료도 없으면 카드를 안 그린다. 기록 탭 '내 오답 현황'도 같이. */
 async function mountWR(tok){
   const host=$('wr-host'); if(!host||!tok||typeof WR==='undefined') return;
+  if(myStart()&&myStart()>=SEASON_START) return;   // (1221) 과목이 바뀐 반 — 지난 과목 오답 모음은 새 포털에서 안 보임(리플레이가 새 과목 문항을 모으면 날짜를 옮긴다)
   let first=null;
   try{ const r=await sb.rpc('wr_get',{tok}); if(r.error||!r.data) return; first=r.data; }catch(e){ return; }
   if(!first.열림&&!(first.자료||[]).length) return;
@@ -3722,9 +3723,9 @@ async function mountTrend(tok,RP,CFG,BAN){
     return `<span class="mn"><span>내 평균 <em>${fmt(me)}</em></span>${cl!=null?`<span>반 평균 <em>${fmt(cl)}</em></span>`:''}${al!=null?`<span>전체 평균 <em>${fmt(al)}</em></span>`:''}</span>`; };
   const H=[];
   const cut=a=>S0?(a||[]).filter(x=>String(x[0]).slice(0,10)>=S0):(a||[]);
-  const rt=cut(T&&T.rt), ht=cut(T&&T.ht), att=(T&&T.att)||[];
+  const rt=cut(T&&T.rt), ht=cut(T&&T.ht), att=cut(T&&T.att);
   // (1118 유강 "모의테스트 → 과제이행 → 리뷰테스트 순") 모의테스트 카드가 맨 위
-  { const c=mkCard(MK_DATA,CFG,md,bars,card,mean); if(c) H.push(c); }
+  { const c=(S0&&!MK_DATA.length)?'':mkCard(MK_DATA,CFG,md,bars,card,mean); if(c) H.push(c); }   // (1221) 새 과목에 모의가 없으면 카드 없음
   { const c=abCard(S0?(AB_DATA||[]).filter(r=>String(r.갱신||'').slice(0,10)>=S0):AB_DATA,card,md); if(c) H.push(c); }   // (1130) 모의테스트 바로 아래
   if(ht.length){ const L=ht[ht.length-1][1];
     H.push(card('과제 이행률','써킷 + 개별과제 + 루프'+mean(ht,T.ht_avg,v=>Math.round(v)+'%'),Math.round(L),'%',bars(ht,100,v=>Math.round(v),T.ht_avg,d=>rp[d]),T.ht_avg?'<i class="ba-l"></i>회색 막대 = 반 평균':'')); }
@@ -3741,8 +3742,8 @@ async function mountTrend(tok,RP,CFG,BAN){
       `<div class="att">${att.slice(-12).map(([d,a])=>`<span class="ad ${k(a)}" title="${E(a)}"><i></i><small>${md(d)}</small></span>`).join('')}</div>`));
   }
   host.innerHTML=H.length
-    ?`<h2>학습 기록<small>이번 내신 대비부터</small></h2>`+H.join('')+`<div class="note">막대를 누르면 그날 리포트가 열려요.${att.length?'':' 출결은 다음 리포트부터 함께 보여요.'}</div>`
-    :`<div class="none">아직 쌓인 기록이 없어요. 수업 다음 날부터 여기에 쌓여요.</div>`;
+    ?`<h2>학습 기록<small>${S0?`${E((subjOf(BAN)||{}).과목||'')} · ${E(sd(S0))}부터`:'이번 내신 대비부터'}</small></h2>`+H.join('')+`<div class="note">막대를 누르면 그날 리포트가 열려요.${att.length?'':' 출결은 다음 리포트부터 함께 보여요.'}</div>`
+    :`<div class="none">${S0?`${E((subjOf(BAN)||{}).과목||'')} 기록은 ${E(sd(S0))} 수업부터 쌓여요. 수업 다음 날부터 여기에 보여요.`:'아직 쌓인 기록이 없어요. 수업 다음 날부터 여기에 쌓여요.'}</div>`;
   wireMock(CFG);
 }
 function wireReports(){ const b=$('rp-more'); if(b) b.onclick=()=>{ $('rp-list').classList.add('showall'); b.remove(); }; }
