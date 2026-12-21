@@ -322,6 +322,10 @@ function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
 function applyHTML(){if(!D.과목.length)return '';return `<section id="apply"><div class="w"><div class="eb">수강료 및 신청</div><h2>듣고 싶은 특강을 골라 주세요</h2>
   <p class="lead">${D.과목.length>1?'모든 특강은':'특강은'} 선택 수강이에요.${own()?' 정규 수업과 시간이 겹치지 않아요.':''}</p>
   <div class="picks">${order().map(o=>`<label class="pk"><input type="checkbox" value="${E(o.key)}"${SEL.has(o.key)?' checked':''}${D.닫힘?' disabled':''}><span><b>${E(o.이름)} 특강</b><small>${E(lbl(o))} · ${E(o.주)} · 총 ${o.횟수}회 ${hrs(o)}시간</small></span><span class="pr num">회당 ${won(o.회당)}</span></label>`).join('')}</div>
+  ${D.과목.length>1?`<div id="dc" style="margin-top:16px;padding:16px 18px;border-radius:12px;background:#FBF3F3;border:1px solid #EBD3D3">
+   <b style="color:var(--acc)">🎁 다과목 수강 할인</b>
+   <p style="margin:6px 0 0;font-size:14px;line-height:1.6">정규수업 외 특강을 2과목 이상 수강하시면<br>· 1월 수강료 5만 원 할인<br>· 2월 수강료 10만 원 할인</p>
+   <p id="dcS" class="note" style="margin:8px 0 0"></p></div>`:''}
   <div class="err" id="err"></div><div id="saved"></div></div></section>`}
 
 function noticeHTML(){return `<section><div class="w"><div class="eb">유의사항 및 문의</div><h2>신청 전에 확인해 주세요</h2>
@@ -336,6 +340,7 @@ function render(){document.title='2027 WINTER · '+BRAND();
  saved();sync()}
 function sync(){const ch=order().filter(o=>SEL.has(o.key));
  drawTT();
+ const dc=$('#dcS');if(dc)dc.innerHTML=ch.length>=2?'<b style="color:var(--acc)">✓ 지금 고른 특강으로 할인 대상이에요</b>':'특강을 2과목 이상 고르면 할인이 적용돼요';
  const bar=$('#bar');bar.hidden=!D.과목.length;
  if(D.닫힘){$('#barS').innerHTML='<b>신청이 마감됐어요</b><br>문의는 카카오톡 채널로 남겨 주세요';$('#go').hidden=true;return}
  $('#barS').innerHTML=ch.length?`<b>${E(ch.map(o=>o.이름).join(' · '))}</b><br>선택했어요`:'<b>특강을 골라 주세요</b><br><a href="#apply" style="color:var(--sub)">신청 영역으로 이동</a>';
