@@ -948,7 +948,7 @@ const mqWho=q=>{ let n=String(q.답변자||'').trim(); if(!n||n==='조교') retu
 async function mountMyQ(tok){
   const host=$('myq-host'); if(!host||!tok) return;
   MQ.tok=tok;
-  try{ const r=await sb.rpc('portal_my_questions',{tok}); if(r.error||!Array.isArray(r.data)) return; MQ.rows=r.data; if(oldHide()) MQ.rows=MQ.rows.filter(q=>String(q.시각||'').slice(0,10)>=SEASON_START); }catch(e){ return; }   /* (1221) 지난 시즌 질문 숨김 */
+  try{ const r=await sb.rpc('portal_my_questions',{tok}); if(r.error||!Array.isArray(r.data)) return; MQ.rows=r.data; if(myStart()) MQ.rows=MQ.rows.filter(q=>String(q.시각||'').slice(0,10)>=myStart()); }catch(e){ return; }   /* (1221) 지난 시즌 질문 숨김 */
   if(!MQ.rows.length){ host.innerHTML=''; return; }
   if(MQ.rows.some(q=>!(q.과제||{}).판)&&!MQ.lib){ try{ const r=await fetch(LIB_URL+'lib.json?v='+Math.floor(Date.now()/6e5),{cache:'no-store'}); MQ.lib=r.ok?await r.json():{}; }catch(e){ MQ.lib={}; } }
   drawMyQ();
@@ -2651,23 +2651,24 @@ function drawLib(host,opt){
   // (1015) 기말 모드 — opt.from 이후(기말 자료) / opt.to 이전(지난 수업 자료)만
   opt=opt||host._opt||{}; host._opt=opt;
   const D=LIB.data, ban=LIB.ban;
+  const BANS=[ban,...(((subjOf(ban)||{}).이전반)||[])], inB=b=>BANS.includes(b), inBs=a=>(a||[]).some(inB);   // (1221) 이전반 이름으로 올라간 자료도 내 반 것
   if(!D){ host.innerHTML='<div class="none">자료 목록을 불러오는 중…</div>'; return; }
   if(!ban){ host.innerHTML='<div class="none">반 정보가 없어 자료를 보여 줄 수 없어요.</div>'; return; }
   const rows=[];
   (D.기출||[]).forEach(g=>{
-    const my=(g.시행||[]).filter(x=>x.반===ban).map(x=>x.날짜);
-    const vs=(g.영상||[]).filter(v=>(v.반||[]).includes(ban));
+    const my=(g.시행||[]).filter(x=>inB(x.반)).map(x=>x.날짜);
+    const vs=(g.영상||[]).filter(v=>inBs(v.반));
     if(!my.length&&!vs.length) return;
     const d=(my.length?my:vs.map(v=>v.날짜)).slice().sort();
-    rows.push({d:d[d.length-1],ds:d.filter((x,i,a)=>a.indexOf(x)===i),t:`${g.학교} ${g.학년} ${g.종류}`+((g.과제||[]).includes(ban)?' · 과제':''),sub:g.과목,g,vs});   /* (1128 유강 "T반 흥덕고 과제") 안 본 회차 = 과제 표시 */
+    rows.push({d:d[d.length-1],ds:d.filter((x,i,a)=>a.indexOf(x)===i),t:`${g.학교} ${g.학년} ${g.종류}`+(inBs(g.과제)?' · 과제':''),sub:g.과목,g,vs});   /* (1128 유강 "T반 흥덕고 과제") 안 본 회차 = 과제 표시 */
   });
   // (1023) 정규수업 영상 — 기말 모드에 자료실이 비던 것. 날짜 = 진도표의 수업일
   // (1023) 정규수업 행 = 수업 영상 + 그날 나간 써킷(문제·해설) · 단원 첫 수업일에 수업교재(문제·해설)
-  (D.정규||[]).forEach(r=>{ if(r.반!==ban) return; rows.push({d:r.날짜,ds:[r.날짜],t:r.제목,sub:r.과목,reg:true,vs:r.영상||[],ck:r.써킷,rv:r.복습}); });
-  (D.교재||[]).forEach(b=>{ if(b.반!==ban) return; rows.push({d:b.날짜,ds:[b.날짜],t:`${b.단원.replace(/^\d+\s*/,'')} 수업교재`,sub:b.과목,book:b,vs:[]}); });
+  (D.정규||[]).forEach(r=>{ if(!inB(r.반)) return; rows.push({d:r.날짜,ds:[r.날짜],t:r.제목,sub:r.과목,reg:true,vs:r.영상||[],ck:r.써킷,rv:r.복습}); });
+  (D.교재||[]).forEach(b=>{ if(!inB(b.반)) return; rows.push({d:b.날짜,ds:[b.날짜],t:`${b.단원.replace(/^\d+\s*/,'')} 수업교재`,sub:b.과목,book:b,vs:[]}); });
   // (1112 유강 "고림고1·2 프린트 포털에 — 자료 탭") 학교프린트 PDF(문제·해설) — 학습자료.json 의 '프린트' 항목, 내 학교·학년만
   { const sc0=String(LIB.school||'').replace(/고$/,''), gr0=String(ban).slice(0,2);
-    (D.학습||[]).filter(x=>x.프린트&&(Array.isArray(x.반)?x.반.includes(ban):(sc0&&x.학교&&sc0.startsWith(x.학교)&&(!x.학년||x.학년===gr0))))   /* (1127) '반' 목록이 있으면 학교 무관 그 반들 전원 — 여름특강 등 */
+    (D.학습||[]).filter(x=>x.프린트&&(Array.isArray(x.반)?inBs(x.반):(sc0&&x.학교&&sc0.startsWith(x.학교)&&(!x.학년||x.학년===gr0))))   /* (1127) '반' 목록이 있으면 학교 무관 그 반들 전원 — 여름특강 등 */
       .forEach(x=>rows.push({d:x.날짜,ds:[x.날짜],t:x.제목||`${x.학교명} ${x.묶음}`,sub:`${x.단원} · ${x.문항}문항`,prt:x.프린트,vs:x.영상||[],pin:!!x.고정})); }   /* (1128 유강 "고림고1 프린트 수업 자료탭 최상단 고정") 학습자료.json '고정':true */   /* (1119) 프린트 해설 수업 영상 */
   (LIB.mine||[]).forEach(m=>{ rows.push({d:m.날짜,ds:[m.날짜],t:m.종류+(m.판?` No.${m.판}`:'')+(m.문항수?` · ${m.문항수}문항`:''),sub:'나만의 과제',mine:m,vs:[]}); });
   rows.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
@@ -3441,7 +3442,7 @@ HW.seen=HW.seen||{};
 const ansSeen=qid=>!!HW.seen[qid];
 function ansList(){
   const out=[];
-  HW.list.forEach(a=>{ if(oldHide()&&String(a.날짜||'')<SEASON_START) return; Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); else if(q.상태==='대기'&&q.보충요청&&q.방식!=='방문') out.push({a,k,q,more:1}); }); });   // (1129 v98) 조교쌤 보충 요청도 여기
+  HW.list.forEach(a=>{ if(myStart()&&String(a.날짜||'')<myStart()) return; Object.entries(a.질문||{}).forEach(([k,q])=>{ if(q.상태==='답변') out.push({a,k,q}); else if(q.상태==='대기'&&q.보충요청&&q.방식!=='방문') out.push({a,k,q,more:1}); }); });   // (1129 v98) 조교쌤 보충 요청도 여기
   return out;
 }
 function ansCard(){
@@ -3701,8 +3702,9 @@ async function mountTrend(tok,RP,CFG,BAN){
   let T=null, W=null;
   try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error&&r.data) T=r.data; }catch(e){}
   try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
-  if(W&&V2ON()) W=W.filter(w=>String(w.주차||'').slice(0,10)>=SEASON_START);   // (1221 유강 "주간고사 데이터도 리셋") 새 시즌부터만 — DB 는 그대로
-  try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=mkMerge(r.data,BAN); }catch(e){}   // (1118 v87) 함수가 없으면 조용히 넘어간다
+  const S0=subjStart(BAN);   // (1221 유강 "대상과목이 바뀐거니까") 과목 시작일부터 — 주간고사·모의·실력·리뷰/이행 추이. DB 는 그대로
+  if(W&&S0) W=W.filter(w=>String(w.주차||'').slice(0,10)>=S0);
+  try{ const r=await sb.rpc('portal_mock',{tok}); if(!r.error&&Array.isArray(r.data)) MK_DATA=mkMerge(r.data,BAN); if(S0) MK_DATA=MK_DATA.filter(m=>String(m.날짜||'').slice(0,10)>=S0); }catch(e){}   // (1118 v87) 함수가 없으면 조용히 넘어간다
   try{ await abLoad(tok); }catch(e){}   // (1130 v100) 함수가 없으면 카드만 빠진다
   const rp={}; (RP||[]).forEach(x=>{ rp[String(x.날짜).slice(0,10)]=x.url; });
   const md=x=>{ const [y,m,d]=String(x).slice(0,10).split('-').map(Number); return `${m}/${d}`; };
@@ -3719,10 +3721,11 @@ async function mountTrend(tok,RP,CFG,BAN){
     const cl=av(avg), al=av(all);
     return `<span class="mn"><span>내 평균 <em>${fmt(me)}</em></span>${cl!=null?`<span>반 평균 <em>${fmt(cl)}</em></span>`:''}${al!=null?`<span>전체 평균 <em>${fmt(al)}</em></span>`:''}</span>`; };
   const H=[];
-  const rt=(T&&T.rt)||[], ht=(T&&T.ht)||[], att=(T&&T.att)||[];
+  const cut=a=>S0?(a||[]).filter(x=>String(x[0]).slice(0,10)>=S0):(a||[]);
+  const rt=cut(T&&T.rt), ht=cut(T&&T.ht), att=(T&&T.att)||[];
   // (1118 유강 "모의테스트 → 과제이행 → 리뷰테스트 순") 모의테스트 카드가 맨 위
   { const c=mkCard(MK_DATA,CFG,md,bars,card,mean); if(c) H.push(c); }
-  { const c=abCard(AB_DATA,card,md); if(c) H.push(c); }   // (1130) 모의테스트 바로 아래
+  { const c=abCard(S0?(AB_DATA||[]).filter(r=>String(r.갱신||'').slice(0,10)>=S0):AB_DATA,card,md); if(c) H.push(c); }   // (1130) 모의테스트 바로 아래
   if(ht.length){ const L=ht[ht.length-1][1];
     H.push(card('과제 이행률','써킷 + 개별과제 + 루프'+mean(ht,T.ht_avg,v=>Math.round(v)+'%'),Math.round(L),'%',bars(ht,100,v=>Math.round(v),T.ht_avg,d=>rp[d]),T.ht_avg?'<i class="ba-l"></i>회색 막대 = 반 평균':'')); }
   if(rt.length){ const L=rt[rt.length-1][1];
@@ -3758,8 +3761,10 @@ function alertHW(m){ const h=$('hw-host'); if(!h) return; let d=h.querySelector(
  *   미리보기: &v=2&who=p (학부모) · &who=s (학생) */
 const V2ON=()=>QP.get('v')!=='1';
 /* (1221 유강 "고2AS, 고3A 지난시즌 영상이랑 질문카드 모두 숨김") 과목이 바뀐 반은 새 포털에서 12/21 전 수업 자료·질문 카드를 안 보인다(기록은 DB 에 그대로). 고1A(지난 예비고1A)는 같은 커리라 그대로 */
-const OLDHIDE_BAN=/^(고2A|고2S|고3A)$/;
-const oldHide=()=>V2ON()&&!!V2.d&&OLDHIDE_BAN.test(String(V2.d.학생.반||'').trim());   // (1221 유강 "b안 전환하고 바로 적용") 새 포털이 기본 — 옛 화면은 &v=1 (2주 뒤 정리)
+const SUBJ={"고1A": {"과목": "공통수학1", "시작": "2026-12-01", "이전반": ["예비고1A"]}, "고2A": {"과목": "대수", "시작": "2026-12-21"}, "고2S": {"과목": "대수", "시작": "2026-12-21"}, "고2T": {"과목": "대수", "시작": "2026-12-21"}, "고3A": {"과목": "확률과 통계", "시작": "2026-12-21"}};   // season.json '반' — {반:{과목,시작,이전반}}
+const subjOf=ban=>(SUBJ||{})[String(ban||'').trim()]||null;
+const subjStart=ban=>{ const x=subjOf(ban); return V2ON()&&x&&x.시작?x.시작:''; };   // '' = 거르지 않음(옛 화면·설정 없는 반)
+const myStart=()=>V2.d?subjStart(V2.d.학생.반):'';   // (1221 유강 "b안 전환하고 바로 적용") 새 포털이 기본 — 옛 화면은 &v=1 (2주 뒤 정리)
 const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
   ['단원','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],
   ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
@@ -3815,7 +3820,7 @@ function render2(d){
   MQ.open=true;
   $('v2-who').onclick=()=>setWho2('학부모');
   wireTabs(); wireReports(); wireReport(tok);
-  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,oldHide()?{from:SEASON_START,season:1}:undefined);
+  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,subjStart(ban)?{from:subjStart(ban),season:1}:undefined);
   mountTasks(tok); mountSW(tok); mountMP(tok);
   if(P.core) mountCore(tok,P.core,null);
   $('t2-back').onclick=()=>closePage2();
@@ -3892,7 +3897,7 @@ async function mountParent2(tok,d){
   const box=$('pv-sum'); if(!box) return;
   let T=null, W=null;
   try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error) T=r.data; }catch(e){}
-  try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data.filter(w=>String(w.주차||'').slice(0,10)>=SEASON_START); }catch(e){}   // (1221) 주간고사 새 시즌부터
+  try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data.filter(w=>!subjStart(d.학생.반)||String(w.주차||'').slice(0,10)>=subjStart(d.학생.반)); }catch(e){}   // (1221) 주간고사 = 과목 시작일부터
   const today=todayOf(d), from=new Date(Date.parse(today)-6*864e5).toISOString().slice(0,10);
   const att=((T&&T.att)||[]).filter(x=>String(x[0]).slice(0,10)>=from), ok=att.filter(x=>/출석|응시/.test(x[1])).length;
   const last=a=>{ const L=(a||[]).filter(x=>String(x[0]).slice(0,10)>=from); return L.length?L[L.length-1][1]:null; }, ht=last(T&&T.ht), rt=last(T&&T.rt);   // (1221) 이번 주 것만 — 지난 시즌 값이 '이번 주'처럼 보이지 않게
