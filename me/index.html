@@ -704,6 +704,29 @@ a.bc:active .bt{box-shadow:inset 0 0 0 1px var(--acc)}
 #swsheet .sw-fold{margin-top:14px}
 #swsheet .sw-ans .card{line-height:1.9;font-size:14px;overflow-x:auto}
 @media (min-width:700px){#swsheet{align-items:center}#swsheet .grab{display:none}#swsheet .sh{border-radius:18px;border-bottom:1px solid rgba(255,255,255,.1)}}
+/* (1221 P22) 새 포털 v2 */
+body.v2 #hero-core{margin:14px 0 4px}body.v2 #hero-core>div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;min-width:0}
+body.v2 #hero-core i{display:block;font-style:normal;font-size:12px;color:var(--dim)}body.v2 #hero-core b{display:block;font-size:20px;font-weight:600;margin-top:2px;font-family:'Paperlogy','Pretendard Variable',sans-serif}body.v2 #hero-core b small{font-size:12px}body.v2 #hero-core em{display:block;font-style:normal;font-size:12px;color:var(--tx2)}
+body.v2 .v2who{display:inline-block;margin:6px 0 2px;font-size:13px;color:var(--dim);text-decoration:underline}
+.t2big{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:26px;line-height:1.3;margin-top:16px}
+.t2sub{color:var(--tx2);font-size:13.5px;margin-top:2px}
+#t2-list{margin-top:14px}
+.t2i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--bd);padding:14px 2px;cursor:pointer;min-height:56px}
+.t2i .o{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--dim);flex:none}.t2i span{flex:1;min-width:0}
+.t2i b{display:block;font-size:15.5px}.t2i small{display:block;color:var(--dim);font-size:13px;line-height:1.5}
+.t2i em{font-style:normal;font-size:13.5px;color:var(--tx2);white-space:nowrap}
+.t2i.fst{background:var(--raised);border:0;border-radius:16px;padding:18px 16px;margin-bottom:6px}.t2i.fst b{font-size:17px}
+.t2i.fst em{background:var(--acc);color:#1a0d0d;font-weight:600;border-radius:10px;padding:9px 15px}
+.t2i.dn .o{background:var(--good);border-color:var(--good)}.t2i.dn b{color:var(--dim);font-weight:500}
+.t2sec{font-size:13px;color:var(--dim);margin:28px 0 8px}.t2none{font-size:13px;color:var(--dim);padding:4px 0 2px}
+.t2row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid var(--bd);font-size:14.5px}.t2row em{font-style:normal;color:var(--tx2);font-size:13.5px}
+.t2back{font:inherit;font-size:14px;color:var(--tx2);background:none;border:0;padding:10px 0 14px;cursor:pointer}
+.t2q{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 8px}.t2q a,.t2q button{display:block;text-align:left;font:inherit;color:var(--tx);background:var(--raised);border:0;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;line-height:1.45;cursor:pointer}
+.t2q small{display:block;font-weight:400;color:var(--tx2);font-size:13px;margin-top:3px}
+body.v2p{background:#f7f4ee;color:#1d1b18;--tx:#1d1b18;--tx2:#4f4a43;--dim:#746d63;--bd:rgba(29,27,24,.14);--card:#fff;--raised:#ebe6dc}
+.pv{margin-top:14px}.pvd{font-size:13px;color:var(--dim)}.pvh{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:26px;line-height:1.35;margin-top:6px}
+.pvt{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px}.pvt i{font-style:normal;font-size:13px;color:var(--dim);display:block}.pvt b{font-family:'Paperlogy',sans-serif;font-size:25px;line-height:1.35}.pvt b small{font-size:13px}
+body.v2p .card{background:#fff;border:1px solid var(--bd)!important}body.v2p .rpl1{background:#fff!important;color:#1d1b18!important;border:1px solid var(--bd)!important}
 </style></head>
 <body>
 <div id="msg"><div class="logo">수학은유강</div><div class="dim">불러오는 중…</div></div>
@@ -1984,7 +2007,7 @@ const IC={
  * 오늘 = 지금 할 것만(D-day·자기평가·CORE·해부 루프 + 과제 요약 줄) / 과제 = 체크·조교쌤 답·질문 모음 / 기록 = 성적·준비도 / 자료 = 수업 자료·오류 신고.
  * 학생·학부모 링크가 같아서 늘 '오늘'부터 연다(마지막 탭 기억 안 함 — 할 일을 놓친다). 알림 링크는 &tab=과제 처럼 바로 연다.
  * 숨은 탭 안 손풀이는 화면에 안 보이니 '봤음'(IntersectionObserver)도 안 잡힌다 — 의도대로. */
-const TABS=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
+let TABS=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
   ['과제','<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
   ['기록','<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/>'],
   ['자료','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>']];
@@ -2005,6 +2028,7 @@ function wireTabs(){
 }
 /* 과제 탭 뱃지 + '오늘' 의 과제 요약 줄. drawHW·drawFix·drawMyQ 뒤마다 다시 센다 */
 function tabSync(){
+  if(V2ON()){ drawToday2(); return; }
   if(!document.querySelector('.tabbar')) return;
   const ans=HW.list&&HW.list.length?ansList().length:0;
   const act=(HW.list||[]).map((a,ai)=>{ const c=a.체크||{}, L=a.문항.filter(x=>c[x.n]!==7);
@@ -2120,6 +2144,7 @@ const TASK_TAB=`<div id="fix-host"></div><div id="hw-host"></div><div id="myq-ho
 /* ── 화면 ── */
 const MINIMAL=true;   // (0902 유강) 자기평가 카드만. 0906 정리: 하위 전체 화면 코드는 07_보관/콘솔정리_0906/portal.html 에 있다
 function render(d){
+  if(V2ON()) return render2(d);   // (1221 P22) 새 포털 시험판
   const P=partsOf(d);
   const tok=d.토큰||new URLSearchParams(location.search).get('t')||'';
   const ban=String(d.학생.반||'').trim(), school=String(d.학생.학교||'').trim();
@@ -2314,7 +2339,7 @@ function drawCore(){
   if(t) t.innerHTML=(rvCardOn(m)?btn(m.review,'리뷰'):'')+btn(m.loop,'루프')+(m.supp&&!$('supp-card')&&!PRE_ON?btn(m.supp,'보충'):'')+(hk?'':etaH)
     +(hk?'':`<div class="hk" id="core-hk">${coreTiles(m)}</div>`);   // 히어로가 없는 평소 화면은 버튼 아래에
   wireTiles(hk||$('core-hk'),m);
-  achRec();
+  achRec(); if(V2ON()){ drawToday2(); return; }
   const n=(rvCardOn(m)&&m.review.can?1:0)+(m.loop.can?1:0)+(m.supp&&m.supp.can?1:0);
   if(bd){ bd.textContent=String(n); bd.classList.toggle('on',n>0); }
 }
@@ -2908,10 +2933,14 @@ function drawHW(){
   // (1108 황세원 "체크 누르면 화면이 내려가요") 탭마다 통째로 다시 그리면 위쪽 '조교쌤 답' 손풀이 사진이
   //   새로 로딩되며 높이가 0→원래로 출렁여 화면이 밀렸다. 답 카드가 그대로면 기존 노드(로딩된 사진·적던 글)를 옮겨 붙인다.
   const ah=ansCard(), keepAns=(ah&&ah===HW._ah)?$('ans-card'):null; HW._ah=ah;
-  host.innerHTML=(keepAns?'<div id="ans-slot"></div>':ah)+now.join('')
+  const AH=$('ans-host');   // (1221 P22 v2) 조교쌤 답은 '질문' 탭에 따로
+  if(AH){ if(!keepAns) AH.innerHTML=ah; }
+  host.innerHTML=(AH?'':keepAns?'<div id="ans-slot"></div>':ah)+now.join('')
     +(old.length?`<button type="button" class="hwold" data-hwold="1">${HW.showOld?'지난 과제 숨기기 ⌃':`지난 과제 ${old.length}개 보기 ⌄`}</button>`
       +(HW.showOld?old.join(''):''):'');
-  if(keepAns){ const sl=host.querySelector('#ans-slot'); if(sl) sl.replaceWith(keepAns); }
+  if(keepAns&&!AH){ const sl=host.querySelector('#ans-slot'); if(sl) sl.replaceWith(keepAns); }
+  const QA=sel=>[...host.querySelectorAll(sel),...(AH?AH.querySelectorAll(sel):[])];
+  const Q1=sel=>(AH&&AH.querySelector(sel))||host.querySelector(sel);
   const ob=host.querySelector('[data-hwold]'); if(ob) ob.onclick=()=>{ HW.showOld=!HW.showOld; try{ localStorage.setItem('hwShowOld',HW.showOld?'1':'0'); }catch(e){} drawHW(); };
 
   host.querySelectorAll('[data-open]').forEach(r=>r.onclick=ev=>{ ev.preventDefault(); const f=$('hw-f'+r.dataset.open); f.classList.toggle('open'); HW.open=f.classList.contains('open')?r.dataset.open:null; });
@@ -2926,7 +2955,7 @@ function drawHW(){
   });
   host.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{ HW.pen=+b.dataset.pen; host.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('on',+x.dataset.pen===HW.pen)); host.querySelectorAll('.warn6').forEach(w=>w.classList.toggle('on',HW.pen===6)); });
   host.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>hwTap(b));
-  host.querySelectorAll('[data-ack]').forEach(b=>b.onclick=async()=>{
+  QA('[data-ack]').forEach(b=>b.onclick=async()=>{
     const qid=+b.dataset.ack, ok=b.dataset.ok==='1', ki=host.querySelector(`[data-key="${qid}"]`), key=(ki&&ki.value||'').trim();
     if(ok&&!ansSeen(qid)){ alertHW('조교쌤 손풀이를 끝까지 보고 눌러 주세요.'); return; }
     if(ok&&key.replace(/\s/g,'').length<8){ alertHW('이 문제의 핵심이 뭐였는지 한 줄(8자 이상) 적어 주세요.'); if(ki) ki.focus(); return; }
@@ -2934,12 +2963,12 @@ function drawHW(){
     try{ let r=await sb.rpc('hw_ack',{tok:HW.tok,qid,ok,p_key:ok?key:null}); if(r.error&&/hw_ack|p_key/.test(String(r.error.message||''))) r=await sb.rpc('hw_ack',{tok:HW.tok,qid,ok}); if(r.error||!r.data||r.data.오류){ alertHW(r.data&&r.data.오류); b.disabled=false; return; } }catch(e){ alertHW(); b.disabled=false; return; }
     await mountHW(HW.tok);
   });
-  host.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>ansGate(+i.dataset.key));
+  QA('[data-key]').forEach(i=>i.oninput=()=>ansGate(+i.dataset.key));
   // (1129 v98) 조교쌤 보충 요청 → 사진(hw_ask_photo) 먼저, 그다음 글(hw_more). 보내면 조교 '답할 것'에 원래 순위로 돌아간다.
-  host.querySelectorAll('[data-mf]').forEach(i=>i.onchange=()=>{ const fs=[...i.files].slice(0,3), pv=host.querySelector(`[data-mp="${i.dataset.mf}"]`);
+  QA('[data-mf]').forEach(i=>i.onchange=()=>{ const fs=[...i.files].slice(0,3), pv=Q1(`[data-mp="${i.dataset.mf}"]`);
     if(pv) pv.innerHTML=fs.map(f=>`<img src="${URL.createObjectURL(f)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0">`).join(''); });
-  host.querySelectorAll('[data-mgo]').forEach(b=>b.onclick=async()=>{
-    const qid=+b.dataset.mgo, ta=host.querySelector(`[data-mm="${qid}"]`), fi=host.querySelector(`[data-mf="${qid}"]`), memo=(ta&&ta.value||'').trim(), fs=fi?[...fi.files].slice(0,3):[];
+  QA('[data-mgo]').forEach(b=>b.onclick=async()=>{
+    const qid=+b.dataset.mgo, ta=Q1(`[data-mm="${qid}"]`), fi=Q1(`[data-mf="${qid}"]`), memo=(ta&&ta.value||'').trim(), fs=fi?[...fi.files].slice(0,3):[];
     if(memo.replace(/\s/g,'').length<5&&!fs.length){ alertHW('어디서 막혔는지 5자 이상 적거나 내 풀이 사진을 올려 주세요.'); if(ta) ta.focus(); return; }
     b.disabled=true; b.textContent='보내는 중…'; let bad=0;
     for(const f of fs){ try{ const b64=await shrinkImg(f); const p=await sb.rpc('hw_ask_photo',{tok:HW.tok,qid,b64,p_mime:'image/jpeg'}); if(p.error||!p.data||p.data.오류) bad++; }catch(e){ bad++; } }
@@ -2948,15 +2977,15 @@ function drawHW(){
     HW.ansOpen=null; await mountHW(HW.tok);
     if(bad) alertHW('보냈는데 사진 '+bad+'장을 못 올렸어요. 사진이 너무 크면 다시 찍어 주세요.');
   });
-  ansOpenApply(host); ansWatch(host);
+  ansOpenApply(AH||host); ansWatch(AH||host);
   // (1024) 쌤 답에 댓글 — hw_reply(schema_v46c)
-  host.querySelectorAll('[data-rplgo]').forEach(b=>b.onclick=async()=>{
-    const i=host.querySelector(`[data-rpl="${b.dataset.rplgo}"]`), t=(i&&i.value||'').trim(); if(!t) return;
+  QA('[data-rplgo]').forEach(b=>b.onclick=async()=>{
+    const i=Q1(`[data-rpl="${b.dataset.rplgo}"]`), t=(i&&i.value||'').trim(); if(!t) return;
     b.disabled=true;
     try{ const r=await sb.rpc('hw_reply',{tok:HW.tok,qid:+b.dataset.rplgo,p_text:t}); if(r.error||!r.data||r.data.오류){ alertHW((r.data&&r.data.오류)||'보내지 못했어요.'); b.disabled=false; return; } }catch(e){ alertHW(); b.disabled=false; return; }
     await mountHW(HW.tok);
   });
-  host.querySelectorAll('[data-rpl]').forEach(i=>i.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); const b=host.querySelector(`[data-rplgo="${i.dataset.rpl}"]`); if(b) b.click(); } });
+  QA('[data-rpl]').forEach(i=>i.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); const b=Q1(`[data-rplgo="${i.dataset.rpl}"]`); if(b) b.click(); } });
   host.querySelectorAll('[data-sub],[data-unsub]').forEach(b=>b.onclick=async ev=>{
     ev.preventDefault(); const undo=!!b.dataset.unsub, a=HW.list[+(b.dataset.sub||b.dataset.unsub)];
     try{ const r=await sb.rpc('hw_submit',{tok:HW.tok,aid:a.id,undo}); if(r.error||!r.data||r.data.오류){ alertHW(r.data&&r.data.오류); return; } a.제출=!undo; drawHW(); }catch(e){ alertHW(); }
@@ -3707,6 +3736,114 @@ function alertHW(m){ const h=$('hw-host'); if(!h) return; let d=h.querySelector(
 
 
 /* ── 오류 신고 (0913) ── */
+/* ── (1221 유강 P22) 새 포털 v2 ─────────────────────────────────────────────────────
+ * 결정(1221 "네개 다 진행해"): ① 탭 = 오늘·단원·질문·기록 ② 학부모 보기 분리(링크 하나, 기기마다 고른 쪽 — track.js mt_who)
+ *   ③ 조교쌤 답 [이해했어요] 한 번(서버 v129 적용 뒤 켠다) ④ 보충 루프 = '더 하고 싶으면'
+ * 지금은 주소에 &v=2 를 붙일 때만 열린다(시험판). 새 화면만 따로 짜고, 과제 체크·질문·기록·자료 그리기 함수는 그대로 쓴다.
+ *   오늘 = 루프·리뷰·모의·보완·과제·조교 답을 마감 순 한 목록으로 · 과제 체크는 목록을 누르면 열리는 화면(탭 아님)
+ *   미리보기: &v=2&who=p (학부모) · &who=s (학생) */
+const V2ON=()=>QP.get('v')==='2';
+const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
+  ['단원','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],
+  ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
+  ['기록','<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/>']];
+const V2={d:null,who:'학생',items:[]};
+function who2(){ const q=QP.get('who'); if(q==='p') return '학부모'; if(q==='s') return '학생'; try{ return localStorage.getItem('mt_who')==='학부모'?'학부모':'학생'; }catch(e){ return '학생'; } }
+const v2url=w=>{ const u=new URL(location.href); u.searchParams.set('who',w); u.searchParams.delete('tab'); return u.toString(); };
+const md2=x=>{ const d=new Date(x); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function clinicUrl(d){ return `https://book.ukan.kr/me?a=piltop&b=${encodeURIComponent(String(d.학생.반||'').trim())}&n=${encodeURIComponent(String(d.학생.이름||'').trim())}`; }
+function render2(d){
+  const P=partsOf(d), tok=d.토큰||QP.get('t')||'', ban=String(d.학생.반||'').trim(), school=String(d.학생.학교||'').trim();
+  V2.d=d; V2.who=who2(); PRE_ON=true; document.body.classList.add('v2');
+  const sw=`<a class="v2who" href="${E(v2url(V2.who==='학부모'?'s':'p'))}">${V2.who==='학부모'?'학생 화면 보기':'학부모 보기'}</a>`;
+  if(V2.who==='학부모'){
+    document.body.classList.add('v2p');
+    $('app').innerHTML=P.head+sw+`<div id="pv-sum"><div class="none">불러오는 중…</div></div>`+P.reports
+      +`<h2>자세한 기록</h2><div id="trend-host"></div><div class="hk" id="hero-core" style="margin-top:12px"></div><div id="ach-rec"></div>`+P.foot;
+    wireReports(); mountTrend(tok,P._rp,finalCfg(ban),ban); mountParent2(tok,d);
+    if(P.core) mountCore(tok,P.core,null);
+    $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`; return;
+  }
+  TABS=TABS2;
+  const bk=bookCard(d), bkU=(bk.match(/href="([^"]+)"/)||[])[1];
+  const S={오늘:[],단원:[],질문:[],기록:[]};
+  S.오늘.push(`<div id="t2-main"><div id="t2-head"></div><div id="t2-list"></div>`
+    +`<div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div>`
+    +`<div class="t2sec">더 하고 싶으면</div><div id="supp-card"></div><div id="wr-host"></div><div class="t2none" id="t2-more-none">지금은 더 할 게 없어요. 수업 뒤 보충 루프가 열리면 여기에 떠요.</div>`
+    +`<div class="t2sec">예약</div><a class="t2row" href="${E(clinicUrl(d))}" target="_blank" rel="noopener"><span>주간고사 · 클리닉 예약</span><em>열기 →</em></a></div>`
+    +`<div id="t2-page" hidden><button type="button" class="t2back" id="t2-back">← 오늘로</button><div id="fix-host"></div><div id="hw-host"></div><div id="sm-host"></div><div class="none" id="hw-empty" style="display:none">지금 열려 있는 과제가 없어요.</div></div>`);
+  S.단원.push(`<div id="ach-rec"></div>`, drillCard(d), `<h2>수업 자료<small>영상 · 강의노트 · 써킷 · 내 과제</small></h2><div class="card" id="lib-host"><div class="none">자료 목록을 불러오는 중…</div></div><div class="card" id="hb-card" style="display:none"></div>`);
+  S.질문.push(`<div class="t2big">어디서 막혔어요?</div><div class="t2q">`
+    +(bkU?`<a href="${E(bkU)}">번호로 풀이 보기<small>코어 가이드 · 교재 문항을 한 단계씩</small></a>`:'')
+    +`<button type="button" id="t2-ask">질문 올리기<small>과제 체크에서 ⑤를 누르면 돼요</small></button></div>`
+    +`<div id="ans-host"></div><a class="t2row" href="${E(clinicUrl(d))}" target="_blank" rel="noopener"><span>클리닉에서 물어보기 · 예약</span><em>열기 →</em></a>`
+    +`<div id="myq-host"></div>`, P.report);
+  S.기록.push(`<div class="hk" id="hero-core"></div>`, `<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, `<div id="wr-rec"></div>`, P.reports, `<div id="pr-host" style="display:none"></div>`);
+  $('app').innerHTML=P.head+sw+tabsHTML(S)+P.foot;
+  MQ.open=true;
+  wireTabs(); wireReports(); wireReport(tok);
+  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school);
+  mountTasks(tok); mountSW(tok); mountMP(tok);
+  if(P.core) mountCore(tok,P.core,null);
+  $('t2-back').onclick=()=>closePage2();
+  $('t2-ask').onclick=()=>openPage2('hw');
+  drawToday2();
+  $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
+}
+function openPage2(g){
+  goTab('오늘',true); $('t2-main').hidden=true; $('t2-page').hidden=false;
+  if(g&&g.startsWith('hw:')){ HW.open=g.slice(3); drawHW(); const f=$('hw-f'+HW.open); if(f){ const c=f.closest('.card'); if(c){ c.scrollIntoView({block:'start'}); return; } } }
+  if(g==='fix'){ const c=$('fix-host'); if(c){ c.scrollIntoView({block:'start'}); return; } }
+  window.scrollTo(0,0);
+}
+function closePage2(){ $('t2-page').hidden=true; $('t2-main').hidden=false; window.scrollTo(0,0); drawToday2(); }
+function drawToday2(){
+  const L=$('t2-list'); if(!L||!V2.d) return;
+  const d=V2.d, I=[], D=[];
+  const MK=d.모의;
+  if(MK&&!MK.없음){ const u=`/dashboard/mock/?t=${encodeURIComponent(d.토큰||'')}`, t=MK.제목||'모의테스트';
+    if(!MK.제출) I.push({b:`${t} 답 입력`,s:'시험지 답 + 풀이 상태 · 3분',e:'입력',href:u,o:0});
+    else if((MK.제출.복기||[]).length) I.push({b:`${t} 틀린 문항 확인`,s:`${MK.제출.복기.length}문항 · 끝내야 개별과제가 만들어져요`,e:'이어서',href:u,o:0});
+    else if(MK.제출.옵션) I.push({b:`${t} 과제 옵션 고르기`,s:'고르면 개별과제가 만들어져요',e:'고르기',href:u,o:0});
+    else D.push({b:t,s:`${MK.제출.점수} / ${MK.제출.만점}점`}); }
+  const m=CORE.m, go=g=>CORE.url+'?t='+encodeURIComponent(CORE.tok)+'&go='+encodeURIComponent(g);
+  if(m){
+    if(rvCardOn(m)&&m.review){ if(m.review.can&&m.review.cls!=='done') I.push({b:m.review.title,s:m.review.sub,e:(m.review.tap||'시작').replace(' →',''),href:go('리뷰'),o:1}); else if(m.review.cls==='done') D.push({b:'리뷰테스트',s:'오늘 완료'}); }
+    if(m.loop){ if(m.loop.can&&m.loop.cls!=='done') I.push({b:m.loop.title,s:m.loop.sub,e:(m.loop.tap||'시작').replace(' →',''),href:go('루프'),o:3}); else if(m.loop.cls==='done') D.push({b:'루프 과제',s:'이번 루프 완료'}); }
+  } else if(CORE.err) I.push({b:'루프 과제',s:'루프 화면에서 확인해요',e:'열기',href:CORE.url+'?t='+encodeURIComponent(CORE.tok),o:3});
+  else if(CORE.tok) I.push({b:'루프 과제',s:'불러오는 중…',e:'',o:3});
+  if((FIX.list||[]).length) I.push({b:'클리닉 보완 체크',s:'못 한 문항 체크하기',e:'체크',page:'fix',o:2});
+  (HW.list||[]).forEach((a,ai)=>{ if(a.지남) return; const c=a.체크||{}, R=a.문항.filter(x=>!x.o&&c[x.n]!==7), n=R.filter(x=>c[x.n]).length; if(!R.length) return;
+    if(n>=R.length) D.push({b:hwName(a),s:a.제출?'제출 완료':`체크 완료 · ${R.length}문항`,page:'hw:'+ai});
+    else I.push({b:hwName(a),s:`${n} / ${R.length}`+(a.마감?` · 마감 ${md2(a.마감)}`:''),e:n?'이어서':'체크',page:'hw:'+ai,due:a.마감,o:4}); });
+  const an=(HW.list||[]).length?ansList().length:0;
+  if(an) I.push({b:`조교쌤 답 ${an}개가 왔어요`,s:'손풀이 보고 확인하기',e:'보기',tab:'질문',o:5});
+  I.sort((x,y)=>x.o-y.o||String(x.due||'').localeCompare(String(y.due||'')));
+  V2.items=I.concat(D.map(x=>({...x,done:1})));
+  const dues=I.map(x=>x.due).filter(Boolean).sort();
+  $('t2-head').innerHTML=`<div class="t2big">${I.length?`남은 할 일 ${I.length}개`:'오늘 할 일 끝!'}</div><div class="t2sub">${I.length?(dues.length?`가장 빠른 마감 ${md2(dues[0])}`:'수업 전에 끝내요'):'다음 수업에서 봐요'}</div>`;
+  L.innerHTML=V2.items.map((x,i)=>`<button type="button" class="t2i${x.done?' dn':i===0?' fst':''}" data-i="${i}"><i class="o"></i><span><b>${E(x.b)}</b><small>${E(x.s||'')}</small></span><em>${x.done?'완료':E(x.e||'')}</em></button>`).join('');
+  L.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const x=V2.items[+b.dataset.i]; if(x.href) location.href=x.href; else if(x.page) openPage2(x.page); else if(x.tab) goTab(x.tab); });
+  const bd=document.querySelector('[data-bdg="오늘"]'); if(bd){ bd.textContent=I.length>9?'9+':String(I.length); bd.classList.toggle('on',I.length>0); }
+  const bq=document.querySelector('[data-bdg="질문"]'); if(bq){ bq.textContent=String(an); bq.classList.toggle('on',an>0); }
+  const mn=$('t2-more-none'); if(mn) mn.style.display=(($('supp-card')||{}).innerHTML||'').trim()||(($('wr-host')||{}).innerHTML||'').trim()?'none':'';
+}
+/* 학부모 보기 — 한 주 요약. 선생님 한마디는 아직 포털 DB 함수에 없어 빠짐(다음 단계: portal_view 에 최근 코멘트) */
+async function mountParent2(tok,d){
+  const box=$('pv-sum'); if(!box) return;
+  let T=null, W=null;
+  try{ const r=await sb.rpc('portal_trend',{tok}); if(!r.error) T=r.data; }catch(e){}
+  try{ const r=await sb.rpc('portal_weekly',{tok}); if(!r.error&&Array.isArray(r.data)) W=r.data; }catch(e){}
+  const today=todayOf(d), from=new Date(Date.parse(today)-6*864e5).toISOString().slice(0,10);
+  const att=((T&&T.att)||[]).filter(x=>String(x[0]).slice(0,10)>=from), ok=att.filter(x=>/출석|응시/.test(x[1])).length;
+  const last=a=>a&&a.length?a[a.length-1][1]:null, ht=last(T&&T.ht), rt=last(T&&T.rt);
+  const wk=(W||[])[0], ws=wk&&(String(wk.점수||'').match(/([\d.]+)\s*점/)||[])[1];
+  const head=!att.length?'이번 주 수업 기록이 아직 없어요':ok===att.length?'이번 주 수업에<br>모두 출석했습니다':`이번 주 출석 ${ok} / ${att.length}`;
+  const t=(i,v,u)=>`<div><i>${i}</i><b>${v==null?'—':v}<small>${v==null?'':u}</small></b></div>`;
+  box.innerHTML=`<div class="pv"><div class="pvd">${E(sd(from))} ~ ${E(sd(today))}</div><div class="pvh">${head}</div>`
+    +`<div class="pvt">${t('과제 이행',ht==null?null:Math.round(ht),'%')}${t('리뷰테스트',rt==null?null:Number(rt).toFixed(1),'점')}${t('주간고사',ws||null,'점')}</div></div>`;
+}
+
 function drawReports(list){
   const box=$('rpt-list'); if(!box) return;
   if(!Array.isArray(list)||!list.length){ box.innerHTML=''; return; }
