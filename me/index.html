@@ -2042,7 +2042,7 @@ function tabSync(){
   const dueT=d=>d?`마감 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'';
   const nm=a=>a.개별&&a.판?`개별과제 No.${a.판}`:a.개별?(a.제목||'과제'):`써킷 ${a.단원명||a.단원코드} ${a.DAY?a.DAY:a.라운드+'라운드'}`;
   const R=[];
-  if(ans) R.push(`<button type="button" class="tdh ans" data-tgo="ans"><span class="tt"><b>${IC.mail} 조교쌤 답 ${ans}개가 왔어요</b><small>손풀이 보고 핵심 한 줄 적기</small></span><span class="go">확인 →</span></button>`);
+  if(ans) R.push(`<button type="button" class="tdh ans" data-tgo="ans"><span class="tt"><b>${IC.mail} 조교쌤 답 ${ans}개가 왔어요</b><small>손풀이 보고 [이해했어요]</small></span><span class="go">확인 →</span></button>`);
   if(fix) R.push(`<button type="button" class="tdh fix" data-tgo="fix"><span class="tt"><b>클리닉 보완 체크</b><small>못 한 문항 체크하기</small></span><span class="go">체크 →</span></button>`);
   act.slice(0,3).forEach(x=>R.push(`<button type="button" class="tdh hwc" data-tgo="hw:${x.ai}"><span class="tt"><b>${E(nm(x.a))}</b> <span class="dim">${x.done}/${x.n}</span><small>${E(dueT(x.due))}</small></span><span class="go">${x.done?'이어서 →':'체크 →'}</span></button>`));
   if(act.length>3) R.push(`<button type="button" class="tdh" data-tgo="hw"><span class="tt">과제 ${act.length-3}개 더</span><span class="go">과제 탭 →</span></button>`);
@@ -2957,8 +2957,7 @@ function drawHW(){
   host.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>hwTap(b));
   QA('[data-ack]').forEach(b=>b.onclick=async()=>{
     const qid=+b.dataset.ack, ok=b.dataset.ok==='1', ki=host.querySelector(`[data-key="${qid}"]`), key=(ki&&ki.value||'').trim();
-    if(ok&&!ansSeen(qid)){ alertHW('조교쌤 손풀이를 끝까지 보고 눌러 주세요.'); return; }
-    if(ok&&key.replace(/\s/g,'').length<8){ alertHW('이 문제의 핵심이 뭐였는지 한 줄(8자 이상) 적어 주세요.'); if(ki) ki.focus(); return; }
+    /* (1221 유강 P22 결정 3 · schema_v129) 손풀이 끝까지 보기·핵심 8자 조건 없앰 — [이해했어요] 한 번으로 닫힌다. 핵심은 적으면 같이 남는다 */
     b.disabled=true; HW.ansOpen=null;
     try{ let r=await sb.rpc('hw_ack',{tok:HW.tok,qid,ok,p_key:ok?key:null}); if(r.error&&/hw_ack|p_key/.test(String(r.error.message||''))) r=await sb.rpc('hw_ack',{tok:HW.tok,qid,ok}); if(r.error||!r.data||r.data.오류){ alertHW(r.data&&r.data.오류); b.disabled=false; return; } }catch(e){ alertHW(); b.disabled=false; return; }
     await mountHW(HW.tok);
@@ -3438,7 +3437,7 @@ function ansCard(){
   //   → 한 줄 목록 + 하나만 펼침. 펼친 상태는 HTML 에 넣지 않는다(넣으면 접고 펴기마다 통째 다시 그려 사진이 재로딩·출렁임) — ansOpenApply 가 붙인다.
   return `<div class="card hw" id="ans-card" style="border-color:rgba(120,170,255,.6);background:rgba(120,170,255,.07)">`
     +`<div class="row" style="border-bottom:none;cursor:default"><span class="t"><b>${IC.mail} 조교쌤 답 확인 ${L.length}개</b></span></div>`
-    +`<div class="hint">하나씩 눌러서 손풀이를 끝까지 보고, 핵심을 한 줄 적으면 [이해했어요]가 눌려요. 그래도 모르겠으면 클리닉에서 직접 물어봐요.</div>`
+    +`<div class="hint">하나씩 눌러 손풀이를 보고 [이해했어요]를 누르면 닫혀요. 그래도 모르겠으면 클리닉에서 직접 물어봐요.</div>`
     +L.map(({a,k,q,more})=>more?`<div class="q ansq qmore" data-ansq="${q.id}">`
       +`<button type="button" class="ah" data-ansopen="${q.id}"><span class="tt"><b>${E(name(a))} · ${E(k)}번</b><small>조교쌤이 더 알려 달래요</small></span>`
       +`<span class="bd">보충 요청</span><span class="cv">⌄</span></button>`
@@ -3452,10 +3451,10 @@ function ansCard(){
       +`<div class="ab">`+hwProbHtml(hwProb(q.id))
       +(q.조교메모?`<div class="re">${E(q.조교메모)}</div>`:(q.대면?`<div class="re">수업 때 직접 설명해 줄게요.</div>`:''))
       +(hwSol(q.id).length?`<div class="qimg">${hwProb(q.id).length?'<div class="dim" style="font-size:12px">손풀이</div>':''}${hwSol(q.id).map(f=>`<a href="${E(f.url)}" target="_blank" rel="noopener" data-seenq="${q.id}"><img src="${E(f.url)}" alt="손풀이" loading="lazy" data-seenq="${q.id}"></a>`).join('')}</div>`:'')
-      +`<input data-key="${q.id}" maxlength="200" placeholder="이 문제의 핵심은? 예: 판별식이 아니라 근과 계수의 관계로 봐야 함" style="width:100%;box-sizing:border-box;margin-top:8px">`
-      +`<div class="acts"><button type="button" class="go" data-ack="${q.id}" data-ok="1" ${ansSeen(q.id)?'':'disabled'}>이해했어요</button>`
+      +`<input data-key="${q.id}" maxlength="200" placeholder="(선택) 이 문제의 핵심 한 줄 — 적어 두면 질문 모음에 남아요" style="width:100%;box-sizing:border-box;margin-top:8px">`
+      +`<div class="acts"><button type="button" class="go" data-ack="${q.id}" data-ok="1">이해했어요</button>`
       +`<button type="button" data-ack="${q.id}" data-ok="0">아직 모르겠어요 · 클리닉에서</button></div>`
-      +`<div class="dim" data-gate="${q.id}" style="font-size:12px;margin-top:4px">${ansSeen(q.id)?'':'손풀이를 끝까지 내려 보면 버튼이 켜져요'}</div>`
+      
       +`</div></div>`).join('')
     +`</div>`;
 }
@@ -3476,8 +3475,6 @@ function ansOpenApply(host){
   });
 }
 function ansGate(qid){
-  const b=document.querySelector(`[data-ack="${qid}"][data-ok="1"]`); if(b) b.disabled=!ansSeen(qid);
-  const g=document.querySelector(`[data-gate="${qid}"]`); if(g) g.textContent=ansSeen(qid)?'':'손풀이를 끝까지 내려 보면 버튼이 켜져요';
   const bd=document.querySelector(`[data-badge="${qid}"]`); if(bd&&ansSeen(qid)){ bd.textContent='봤음'; bd.classList.add('ok'); }
 }
 function ansMark(qid){
