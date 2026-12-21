@@ -174,6 +174,9 @@ const WHY=o=>{const c=CH(),x=o.선택;
  if(x)return c&&c.includes(x)?`선택과목 ${x}에 맞춰 골랐어요`:`${D.학교}고 내신 과목이라 골랐어요`;
  return ''};
 const G3SPAN={용인:true};   /* 1215 유강: 용인고 고3은 미적분Ⅱ를 1학기+2학기에 걸쳐 배움 */
+/* 1221 유강: 클리닉 DB 반·학년을 새 시즌으로 바꿈(고2→고3, 고1→고2, 예비고1→고1). 이 페이지는 '전환 전 학년' 기준 안내라 안에서만 옛 반·학년으로 되돌려 쓰고, 화면엔 새 반을 보여 준다 */
+const N2O={고3A:'고2A',고3B:'고2B',고3K:'고2K',고3M:'고2M',고3Z:'고2Z',고2A:'고1A',고2S:'고1S',고2T:'고1T',고2B:'고1B',고2Q:'고1Q',고2Z:'고1Z'};
+function norm1221(){if(!D||D.반표시)return;D.반표시=D.반;D.반=N2O[D.반]||D.반;const g=parseInt(String(D.학년||'').slice(1));if(g>=2)D.학년='고'+(g-1)}
 let D=null,SEL=new Set(),V=null;
 const RK={l4:0,k2:1,l1:0,l5:0,k3:1,r1:1,l3:2};
 const order=()=>[...D.과목].sort((a,b)=>(RK[a.key]??5)-(RK[b.key]??5));
@@ -187,7 +190,7 @@ async function load(){
   const r=S?await cb.rpc('special_open',{tok:S}):await sb.rpc('special_apply_open',{tok:TOK});
   if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 열어 주세요.');
   if(!r.data)return msg('안내 대상이 아니에요','링크가 맞는지 확인해 주시거나 카카오톡 채널로 문의해 주세요.');
-  D=r.data;SEL=new Set(D.내신청?.과목||[]);V=variant();render()}
+  D=r.data;if(S)norm1221();SEL=new Set(D.내신청?.과목||[]);V=variant();render()}
 const isT=()=>D.반==='고1T', myBan=()=>D.반.slice(-1);
 
 /* 학년·학교에 따라 바뀌는 내용 */
@@ -263,7 +266,7 @@ function heroHTML(){const sp=order().map(o=>o.이름).join(' · ');
   <h1>${V.h1}</h1>
   <p style="margin:12px 0 0;color:rgba(255,255,255,.7);font-size:14px">${E(D.이름)} 학생의 학교·선택과목에 맞춰 만든 안내예요</p>
   <div class="sems">${V.sems.map(x=>`<div><span>${E(x[0])}</span><b>${E(x[1])}</b></div>`).join('')}</div>
-  <div class="who"><div><span>학생</span>${E(D.이름)} · ${E(D.반)}</div><div><span>정규 수업</span>${E(V.reg)}</div>${sp?`<div><span>선택 특강</span>${E(sp)}</div>`:''}</div>
+  <div class="who"><div><span>학생</span>${E(D.이름)} · ${E(D.반표시||D.반)}</div><div><span>정규 수업</span>${E(V.reg)}</div>${sp?`<div><span>선택 특강</span>${E(sp)}</div>`:''}</div>
   <div class="cta2"><a class="btn" href="#plan">수업 계획 보기</a>${sp?'<a class="btn a" href="#apply">특강 신청하기</a>':''}</div></div></div>`}
 
 function planHTML(){const T=isT(),b=myBan();
