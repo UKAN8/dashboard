@@ -1394,15 +1394,20 @@ var WR = (function () {
   var DAY = 86400;
   var BASE = { src: ['써킷', '개별과제', '기말 모의'], kinds: ['3', '4', '5', 'gw', 'gg'], stages: ['미처리', '또 틀림'], period: '14', units: [], types: [],
     levels: ['하', '중', '중상', '상'], ans: false, sim: false, order: 'easy', dens: 2, hands: true, cap: 20 };
+  /* (1222 유강 "프리셋 수정할거 보이네") 기말이 끝나 기말 프리셋을 뺐다 — 모의: true 는 이번 시즌(SEASON 뒤)에 본 기말 모의 오답이 있을 때만 뜬다.
+   *  '기말 직전 총정리' → '단원 총정리'(시험과 무관하게 상시). 시즌이 바뀌면 SEASON 만 옮긴다(포털 SEASON_START 와 같은 날). */
+  var SEASON = '2026-12-21';
   var PRESETS = [
-    { 이름: '이번 주 털기', 설명: '최근 7일 ③④⑤ · 기말 모의 오답', f: { period: '7', cap: 20 } },
-    { 이름: '기말 모의 오답만', 설명: '기말 모의테스트에서 틀린·찍은 문항', f: { src: ['기말 모의'], period: 'all', cap: 20 } },
-    { 이름: '기말 직전 총정리', 설명: '이번 학기 ③④⑤ · 단원순', f: { period: 'all', order: 'unit', cap: 40 } },
+    { 이름: '이번 주 털기', 설명: '최근 7일 ③④⑤', f: { period: '7', cap: 20 } },
+    { 이름: '기말 모의 오답만', 모의: true, 설명: '기말 모의테스트에서 틀린·찍은 문항', f: { src: ['기말 모의'], period: 'all', cap: 20 } },
+    { 이름: '단원 총정리', 설명: '지금까지 ③④⑤ · 단원순', f: { period: 'all', order: 'unit', cap: 40 } },
     { 이름: '또 틀린 것만', 설명: '다시 풀었는데 또 틀린 문항', f: { period: 'all', kinds: ['2', '3', '4', '5', 'easy', 'gw', 'gg'], stages: ['또 틀림'], cap: 30 } },
     { 이름: '모르는 것 집중', 설명: '④⑤ + 조교쌤 손풀이', f: { period: 'all', kinds: ['4', '5'], stages: ['미처리', '또 틀림', '1회 회복'], hands: true, cap: 20 } },
     { 이름: '실수 잡기', 설명: '② 고쳐서 + 쉬운데 틀림', f: { period: '14', kinds: ['2', 'easy'], order: 'mix', cap: 20 } },
     { 이름: '가볍게 10문제', 설명: '중요한 것부터 10개', f: { period: '14', cap: 10 } }
   ];
+  function presetsFor(L) { var on = L.some(function (x) { return x.mk && x.d >= SEASON; }); return PRESETS.filter(function (p) { return !p.모의 || on; }); }
+  function hasMock(L) { return L.some(function (x) { return x.mk; }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function withBase(f) { var o = clone(BASE); for (var k in (f || {})) o[k] = clone(f[k]); return o; }
 
@@ -1634,16 +1639,16 @@ var WR = (function () {
       match(L, withMerge(f, { types: [] })).forEach(function (x) { var k = x.u || x.k; if (k) { types[k] = types[k] || { n: 0, name: k }; types[k].n++; } });
       var unitKeys = Object.keys(units).sort();
       var mine = (S.P.프리셋 || []);
-      var pres = '<div class="wr-pre">' + PRESETS.map(function (p) { return '<button type="button" data-pre="' + E(p.이름) + '" class="' + (S.preset === p.이름 ? 'on' : '') + '"><b>' + E(p.이름) + '</b><small>' + E(p.설명) + '</small></button>'; }).join('')
+      var pres = '<div class="wr-pre">' + presetsFor(L).map(function (p) { return '<button type="button" data-pre="' + E(p.이름) + '" class="' + (S.preset === p.이름 ? 'on' : '') + '"><b>' + E(p.이름) + '</b><small>' + E(p.설명) + '</small></button>'; }).join('')
         + mine.map(function (p) { return '<button type="button" data-mypre="' + E(p.이름) + '" class="mine ' + (S.preset === p.이름 ? 'on' : '') + '"><b>' + E(p.이름) + '</b><small>내 프리셋 · 길게 누르면 지우기</small></button>'; }).join('') + '</div>';
       var kc = {}; Object.keys(KIND).forEach(function (k) { kc[k] = match(L, withMerge(f, { kinds: [k] })).length; });
       var sc = {}; STAGES.forEach(function (s) { sc[s] = match(L, withMerge(f, { stages: [s] })).length; });
       var srcCnt = {}; ['써킷', '개별과제', '기말 모의'].forEach(function (s) { srcCnt[s] = match(L, withMerge(f, { src: [s] })).length; });
       var detail = '<button type="button" class="wr-fold" data-fold="1"><span>직접 고르기</span><span>' + (S.foldOpen ? '접기 ⌃' : '펼치기 ⌄') + '</span></button><div class="wr-fb' + (S.foldOpen ? ' open' : '') + '">'
-        + '<div class="wr-h">오답 종류</div>' + chips('kinds', ['2', '3', '4', '5', 'easy', 'gw', 'gg'], KIND, true, kc)
+        + '<div class="wr-h">오답 종류</div>' + chips('kinds', ['2', '3', '4', '5', 'easy'].concat(hasMock(L) ? ['gw', 'gg'] : []), KIND, true, kc)
         + '<div class="wr-h">처리 상태</div>' + chips('stages', STAGES, null, true, sc)
-        + '<div class="wr-h">기간</div>' + chips('period', ['7', '14', '30', 'all'], { 7: '최근 1주', 14: '최근 2주', 30: '최근 한 달', all: '이번 학기 전체' }, false)
-        + '<div class="wr-h">출처</div>' + chips('src', ['써킷', '개별과제', '기말 모의'], { 써킷: '써킷 공통과제', 개별과제: '개별과제', '기말 모의': '기말 모의테스트' }, true, srcCnt)
+        + '<div class="wr-h">기간</div>' + chips('period', ['7', '14', '30', 'all'], { 7: '최근 1주', 14: '최근 2주', 30: '최근 한 달', all: '전체' }, false)
+        + '<div class="wr-h">출처</div>' + chips('src', ['써킷', '개별과제'].concat(hasMock(L) ? ['기말 모의'] : []), { 써킷: '써킷 공통과제', 개별과제: '개별과제', '기말 모의': '기말 모의테스트' }, true, srcCnt)
         + (unitKeys.length > 1 ? '<div class="wr-h">단원 <small style="font-weight:400;color:var(--wr-dim)">안 고르면 전부</small></div>' + chips('units', unitKeys, unitLabels(unitKeys), true, units) : '')
         + (Object.keys(types).length ? '<div class="wr-h">유형 <small style="font-weight:400;color:var(--wr-dim)">안 고르면 전부</small></div><div class="wr-chips">' + Object.keys(types).sort(function (a, b) { return types[b].n - types[a].n; }).slice(0, 40).map(function (k) { return '<button type="button" data-k="types" data-v="' + E(k) + '" data-m="1" class="' + (f.types.indexOf(k) >= 0 ? 'on' : '') + '">' + E(types[k].name) + '<small>' + types[k].n + '</small></button>'; }).join('') + '</div>' : '')
         + '<div class="wr-h">난이도</div>' + chips('levels', ['하', '중', '중상', '상'], null, true)
@@ -1670,9 +1675,9 @@ var WR = (function () {
     function draw() {
       if (!S.P) return;
       var sm = summary(S.L);
-      var head = (opt.title !== false ? '<h2>리플레이 트레이닝<small>틀렸던 과제·기말 모의 문항을 원하는 만큼 다시</small></h2>' : '')
+      var head = (opt.title !== false ? '<h2>리플레이 트레이닝<small>틀렸던 ' + (hasMock(S.L) ? '과제·기말 모의' : '과제') + ' 문항을 원하는 만큼 다시</small></h2>' : '')
         + '<div class="wr-card"><div class="wr-sum"><span class="r"><b>' + sm.남은 + '</b>남은 오답</span><span><b>' + sm.또 + '</b>또 틀림</span><span><b>' + sm.회복 + '</b>1회 회복</span><span class="g"><b>' + sm.졸업 + '</b>졸업</span></div>'
-        + '<div class="wr-msg" style="font-size:12px">써킷·개별과제에서 ②~⑤로 체크한 문항과 기말 모의테스트에서 틀리거나 찍어서 맞힌 문항이 저절로 모여요. 원래 문제를 그대로 다시 풀고, 한 번에 맞음이 3일 넘게 떨어져 두 번 나오면 졸업이에요.</div>'
+        + '<div class="wr-msg" style="font-size:12px">써킷·개별과제에서 ②~⑤로 체크한 문항' + (hasMock(S.L) ? '과 기말 모의테스트에서 틀리거나 찍어서 맞힌 문항' : '') + '이 저절로 모여요. 원래 문제를 그대로 다시 풀고, 한 번에 맞음이 3일 넘게 떨어져 두 번 나오면 졸업이에요.</div>'
         + '<button type="button" class="wr-btn" data-openmk="1" style="margin-top:10px">' + (S.open ? '만들기 닫기' : '＋ 새로 만들기') + '</button></div>';
       host.innerHTML = head + (S.open ? makerHTML() : '') + jobsHTML();
       wire();
