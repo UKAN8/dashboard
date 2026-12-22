@@ -789,7 +789,7 @@ const MENU = [
     ['portal', '포털', N(id => viewPortal(id))],
     ['staff', '조교 관리', N(id => viewStaff(id))],
     ['survey', '설문', N(id => viewSurvey(id))],
-    ['ct', '커스텀 트레이닝', N(id => viewCt(id))],
+    ['ct', '퍼스널 트레이닝', N(id => viewCt(id))],
     ['lt', '레벨테스트', PAGE('/dashboard/lt/admin/')],
     ['winter', '윈터특강', PAGE('/dashboard/winter/')]] },   // (1210 유강) 윈터특강 커리·매출 — 회차·인원·유강 몫 계산(admin_plan, schema_v120)
 ];
@@ -2794,13 +2794,13 @@ function svPaint(h) {
 }
 
 /* ═══ src/60_ct.js ═══ */
-/* ── ⚙ 관리 › 커스텀 트레이닝 ── (P17 1119, 옛 콘솔 '커스텀 트레이닝' 이식)
+/* ── ⚙ 관리 › 퍼스널 트레이닝 ── (P17 1119, 옛 콘솔 '퍼스널 트레이닝' 이식)
    반 · 학생 고르고 → 구성(유형·난이도·문항 수) → [만들기] = job_queue(종류=커스텀트레이닝) 요청. 서버(pt.yml)가 3~5분에 문제·해설 PDF.
    구성 채우기: [추천 채우기] = 지난 90일 PT 결과의 유형 그레이드(G1~G4)+출제 횟수로 약한 순 · [직접 고르기] = 단원별 유형 팝업.
    카탈로그 = /dashboard/ct/types.json (ct_build.py --catalog → build_app --deploy 가 올림). 학생 페이지 [커스텀 만들기] = #cs-ct/<학생ID>. */
 const CT_LV = ['하', '중', '중상', '상', '최상'];
 const CT_GW = { G1: 4, G2: 3, G3: 2, G4: 0.5 }, CT_GLV = { G1: '하', G2: '중', G3: '중상', G4: '상' }, CT_GNM = { G1: '개념붕괴', G2: '불안정', G3: '적용부족', G4: '숙달' };
-const CT = { ban: '', sid: '', sel: [], cat: null, idx: {}, label: '커스텀 트레이닝', want: '', pdf: {}, timer: null };
+const CT = { ban: '', sid: '', sel: [], cat: null, idx: {}, label: '퍼스널 트레이닝', want: '', pdf: {}, timer: null };
 const ctCourse = ban => String(ban || '').startsWith('고2') ? '미적분1' : '공통수학2';
 const ctMin = lv => ((CT.cat && CT.cat.분) || { 하: 1, 중: 2, 중상: 3, 상: 5, 최상: 7 })[lv] || 2;
 const ctK = (key, c) => key + '@' + (c || ctCourse(CT.ban));
@@ -2840,7 +2840,7 @@ async function viewCt(id) {
   if (!roster.some(s => s.학생ID === CT.sid)) CT.sid = '';
   const c = ctCourse(CT.ban);
   if (CT.sel.some(s => s.과목 !== c)) { CT.sel = CT.sel.filter(s => s.과목 === c); toast('과목이 달라 고른 유형을 비웠어요'); }
-  let h = head('커스텀 트레이닝', '학생 한 명 몫 문제·해설 PDF — 요청하면 서버가 3~5분에 만들어요 (PT 와 같은 줄)');
+  let h = head('퍼스널 트레이닝', '학생 한 명 몫 문제·해설 PDF — 요청하면 서버가 3~5분에 만들어요 (PT 와 같은 줄)');
   if (!ok) h += '<div class="u-card u-err">유형 목록(ct/types.json)을 못 읽었어요 — build_app.py --deploy 로 올려야 해요</div>';
   h += `<div class="pick"><div class="row">${bans.map(b => `<button class="u-btn sm${b === CT.ban ? ' pri' : ' ghost'}" data-ctb="${E(b)}">${E(b)}</button>`).join('')}<span class="u-muted" style="margin-left:6px">${E(c)}</span></div>`
     + `<div class="row">${roster.map(s => `<button class="u-btn sm${s.학생ID === CT.sid ? ' pri' : ' ghost'}" data-cts="${E(s.학생ID)}">${E(s.이름)}</button>`).join('')}</div></div>`;
@@ -2933,7 +2933,7 @@ async function ctSubmit() {
   const go = async () => {
     $('ctgo').disabled = true;
     const { error } = await sb.from('job_queue').insert({ 종류: '커스텀트레이닝', 상태: '요청', 요청자: '콘솔커스텀',
-      파라미터: { 학생: name, 학생ID: sid, 반: CT.ban, 과목: c, 날짜: today(), 라벨: (CT.label || '커스텀 트레이닝').trim(), 유형 } });
+      파라미터: { 학생: name, 학생ID: sid, 반: CT.ban, 과목: c, 날짜: today(), 라벨: (CT.label || '퍼스널 트레이닝').trim(), 유형 } });
     $('ctgo').disabled = false;
     if (error) return toast('요청 실패: ' + error.message);
     toast(`${name} 요청 — 3~5분 · 구성은 남겨 뒀어요(학생만 바꿔 다시 누르면 같은 구성)`); ctJobs(RENDER_ID);
@@ -3027,7 +3027,7 @@ function toast(t){U.toast(t);}
  * 각 손잡이(루프·추가학습·오늘 물을 것)는 자기 작업만 메모리로 폴링한다 —
  * 새로고침하면 추적을 잃고, 다른 탭의 작업은 아예 안 보였다.
  * 여기는 job_queue 를 직접 읽는다: 새로고침 생존 + 전 종류 한눈에. */
-const JOBNAMES={build_sets:'루프 만들기',send_loop:'루프 보내기',set_plan:'오늘 물을 것 만들기',clinic_build:'추가학습 문제지',review_build:'리뷰테스트'/*UI는 0906 제거, 옛 job_queue 행 표시용*/,진단발송:'채점 확정 → PT 펼치기',진단알림:'진단 알림톡',기출과제:'기출 퍼스널트레이닝',커스텀트레이닝:'커스텀 트레이닝'};
+const JOBNAMES={build_sets:'루프 만들기',send_loop:'루프 보내기',set_plan:'오늘 물을 것 만들기',clinic_build:'추가학습 문제지',review_build:'리뷰테스트'/*UI는 0906 제거, 옛 job_queue 행 표시용*/,진단발송:'채점 확정 → PT 펼치기',진단알림:'진단 알림톡',기출과제:'기출 퍼스널트레이닝',커스텀트레이닝:'퍼스널 트레이닝'};
 function toggleJobs(){const p=$('jobpanel');p.classList.toggle('hidden');if(!p.classList.contains('hidden'))jobsRefresh();}
 function jobParam(j){const p=j['파라미터']||{};return [p['반'],p['학생']&&j['종류']==='커스텀트레이닝'?p['학생']:'',p['단원'],p['날짜'],p['문항수']&&(p['문항수']+'문항'),Array.isArray(p['유형'])&&('유형 '+p['유형'].length+'개')].filter(Boolean).join(' · ');}
 const isPT=k=>k==='기출과제'||k==='커스텀트레이닝';   /* (0924) 둘 다 pt.yml 이 한 줄로 집는다 */
@@ -3522,6 +3522,15 @@ async function nextClinic(cls){
   }
   return null;
 }
+/* (1222 유강 "고1A 직전 과제가 이상하게 잡힘") 12/21 학년 전환으로 반 이름이 다시 쓰였다 — 새 고1A = 예비고1A 인데
+   '고1A' 로만 찾으니 옛 고1A(지금 고2A) 12/11 기록이 지난 과제로 떴다. 전환일부터는 전환 뒤 기록만 보고,
+   이어지는 반(이전반)은 옛 이름 기록까지 같이 본다. 다음 학년 전환 때 여기를 고친다(_portal/season.json 과 같은 뜻). */
+const SEASON_FROM='2026-12-21', SEASON_PREV={'고1A':'예비고1A'};
+function banHist(q,cls,day){
+  if(day<SEASON_FROM)return q.eq('반',cls);
+  const p=SEASON_PREV[cls];
+  return p?q.or(`반.eq.${p},and(반.eq.${cls},날짜.gte.${SEASON_FROM})`):q.eq('반',cls).gte('날짜',SEASON_FROM);
+}
 async function selectClass(cls){
   CLS=cls;
   // 주소에 반을 싣는다(#cs-console/고1A) — 새로고침·뒤로가기가 같은 반을 연다. replaceState 라 라우터는 안 돈다
@@ -3538,8 +3547,8 @@ async function selectClass(cls){
     sb.from('daily_log').select('*').eq('반',cls).eq('날짜',today),
     sb.from('class_sessions').select('*').eq('반',cls).eq('날짜',today),
     sb.from('class_log').select('*').eq('반',cls).eq('날짜',today),
-    sb.from('class_log').select('날짜,진도원문,이번과제,테스트유형').eq('반',cls).lt('날짜',today).order('날짜',{ascending:false}).limit(1),
-    sb.from('daily_log').select('학생ID,날짜,점수,특이사항,이번과제,테스트유형').eq('반',cls).gte('날짜',since).lt('날짜',today).order('날짜',{ascending:false}),
+    banHist(sb.from('class_log').select('날짜,진도원문,이번과제,테스트유형'),cls,today).lt('날짜',today).order('날짜',{ascending:false}).limit(1),
+    banHist(sb.from('daily_log').select('학생ID,날짜,점수,특이사항,이번과제,테스트유형'),cls,today).gte('날짜',since).lt('날짜',today).order('날짜',{ascending:false}),
   ]);
   /* ⛔ 0813 사고의 급소였던 자리다. 예전엔 여기서 error 를 통째로 버리고 data(null)만 꺼내
      빈 화면을 그렸다 — 세션 만료·RLS 거부·네트워크 어느 쪽이든 "데이터가 사라진" 얼굴이 된다.
@@ -5600,7 +5609,7 @@ async function ctSubmit(){
      &&!confirm(name+' 에게 같은 구성이 이미 만들어지는 중이다. 한 부 더 만들까?'))return;
   $('ct_go').disabled=true;
   const {error}=await sb.from('job_queue').insert({'종류':'커스텀트레이닝','상태':'요청','요청자':'콘솔커스텀',
-    '파라미터':{'학생':name,'학생ID':sid,'반':cls,'과목':c,'날짜':todayStr(),'라벨':($('ct_label').value||'커스텀 트레이닝').trim(),'유형':유형}});
+    '파라미터':{'학생':name,'학생ID':sid,'반':cls,'과목':c,'날짜':todayStr(),'라벨':($('ct_label').value||'퍼스널 트레이닝').trim(),'유형':유형}});
   $('ct_go').disabled=false;
   if(error){out.innerHTML='<span class="warn">요청 실패: '+esc(error.message)+'</span>';toast('실패');return;}
   out.innerHTML='<b>'+esc(name)+'</b> 요청 넣음 — 서버가 집으면 3~5분. 입력은 남겨 뒀다: 학생만 바꿔 다시 누르면 같은 구성으로 나간다.';
@@ -5685,6 +5694,7 @@ function hwClsChanged(){
      진도 "CORE TRAINING_공통수학2 09 유리함수 DAY3"
      과제 "[포털] 코어 루프 X\n[프린트] 써킷 트레이닝 X\n[프린트] 커스텀 트레이닝"
    고1T(1108 규칙): 토요일은 루프만, 일요일에 토·일 두 DAY 를 묶어 써킷을 낸다. */
+/* (1222 유강 "앞으로 모두 퍼스널로 통일") 개별과제 표시 이름 = 전 반 '퍼스널 트레이닝'. 잡 종류 키 '커스텀트레이닝'(붙여 쓴 것)은 서버가 읽는 값이라 그대로 둔다. */
 let PLANFILL=null;
 /* (1119 P16 0단계) 모의 날이면 진도 = 실제로 연 모의(mock_exam)의 회차·시험지. 진도계획(hw_assign)에는 모의가 없어서
    직전 수업 값이 넘어오거나 옛 계획(상현고)이 남았다 — 11/18 고1A '1회 초당고'·고1S '2회 상현고'(실제 둘 다 신갈고 2회).
@@ -5733,7 +5743,7 @@ async function planFill(cls,today){
     const nm=x=>String(x.단원명).replace(/\s+\(/g,'(')+' '+x.DAY;
     if(isT&&dow===6)return {진도,과제:'[포털] 코어 루프 '+nm(last)};
     const t=items.map(nm).join(' & ');
-    return {진도,과제:'[포털] 코어 루프 '+t+'\n[프린트] 써킷 트레이닝 '+t+'\n[프린트] 커스텀 트레이닝'};
+    return {진도,과제:'[포털] 코어 루프 '+t+'\n[프린트] 써킷 트레이닝 '+t+'\n[프린트] 퍼스널 트레이닝'};
   }catch(e){return null;}
 }
 async function hwDueFill(){
@@ -5920,7 +5930,7 @@ async function hwItems(){
 }
 
 /* ── 뷰 전환 ── */
-const VIEWS={console:'수업',clinic:'추가학습 지정',load:'성적 적재',staff:'조교 관리',ct:'커스텀 트레이닝',hw:'써킷 과제'};
+const VIEWS={console:'수업',clinic:'추가학습 지정',load:'성적 적재',staff:'조교 관리',ct:'퍼스널 트레이닝',hw:'써킷 과제'};
 function showView(v){
   Object.keys(VIEWS).forEach(k=>{
     $('view-'+k).classList.toggle('hidden',k!==v);
