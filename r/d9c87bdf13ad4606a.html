@@ -1,0 +1,195 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>12/22(화) 수업 리포트 · 수학은유강</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="수학은유강">
+<meta property="og:title" content="12/22(화) 수업 리포트">
+<meta property="og:description" content="눌러서 자세히 보기">
+<meta property="og:image" content="https://ukan.kr/dashboard/r/d9c87bdf13ad4606a.jpg?v=d8f2beb753d9"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">
+<meta property="og:url" content="https://ukan.kr/dashboard/r/d9c87bdf13ad4606a.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>:root{--bg:#0c0b10;--bg2:#141218;--ink:#f4efe9;--sub:#9c97a3;--dim:#6d6873;--line:rgba(244,239,233,.10);--fill:rgba(244,239,233,.04);
+--good:#9fe3c0;--mid:#f6d7a7;--bad:#ff5f7e;--rose:#f5a0a0;--f:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px;
+background-image:radial-gradient(600px 360px at 110% -5%,rgba(245,160,160,.14),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 420px);background-repeat:no-repeat}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:28px;padding-top:20px}
+#app{display:flex;flex-direction:column;gap:28px}
+.strip{height:5px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));background:linear-gradient(90deg,var(--rose),rgba(245,160,160,.12))}
+.hd{display:flex;flex-direction:column;gap:6px}
+.hd .row1{display:flex;align-items:baseline;gap:12px;font-weight:900;font-size:40px;letter-spacing:-1px;line-height:1.1}
+.hd .w{font-size:18px;font-weight:700;color:var(--sub);letter-spacing:0;margin-left:2px}
+.hd .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);align-self:center}
+.hd .who{font-size:15px;color:var(--sub);font-weight:500}.hd .who b{color:var(--ink);font-weight:700;margin-right:6px}
+.hd .why{font-size:14px;color:var(--sub)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi>div{display:grid;grid-template-rows:auto 64px 20px auto;row-gap:8px;justify-items:center;text-align:center;padding:18px 6px;min-width:0}
+.kpi>div+div{border-left:1px solid var(--line)}
+.kpi .l{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:2px}
+.kpi .v{align-self:end;font-size:56px;font-weight:900;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.kpi.n3 .v{font-size:42px}
+.kpi .v small{font-size:18px;font-weight:700;letter-spacing:0;margin-left:3px;opacity:.75}
+.kpi.n3 .v small{font-size:14px}
+.kpi .v.badge{align-self:end;height:31px;margin-bottom:5px;display:flex;align-items:center;font-size:17px;font-weight:800;letter-spacing:.5px;color:#ead2cf;border:1px solid rgba(234,210,207,.3);background:rgba(234,210,207,.07);border-radius:999px;padding:0 14px;white-space:nowrap}
+.kpi:not(.n3) .v.badge{height:41px;margin-bottom:7px;font-size:21px;padding:0 18px}
+.kpi .tm.soft{color:var(--sub);opacity:1}
+.kpi .avg{font-size:12px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
+.kpi .nt{align-self:center;font-size:12px;font-weight:700;color:var(--sub)}
+.brk em.nc{font-style:normal;font-size:11px;font-weight:700;color:var(--mid);margin-top:2px}
+.hd .dday{margin-left:10px;padding:2px 8px;border-radius:999px;background:rgba(245,160,160,.14);color:var(--rose);font-weight:700;font-size:13px}
+.kv .due{font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
+.fold .flg{font-size:12px;color:var(--sub);padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.kpi .tm{align-self:center;font-size:14px;font-weight:700;color:var(--rose);opacity:.85}
+.bar{align-self:center;width:64%;height:6px;border-radius:4px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.exwhy{font-size:14px;color:var(--sub);margin-top:-18px;text-align:right}
+.optr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.optr span{color:var(--sub);font-weight:700;flex:1 1 auto}.optr b{font-weight:800}.optr i{font-style:normal;color:var(--sub);font-weight:700;font-size:13px}
+.optr em.tg{font-style:normal;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:#fde8e8;color:#c0392b}
+.optr em.tg.ok{background:#e6f6ec;color:#1e8449}
+.optn{font-size:12.5px;color:var(--sub);margin-top:6px}
+section{display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:13px;font-weight:700;color:var(--rose);letter-spacing:3px}
+h2 span{color:var(--dim);letter-spacing:0;font-weight:500;margin-left:6px}
+.list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:12px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:6px;text-align:center;padding:1px 0}
+.item .t{font-weight:700}
+.mk{display:flex;gap:4px}
+.m{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900}
+.m.o{color:var(--good);background:rgba(159,227,192,.12);border:1.5px solid rgba(159,227,192,.5)}
+.m.x{color:var(--bad);background:rgba(255,95,126,.12);border:1.5px solid rgba(255,95,126,.5)}
+.m.a{color:var(--mid);background:rgba(246,215,167,.12);border:1.5px solid rgba(246,215,167,.5)}
+.legend{font-size:12px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:14px;font-weight:700;color:var(--rose);background:rgba(245,160,160,.10);border:1px solid rgba(245,160,160,.35);border-radius:999px;padding:5px 12px}
+.more{font-size:13px;color:var(--dim)}
+.xrows{background:var(--fill);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.xr{padding:13px 16px}.xr+.xr{border-top:1px solid var(--line)}
+.xl{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.2px}
+.xm{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:3px}
+.xm b{font-size:16px;font-weight:700}
+.xw{font-size:15px;font-weight:700;white-space:nowrap}.xw.ok{color:var(--good)}.xw.wait{color:var(--mid)}.xw.sub{color:var(--sub)}
+.xn{font-size:13.5px;color:var(--sub);margin-top:3px}
+.live{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:1px;color:#0c0b10;background:var(--good);vertical-align:3px}
+.cmt{background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:500;line-height:1.7}
+.kv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;border-top:1px solid var(--line);padding-top:12px;margin:0}
+.kv dt{font-size:13px;color:var(--sub);font-weight:700;padding-top:2px}
+.kv dd{margin:0 0 12px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.kv dd ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.loop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.loop .p{font-weight:500;font-variant-numeric:tabular-nums}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.st.no{color:var(--bad);background:rgba(255,95,126,.12)}.st.ok{color:var(--good);background:rgba(159,227,192,.12)}.st.pre{color:var(--sub)}
+.brk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.brk.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.brk.c1{grid-template-columns:1fr}
+.brk>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.brk>div+div{border-left:1px solid var(--line)}
+.brk span{font-size:13px;color:var(--sub);font-weight:700}
+.brk b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.brk small{font-size:13px;color:var(--sub);font-weight:700;margin-left:4px}.brk small i{font-style:normal;margin:0 4px 0 0;opacity:.7}
+.brk .sum{grid-column:1/-1;border-left:0!important;flex-direction:row;justify-content:space-between;padding:12px 2px}
+.brk .sum b{display:flex;align-items:baseline;gap:18px}.brk .sum .cnt{color:var(--ink);font-size:18px}.brk .sum .pc{font-size:22px}
+.charts{display:grid;grid-template-columns:1fr;gap:14px}
+.ch{background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px}
+.chl{font-size:14px;font-weight:700}.chl span{font-size:12px;color:var(--dim);font-weight:500;margin-left:6px}
+.ch svg{width:100%;height:auto;display:block;margin-top:6px}
+.ch .base{stroke:var(--line);stroke-width:1}
+.ch .avb{fill:var(--sub);opacity:.45}
+.ch .ca{fill:var(--dim);font-size:10.5px;font-family:var(--f);font-variant-numeric:tabular-nums}
+.ch .cv{fill:var(--ink);font-size:13px;font-weight:700;font-family:var(--f)}
+.ch .cd{fill:var(--dim);font-size:12px;font-family:var(--f)}.ch .cd.now{fill:var(--ink);font-weight:700}
+.attrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:8px 4px;padding:12px 0 8px}
+.ad{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ad i{width:16px;height:16px;border-radius:50%;display:block}
+.ad span{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}.ad span.now{color:var(--ink);font-weight:700}
+.fold{background:var(--fill);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fold>button{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:14px 16px}
+.fold>button:focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+.fold .s1{font-weight:700}.fold .s2{font-size:13px;color:var(--sub)}
+.fold .arr{color:var(--sub);transition:transform .2s}.fold.open .arr{transform:rotate(180deg)}
+.fold .body{display:none;padding:0 16px 14px}.fold.open .body{display:block}
+.unit{font-size:13px;font-weight:700;color:var(--rose);margin:14px 0 4px}
+.cn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.cn .n{font-weight:500}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.p-grad{color:var(--bg);background:var(--good)}.p-pass{color:var(--good);border:1px solid rgba(159,227,192,.4)}
+.p-re{color:var(--bad);border:1px solid rgba(255,95,126,.45);background:rgba(255,95,126,.08)}.p-pre{color:var(--sub);border:1px solid var(--line)}
+.later{font-size:13px;color:var(--dim);padding-top:10px}
+.foot{font-size:12px;color:var(--dim);text-align:center;border-top:1px solid var(--line);padding-top:16px}
+.msg{padding:40px 0;color:var(--sub);text-align:center}
+@media (prefers-reduced-motion:reduce){.fold .arr{transition:none}}
+[hidden]{display:none!important}@font-face{font-family:'PaperlogyLogo';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:block}.foot .logo{font-family:'PaperlogyLogo',sans-serif;font-weight:600}</style></head><body><div class="strip"></div>
+<div class="wrap"><div id="app"><div class="msg">불러오는 중…</div></div>
+<div class="foot"><span class="logo">수학은유강</span> · 필탑학원 &nbsp;·&nbsp; 문의는 팀톡으로 남겨 주세요</div></div>
+<script type="application/json" id="p">{"iv": "hZwSrRlKTeyaHJ9P", "ct": "0iqwaC2-kKCNutm5jXL-LrD6CXD_CN9Rn2XA-CnbDO3aCMCSGBeI56zkn0i9uBomn-WNtRIceSzmi7kQFJtFycEMfj2T0S-44S-GScjro6BHscUriyhWrMzC0iuzSJ1Tz4OG9NGQisDy9aGVMPOAgxh4XwSZ1ZFcj3t3xb7J42jlKSGnK8rqxgkpCrwRuXNhHedgFdBgARDspvdg0zWMB_ijhsnWDMv-wZdBYjFSo1d1_-sAbWroLuM2MBxuUORaKT8meadgkapCSGdXPpz7e4yurN3UGOmY--UiRfO9hEZjsaO08kjAEeC4IN3l9D-vK_3X4fYikBA2cemC0uTNUZvgcU7eJJqHUUjpvQ0bPW8ngKvKS6w0zlrOB2Z1GCrFMGfuGerv31gsQtyb52GMToDzw7RrC1k4ftT1Sy7cIZZevT_og-TBk2adDbaJg_rsrqiczL5-7ByTVF3Aln1TiosV_kkgwa2955krGpHb1Bf1OnrB5vh-XpqbZQez9VpKjdgN49XcYNaKhd1OicUB6MDTJqjzrvKis2lNcIvzTIOe097PUwcDx9sUHgP5msYnVr46IZR1zL3v2vK0Czt8usjvUnhRVju9-dYXvki0QgMQTHhqQ0pbtxHavVvRuxzJUU6o0o1lQ9JlJFztfgwdD7C7xO8lv7tms__2vCoc7GHsd1z9-nEoBZpyqqlmMvpelZ9eFJ15qpXlzLm8gNYoln1-10WbVSTe-9gBZPxPd9ueq86ZfSlTXpdk3WNfoqI7UizGJQfUmzi0sV583vAVRenzhiSZTDSQIRdTcBuTEQnH800MqAqZ98xmpZBEa9D4vQNoSXYAshQpBOFrOTuUitEnFg32E-9v_cuy5sDclzrCST-p6i2ycGzOXmiAgDmn383arKiomAUUX6EH14aFsVBCZpLJmPnB5_D4SK4kPyVtJr28lLF2R7_TyftxVCnF3Rki7or7bYSf1Fikae3omquQe79yigf3jy_kBAM15zcQpLRZ4GjU0n0BOLdmCKwlsHxERMS4OyMEhZmtnJSQ8wb-e8fHqHGXnkdrK9dyiR5SoEeq7nWOO5rLuM9DsXVbinwVWzDElhkxfso2ykY5aSYrWUpJPJZdTYDr1-C3D1f6uPM1RIiw7o43rMnfzm8wjp_7KDNzpCG_BRRDytiMNeLxkve2ZKx8EX8I8oGzTjovxjWnQCmMKaZgOVqT-xLP9xMy7yVlUfD93BV8NJypCPkHqrjj96q-x3lrIyiER2iKUC5BTPYQO03wKqkHNSxICyUVRLcb8MK37aOQvUkD51iHAt4xBN0Nv9LhUV062q_j3TeQu_xKcJOcC3JI9BlOlGsg31BOEl5OZqvVkxI0RmmWcbqpIA4cik2aOl1NQqmd94mvUgHs7r9xTWmG4OLp8d6VmBPrqSnty7g_CVLg2vIjfRTJcVhXwHB5uTeljLrmv4JDx5odKZxzJ9OMduE-XEZHb0f003hX95yURKwdHO6lDMJxrbI5d1vZz3JXJAbzo83hq6r4dYnV-sonbBjI3AOTbghJ6wHzIZYBa_zP2UyceAEfNvVK5MMB1izV-O2e34tVfkRTcRoCN-l6jzVvV326JbTVkM7P5hfvDRxpfKwka-iO5mZYiySIWKu-oRI6FOcrSNuLmK1e0Q8CE8cnd_tzJQNlyf3CiNP23Y6xjGoY86X1YCXRc0WRBGDPSyUcFuyhhQOy5-jmx_TVSivpFUO2TV4NOAGYSPHuW50dKtnGlTdzzHTKJz2AX8kI-fi20cuVre8MgsM65AI3izN8KfJG-s9rzEX02iZk9IT1ce0dU_TdaftNCTqXWNG4sM5pnXxH2bHqMaNaMhQUeXTkoSBGYtt2Tayz6kePvY4_3Q-Djz4DJjgMRomAzOzf4tqPpTFcKZOTFiFnRQJU2ic2GqIv6Rx2gzTB0zYZRDZRoC4wKNLChK24KIOKBAQgRUnh8jOQhAbcFarLdBYpokGGFsPnqCqlTUNxhqlSGsTReH-ncuL6ZnJl8CgmjsUqagQT3dR7rbAtMKd_6qNvTuS1AH2F2sSKOegf3_jQiiLEPO9uYy45Ei6qPMxl3vIfVG68MyEndjQx8aJnBF-F4rHbLhXxlaWK0DoW14WgO4J_v78TWqXNuu6QTWG398VlmZLLGQ0wgrQ8y1vKHNyo1yfQYR4qxI2CnqqmaqXAFxJLrefSw3Ctt35yCquSPL8KNGFZMG7fPliqXcVB7YDrfSjwSP_QGjOcv4wRv1SJhr8jU6p8FGY47LYSMmxfJtnwDq7jEpu3LIQPRNDMiKa271W9OnmhU4M6hzUCFvEOrIvAY4DMPfepfn3DFF88bHQ2Xm6lBv4iCyeC2WeoM-yGrESZQ7FhkDby3rqji8c0lEO_GNbUB06lTXbU7Dc0DMSAthzFpvJc5ln2Oifbc40kw9_w8BE2ZQdiWfCEpgQKba80sTIh8FfAg0PqXIj-yEMam5DnZFlFnej8KdX2jpmZXtygaF1EKHTfpvvgYtMm7A3_OKGBQPS7Bsf7bg4sX-Q819Mrw53bSmULs_NzW335L4KP00rWpCtwu7V3HiHP7wx3WHbYStmUEzJ5zF8EUsPPrzIfqBlhU0PcokRvm60zTKsOkX06fdJTx3-Pje0YI3zkmRYru-4T45O-h1EB5MAzpdUWCFQ1PAfXYgbnYuejp4jhOkcBOIA96UxiEAtel6DPMK8CSNiY6iViItca330Jsdx80PEQ_CbaTZGg8qKwUz8T0Xz7NLuqm9X79h-cwMJaRokIYdw4lu3wTj1hhwKTAbSFVqsJZvSFzu3ABXu9fXxN6ojENROkqcM1TBwaBY7qFTBMQf5A3zFnW4QXXyb9YhJmYcpLIUcpaKSeknTzz0dhNEw5ZhzH_-gHzTtf6PCf4_q2tSs119b-KupuEros8XOq1ZJQzAYSESZrUNbhYDBdGeSDcLFSaqIaCEGTlc2ae-wTGYUhpBG3Tgh8R4EOsjAseTtNNBC142ER624AX6kMxmKM23Rudetu-QAiVfGpYhWIGMfFRG5MRVpRUeSe_jyN3k__2iJqALTioHsUE83owGJlrO0XBz-lNVdf_nxTfv-tJf68t0hndyXLpb3evxsQZLdw0dE6DtQCq5Qc-iYzTvhMDE6Vvb374EE9krPt4vmqxiG4V_jb36UxgKnxtYyOsr78u0qpQZA_zD8nVeD0yX4FGPtD-HCCG8DsGPKSrt7WqDIT3iv8wg55CgBydgIlfhrclSR9jXCtUqMsiHT5OatCHJla7UScDtdJu-HW13ObQlsOZxp5DyNWcHmF90mcDJR682LGGIHA2t5mTwG-bVkTEKor4aCrjD_HE0wW84E9oGpbZ_niwusXDOD4wxkZS911mumM02kB1XLFPoIptswQfeR4sNUQUuw4NVV68-o2KBsfwFvjdpczQwuxC1DJtFvWtDxtkWDyf14a2R9o-PZ6QIq5apP7b62OsXwSKV09QcdrshQOucXc90taQTRN-mmZE801lcJjDpsyQ8CqTQ68V5ku15BgmslK8e3cZlsad8a0X7CC9TW9z3QPQhJV1HNqABdPes1YorexaUXKDnWTpuWSZSNuWp81w3kZRyotsN3wyzb0Es-bwPer_m8SuD3CDF_eduDjDY2YrhFSBSDoj9yASx6lu2uA2cLFw3cp6I2lyegWLRjqhQF3lZvEcW7US3tgw8OYxLIZIV9Ah5-BU84YI23CzYTEP0G5oAo7fk_L26_kE8asDVTAE6rg0718rTxdQ49dhkkWI8XvM4Dmm7GagN7wVBPDvGUfNw9qBSefn_chi4YJfScuM1AVHKqDHKzA9fRmOMvh3e6jA1SFfeUbAJe9Qy4guxIwS1GhOfqcpI8aqk0kNUX9XlKZWnMeTX8fzy8Im_4MSQ9sN2FjUflTp4lGCNZRwj1cRCaAB56GAAuSMpfslEg4QoE9jsTl3nTOVGJKtuaD3S6cX8VSsjBj-D-Qm4ruMgHM8dvvOwLIf5GBaYRUiz1Lju2FJZUuc-OU5qczf2j2yMJiYIbuWhzEMWQZQJ02dqqWk0zaCskGfuX0WIK-CS3B8vE4PVHg1-CofLFeA1VAbEd6lJtBU9qrAKyWaoXVwctr5Nl2Lkn6ij5l9n2G-PmTk4hpCbwLT7oVLnecDGo-qjqtRfFUjyVcCPImmFMVDxoIvBkAOFU4o2yALtQTC2GzzjAMS7uI6mZZJGLCA_9tGEUtjTXKUSRTpw7_PBwA2kw9AOcwTrsWG82dTeJPbWSOnSg-lz30bq6bQlIMg-ZKnnnzTHB5KNksfP11d_mDvs7F1PRT_MJaEVLbWsp_8l-YjNFcDj9QyQ"}</script>
+<script>(function(){
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
+var box=document.getElementById('app');
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function fail(){box.innerHTML='<div class="msg">리포트를 열 수 없어요. 카톡으로 받은 링크를 그대로 눌러 주세요.</div>';}
+var k=location.hash.slice(1);
+if(!k||!window.crypto||!crypto.subtle){fail();return;}
+try{
+ var P=JSON.parse(document.getElementById('p').textContent);
+ crypto.subtle.importKey('raw',b64(k),{name:'AES-GCM'},false,['decrypt']).then(function(key){
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.iv)},key,b64(P.ct));
+ }).then(function(buf){
+  box.innerHTML=new TextDecoder().decode(buf);
+  box.addEventListener('click',function(e){var b=e.target.closest('.fbtn');if(!b)return;var f=b.parentNode;var o=f.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});
+  live(); loopLive();
+ }).catch(fail);
+}catch(e){fail();}
+/* (1112) 추가학습 칸 실시간 — report_clinic_live(v73). 실패하면 렌더 때 값 그대로 */
+function live(){
+ var sec=document.getElementById('xlive'); if(!sec||!sec.dataset.rid||!window.fetch) return;
+ fetch('https://bkgerndnwukvuuqdgnxt.supabase.co/rest/v1/rpc/report_clinic_live',{method:'POST',
+  headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},body:JSON.stringify({p_rid:sec.dataset.rid})})
+ .then(function(r){return r.ok?r.json():null;}).then(function(d){
+  if(!d) return; var rows=[]; if(d.now) rows.push(row(d.now,'이번 수업',true)); if(d.past) rows.push(row(d.past,null,false));
+  if(!rows.length) return;
+  sec.querySelector('.xrows').innerHTML=rows.join(''); sec.hidden=false;
+ }).catch(function(){});
+}
+/* (1112) 코어 루프 완성 예상 LIVE — report_loop_live(v74) */
+function loopLive(){
+ var sec=document.getElementById('loopeta'); if(!sec||!sec.dataset.rid||!window.fetch) return;
+ fetch('https://bkgerndnwukvuuqdgnxt.supabase.co/rest/v1/rpc/report_loop_live',{method:'POST',
+  headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},body:JSON.stringify({p_rid:sec.dataset.rid})})
+ .then(function(r){return r.ok?r.json():null;}).then(function(d){
+  if(!d||!d['중앙']) return;
+  var md=function(s){var t=new Date(String(s).slice(0,10)+'T00:00:00Z');return t;};
+  var fd=function(t){var y=t.getUTCFullYear(),now=new Date().getFullYear();return (y!==now?String(y).slice(2)+'년 ':'')+(t.getUTCMonth()+1)+'/'+t.getUTCDate()+'('+W[t.getUTCDay()]+')';};
+  var m=md(d['중앙']); sec.querySelector('.le-d').textContent=fd(m); sec.querySelector('.live').hidden=false;
+  var j=sec.querySelector('.le-j');
+  if(d['시험일']){var ex=md(d['시험일']),dd=Math.round((m-ex)/864e5);
+   j.textContent=dd<0?'기말('+(ex.getUTCMonth()+1)+'/'+ex.getUTCDate()+') 전 완성':'기말('+(ex.getUTCMonth()+1)+'/'+ex.getUTCDate()+')보다 '+dd+'일 늦음';
+   j.className='xw le-j '+(dd<0?'ok':'wait');}
+  var bits=[]; var rm=sec.dataset.mid, day=sec.dataset.day||'';
+  if(rm){var r0=md(rm),diff=Math.round((m-r0)/864e5),dl=day?(+day.slice(5,7))+'/'+(+day.slice(8,10)):'리포트 날';
+   bits.push(dl+' 리포트 기준 '+fd(r0)+(diff===0?' → 그대로':diff<0?' → '+(-diff)+'일 당겨짐':' → '+diff+'일 밀림'));}
+  if(d['칸']) bits.push('졸업 '+(d['졸업']||0)+'/'+d['칸']+'칸');
+  if(d['늦으면']) bits.push('늦으면 '+fd(md(d['늦으면'])));
+  sec.querySelector('.le-n').textContent=bits.join(' · ');
+ }).catch(function(){});
+}
+var W=['일','월','화','수','목','금','토'];
+function kst(s){var t=new Date(new Date(s).getTime()+9*3600e3);return {m:t.getUTCMonth()+1,d:t.getUTCDate(),w:W[t.getUTCDay()],h:('0'+t.getUTCHours()).slice(-2),mi:('0'+t.getUTCMinutes()).slice(-2),t:t};}
+function dur(b){return {1:'30분',2:'1시간',3:'1시간 30분',4:'2시간'}[b]||(30*b)+'분';}
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function row(x,label,isNow){
+ var blk=x['결석']?4:(x['사유']?(x['블록']||2):1);
+ var kind=x['결석']?(isNow?'결석 보강 (2시간)':'결석 보강'):(x['사유']?x['사유']+' 보강'+(isNow?' ('+dur(blk)+')':''):'과제 보완 클리닉');
+ if(!label){var dd=String(x['회차']||'').split('|')[1]||'';label='지난 수업 · '+(+dd.slice(5,7))+'/'+(+dd.slice(8,10));}
+ var st=x['상태'],when,cls,note='',rate=x['이행률'];
+ if(st==='완료'&&x['완료']){var a=kst(x['완료']);when=a.m+'/'+a.d+'('+a.w+') '+a.h+':'+a.mi+' 완료';cls='ok';
+   if(x['보완후']!=null) note='과제 이행 '+(rate==null?'-':rate)+'% → 보완 후 '+x['보완후']+'%';}
+ else if((st==='예약'||st==='도착')&&x['예약']){var b=kst(x['예약']),e=kst(new Date(b.t.getTime()-9*3600e3+blk*1800e3));
+   when=b.m+'/'+b.d+'('+b.w+') '+b.h+':'+b.mi+'–'+e.h+':'+e.mi+(st==='도착'?' 진행 중':'');cls='ok';
+   if(rate!=null&&rate<100) note='지난 과제 이행 '+rate+'%';}
+ else if(st==='예약대기'){when=isNow?'예약 전':'예약 안 함';cls='wait';if(rate!=null&&rate<100) note='지난 과제 이행 '+rate+'%';}
+ else {when='종료';cls='sub';note='면제 또는 기간 지남';}
+ return '<div class="xr"><div class="xl">'+E(label)+'</div><div class="xm"><b>'+E(kind)+'</b><span class="xw '+cls+'">'+E(when)+'</span></div>'+(note?'<div class="xn">'+E(note)+'</div>':'')+'</div>';
+}
+})();</script></body></html>
