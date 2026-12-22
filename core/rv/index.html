@@ -38,7 +38,17 @@ const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const todayKST=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 let BAN='고2S', DAY=null, SORT=[['점수',-1]], ROWS=[], STU=[], TIMER=null;
-const P=new URLSearchParams(location.search); if(P.get('ban')) BAN=P.get('ban'); if(P.get('d')) DAY=P.get('d');
+const P=new URLSearchParams(location.search); if(P.get('d')) DAY=P.get('d');
+/* (1222 유강 "고1A 안잡힌다") 위쪽 반·날짜 버튼(localStorage v2ctx)을 그대로 따라간다.
+   12/21 학년 전환으로 예비고1A = 고1A — 옛 이름은 목록에서 빼고, 고1A 를 볼 때 옛 이름 기록까지 같이 읽는다 */
+const PREV={'고1A':'예비고1A'}, OLD=Object.fromEntries(Object.entries(PREV).map(([n,o])=>[o,n]));
+const bansOf=()=>Object.keys(SETS||{}).filter(b=>!OLD[b]).sort((a,b)=>a.localeCompare(b));
+function useCtx(raw){ let c={}; try{ c=JSON.parse(raw||'{}')||{}; }catch(e){} const b=OLD[c.ban]||c.ban; if(!bansOf().includes(b)) return false;
+  BAN=b; DAY=((SETS[b]||{})[c.day])?c.day:null; return true; }
+if(P.get('ban')) BAN=OLD[P.get('ban')]||P.get('ban');
+else { let v=null; try{ v=localStorage.getItem('v2ctx'); }catch(e){}
+  if(!useCtx(v)) BAN=bansOf().find(b=>SETS[b][todayKST()])||BAN; }
+window.addEventListener('storage',e=>{ if(e.key==='v2ctx'&&useCtx(e.newValue)) boot(); });
 function items(st){ return st.개념.map((x,j)=>({...x,sk:'c'+(j+1),lab:'1번 · 개념 '+(j+1)})).concat(st.문항.map((x,j)=>({...x,sk:'p'+(j+1),lab:(j+2)+'번 · '+(x.lvl===3?'중상':'중')}))); }
 function tex(el){ try{ renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false}); }catch(e){} }
 async function boot(){
@@ -50,13 +60,14 @@ async function boot(){
   await load(); if(TIMER) clearInterval(TIMER); TIMER=setInterval(()=>{ if(DAY===todayKST()) load(); },15000);
 }
 async function load(){
-  const r=await sb.from('review2').select('*').eq('반',BAN).eq('날짜',DAY);
+  const b0=BAN, d0=DAY, r=await sb.from('review2').select('*').in('반',PREV[BAN]?[BAN,PREV[BAN]]:[BAN]).eq('날짜',DAY);
+  if(b0!==BAN||d0!==DAY) return;   // 읽는 동안 반을 바꿨으면 버린다
   if(r.error){ $('app').innerHTML='<div class="msg">읽기 권한이 없어요(관리자만): '+E(r.error.message)+'</div>'; return; }
   ROWS=r.data||[]; draw();
 }
 function draw(){
   const days=Object.keys((SETS||{})[BAN]||{}).sort(), st=((SETS||{})[BAN]||{})[DAY];
-  const bans=Object.keys(SETS||{});
+  const bans=bansOf();
   let h=`<h1>리뷰테스트 집계</h1><div class="sub">반 공통 5문항 · 수업 중 15초마다 새로고침 · ${new Date().toTimeString().slice(0,8)}</div>`
     +`<div class="bar"><select id="ban">${bans.map(b=>`<option ${b===BAN?'selected':''}>${E(b)}</option>`).join('')}</select>`
     +`<select id="day">${days.map(d=>`<option value="${d}" ${d===DAY?'selected':''}>${d} · ${E(SETS[BAN][d].범위)}</option>`).join('')}</select></div>`;
