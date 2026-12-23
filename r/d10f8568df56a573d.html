@@ -5,9 +5,9 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="수학은유강">
 <meta property="og:title" content="12/22(화) 수업 리포트">
 <meta property="og:description" content="눌러서 자세히 보기">
-<meta property="og:image" content="https://ukan.kr/dashboard/r/d10f8568df56a573d.jpg?v=d8f2beb753d9"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">
+<meta property="og:image" content="https://ukan.kr/dashboard/r/d10f8568df56a573d.jpg?v=9b62870b9ecd"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">
 <meta property="og:url" content="https://ukan.kr/dashboard/r/d10f8568df56a573d.html">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>:root{--bg:#0c0b10;--bg2:#141218;--ink:#f4efe9;--sub:#9c97a3;--dim:#6d6873;--line:rgba(244,239,233,.10);--fill:rgba(244,239,233,.04);
 --good:#9fe3c0;--mid:#f6d7a7;--bad:#ff5f7e;--rose:#f5a0a0;--f:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
 *{box-sizing:border-box}html{background:var(--bg)}
@@ -120,10 +120,55 @@ h2 span{color:var(--dim);letter-spacing:0;font-weight:500;margin-left:6px}
 .foot{font-size:12px;color:var(--dim);text-align:center;border-top:1px solid var(--line);padding-top:16px}
 .msg{padding:40px 0;color:var(--sub);text-align:center}
 @media (prefers-reduced-motion:reduce){.fold .arr{transition:none}}
-[hidden]{display:none!important}@font-face{font-family:'PaperlogyLogo';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:block}.foot .logo{font-family:'PaperlogyLogo',sans-serif;font-weight:600}</style></head><body><div class="strip"></div>
+[hidden]{display:none!important}/* A — Paper: 밝은 종이 + 잉크, 상태색은 막대·점에만 */
+@font-face{font-family:'Paperlogy';font-weight:700;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2) format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2')}
+:root{--bg:#f5f3ee;--bg2:#f5f3ee;--ink:#1a1a1f;--sub:#6e6b73;--dim:#9a968f;--line:#e1ddd4;--fill:#ece8e0;
+--good:#2e7d5b;--mid:#b07a1e;--bad:#b3262e;--rose:#1f3a5f;--acc:#1f3a5f;
+--f:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--num:'Paperlogy','Pretendard',sans-serif;color-scheme:light}
+body{background:var(--bg);background-image:none;font-size:15.5px;letter-spacing:-.1px}
+.strip{height:0}
+.wrap,#app{gap:34px}
+.hd{gap:4px;padding-top:6px}
+.hd .row1{font-family:var(--num);font-weight:700;font-size:34px;letter-spacing:-.5px;gap:10px}
+.hd .w{font-family:var(--f);font-size:15px;font-weight:500;color:var(--sub)}
+.hd .dot{display:none}
+.hd .row1>span:last-child{font-family:var(--f);font-size:13px;font-weight:600;letter-spacing:0;border:1px solid currentColor;border-radius:4px;padding:2px 8px;align-self:center}
+.hd .who{font-size:15px;color:var(--sub)}.hd .who b{font-size:20px;color:var(--ink);font-weight:700;margin-right:8px}
+.kpi{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi>div{justify-items:start;text-align:left;padding:16px 4px 16px 14px;grid-template-rows:auto 54px 14px auto}
+.kpi>div:first-child{padding-left:2px}
+.kpi .l{font-size:12.5px;letter-spacing:0;font-weight:600;color:var(--sub)}
+.kpi .v{font-family:var(--num);font-weight:700;font-size:46px;letter-spacing:-1px;color:var(--ink)!important}
+.kpi .v small{font-family:var(--f);font-size:15px;font-weight:500;color:var(--sub);opacity:1}
+.bar{width:88%;height:3px;border-radius:0;background:var(--line)}.bar i{border-radius:0}
+.kpi .avg{font-size:12px}
+section{gap:10px}
+h2{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:0;padding-bottom:8px;border-bottom:1.5px solid var(--ink)}
+h2 span{color:var(--sub);font-weight:500}
+.brk{border-top:0}.brk>div{border-bottom:1px solid var(--line)}
+.brk b{font-family:var(--num);font-weight:700;font-size:20px}
+.brk .sum .pc{font-family:var(--num);font-size:20px;color:var(--ink)!important}.brk .sum .cnt{font-family:var(--num)}
+.optr{padding:11px 0}.optr em.tg{background:none;border:1px solid var(--line);color:var(--sub);border-radius:3px}
+.optr em.tg.ok{background:none;color:var(--good);border-color:rgba(46,125,91,.35)}
+.xrows,.cmt,.ch,.fold{background:#fbfaf7;border:1px solid var(--line);border-radius:6px}
+.ch{padding:14px 14px 8px}.chl{font-size:13.5px}
+.ch .cv{fill:var(--ink);font-family:var(--num)}.ch .cd{font-family:var(--f)}
+.ch .avb{fill:#cfc9be;opacity:1}
+.ad i{width:12px;height:12px;border-radius:2px}
+.kv{border-top:0;padding-top:4px}.kv dd{font-weight:500}.kv dt{font-weight:600}
+.kv .due{color:var(--bad);font-weight:600}
+.item .t{font-weight:600}.tag{border-radius:3px}
+.m{border-radius:3px;width:24px;height:24px;font-size:13px}
+.m.o{background:none;border:1px solid rgba(46,125,91,.45)}.m.x{background:none;border:1px solid rgba(179,38,46,.45)}.m.a{background:none;border:1px solid rgba(176,122,30,.45)}
+.chip{color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;font-weight:600}
+.pill,.st{border-radius:3px}
+.live{color:#fff}
+.foot{color:var(--sub)}
+.chip.x{color:var(--bad);border-color:rgba(179,38,46,.4)}@font-face{font-family:'PaperlogyLogo';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:block}.foot .logo{font-family:'PaperlogyLogo',sans-serif;font-weight:600}</style></head><body><div class="strip"></div>
 <div class="wrap"><div id="app"><div class="msg">불러오는 중…</div></div>
 <div class="foot"><span class="logo">수학은유강</span> · 필탑학원 &nbsp;·&nbsp; 문의는 팀톡으로 남겨 주세요</div></div>
-<script type="application/json" id="p">{"iv": "UxKhm37rXJ8wSZJ5", "ct": "VX2glzGf3B6V-Lg4k0FUH6mLpZf5HaXWrpGKIxwZyD5QO9K1pShRJE00eQE8dl4Cz5oJBIYMdVSv7cQor7eLg2N2buJfjOIUkhjLQKB5QXmq1UdMUT4Veq3l5c7tEprGpw28Hs_OmyZtOlbRK71a9KU9-TIjAlXdtM_c5mbA1zd62gSMmTwawfXIo1Ek_AcdxXBrsIdhruG7p836wwwTXt1IiJmFfHM6TekHn011nTxkhKRcfqPluopbYeStRwXha_qUt88E0tFsnXMG4e3lsOPbdJ4HLPT1PB3kZs9qXXlf1nKJ6ImIuzMp4grLvygnvc0bGO7oXvCG1-WMd3VMoXiluFU-WZdQ7uPM88f_a2nGJoziEoiSWEsdZ4hbOtRF2T6zVugak7-z0v5tz-yokU_rp-qhr25Sz9MLOFyW4FAAN9vCRaAkLbAlXrsFQhCq17xYh3CJoMs5P6XqKPuMdRu8398ZscPtlc_9pEIt7DMazr5iwaPh20ygIzfiH3xdgswwZPT_jucQeKgALVTaP5rC4WEPBbY9T0wUboGJAZLxJctdukZ9lTagAUz7hQuG82UgzTDEmKu2b7i5xescVahceX3Eejs3YyjuWdNo6ogkg5hztnDHgX8BhdKaJp4cjw7MjqinGMCnRjH3cgLDSXliIwf-f0nO67XcfiJ9b4G-bX2LXrdgAPRAuvMzFYIWoHWEoPFNI7lgERZY6hZoQfdny7tjIbewwTaMSFteQ9coa9Kb85hVlo5sifH5FQN-gG17wS74uXfIEX5ktPVgj9w7X9EtJsEnkHwkGqm_bWO5PQxU_TwgPt-W9yutqhNTFtIZUA8RfrEHd_os1urxZgMA08xbYQ0umvs0e9luqMEswMG-oo7YR4d7HRPmIi_RR1jJ0a65OdcS0XMQ41qEptnzuMXs1EfwLs_GQJboA0KvWu7Oa4FgpQdZFlD-1KUjebuVIdOHi6oIXd7FVK8T6JltbY3yL4iwMSTmaip1CqX99BPA7ooRh6QIy1ecqpiheVF19OTGPD0EEvIAatN5VA_f2wiSKXq5RlcWrZTyX8zy6VuXvibRUYKywzSxjIeowDqwweWch-b97uMYUnyuvJ2vTTpJ8qAg3Vsi6ov3MGzQmAX0JWeN-npfw9YnoP4z_JZ0pnsj4IHa1HuKgsyJ2y4JRuuo7RVt3uMN6hHF4AhFtcsga0cRFIzuVt_Of5DQxv39BpA9MUx5P8kNIoumQ60bc_34jJkvFt110uY2svQKEQ4Z6E8x2IX_93CB_DUYTqI-X9cjbqM2DRLuSH7pGKqGtF5hbTpjuhuEuL1La1q9ZvpQl-VepsGqWYV8G570yNLbJL2PNM4RWKwlYaFtjiCIzZD9S-WbamyNHS-Rj65vac91SVE4kVjbSIED-l_5SNEf9Fx_L3CvnDrfd__ao9Raj8r2CitkauFDpAXXZ3p3gc3ozZu8q-ZFruKu7foLke0TdBLFY1MAmb8pNIF9EI2aShPf2emM19hLYB0MksfBPYK02nVSZK3fpnMsyhMKDHpGacv6LJeFmufcxeg6F-RUJbdow8aQdi9RsakYck3HmQZ3Xh6w82B8FBjc_g0uoFPX_RhVRLv_HAJ3c_w15j147wTvnhv6GOyZh6K4uTzaqQLWxOnOUCxoCmBqw81KWHYwe2w-bh90wsvPi6AwWQSHzr6fptfYNLABQL9547eVxql1LfEegpKu3DTiEB54R5E8AmQ3T4mWW9ii6ya-UMFgGb_Il2u1NRtXlkACo34dGIeJZG-FGww87CNjAVklOYnqwQfDL6OWXyn8Yt2UYQvm8FwbwXpS9_QIDhju_huZf8Too3Xe5WXvwrX4cNnsrUizc543T8jtsMVlXvHvLNhB8Z25We6zlpgKa5nhPvndt4DFt4HfXZF-p6WmgmW0u4yt05k"}</script>
+<script type="application/json" id="p">{"iv": "4B0lLQIuqcrPmVRD", "ct": "YAJmY_GpKPOsY34ETdv8yh4meW4iL8AVIYp1-eBbEDc4DxJ3Rvmeeh9veWDDXY2Tk_konpRlgoI-93NNKgAt-IQXMdMi0rww5Nn8AMAbQlB16qKxC8_158uHhjgAItRLTe6WfKyvppHTSGBK-iq8O1-RDNhXR0QgbozXFUDKOQwkpYtIFI6oncoF4V8df_a1gDq-jT5yR4SuqP97y3eIZoPgxZx7NpOCgQ-5UP30jVC0clIRTGGH-i1JctrqJlNvJw1Mh-40arcO8NgUl5jwbndaze2sTT0iLEU7NG6rsDpFKEDMA1ZbigLB6xf9eX_mVxA-eFrEfPv8ne42ggVJIkJxe7lDyxcNY5ay6dBN9yEnrNoQE75I-qpD5M8fO4C2ZF2YA9_2ZZFxcl5qnwthlnASN6YVKvN8D0ixJF3NcLwRCMJO5UqIcrnm_q0IQqZv34dtlR6hkZTBVPof94_1esR-BdnUCZgF4KC35BsPG-9P4MsTe-molvYGrIUCw1UNpr1A5jO5HzPQFcwAM4xUuotTBVp3RFLhFZhNJsoUK9V8YAmiF_pDb_XQ7YDk7g3IcwE8LWKI4ZHT91V91k_7_1oaLiWYSbZn21AHoo9zvNSDHHMEd9bl5N6srpBGbJecQ9Z6yiOn97ACmNYzCmmAGjvo_gW9FH__vRAZiFotuo8g0ULMR2Ywp0v8yJsxgQ6Hlp-0_XmCyibR16EckPcq80TDtRhwFV1Q9ZaVsPTK3yLopvT4RdhFMdH38GeF79KbfP1K_idw2rgKrv2xRN7cQfUW9Yl5GzVfLiSBlVvYjJVcwnYDhlT_1dP1lG8eiwnvuZUtivBig-ii6XsI2hr2VI6_KaU1Cb7n8cF1b0sgOGnKTL6_GV8-5v9b5XzbUgp22J2mOetFgl4nYU5ZN2a8DslCZ-_o_Q-3yzeHDoNWPsGZJXl06W_7799BfTso-mIJpNtbmPnEDZo-aQCIFfoJbH6fDihqTX1L6UWfgG_g-uOU0o8ouZKY8VDyBkFr-Kp8i3igXZsgJOFgiPw8i9QBIBjUC2Kzqi9alI7VyFolylS4KdWv2b6fsTpVJo3KwafB2gHTGJN1WU4Z2oYVCSBMmUxFqCMoi-uMsFf7FtKtJfz3I4x6862hUHRqRK6u-qaaoBc8BHSCNInpdv2E_PDXzXOv8hAufIbGNHwDLHCN7Qf7nRvI191mmGA34SJsL9fGbpMGLOKAEyf7WD2b1Ezhw6bB52LRv3Cc8RJgBvOz9WGrYErpyiLGMRuBgDY8iuirJ3rgTc93mEfVIBLsBtlkAS-vThZcSJG9po6DngnZKDisJOzkPbeojWOJh0k1PgPq4t6RfkzjaGptF6wrdrbzYg5nBbNVWkMds3Y0aCNPJ9hbH0hDDRE3T1H_9de2Paq7ySa-J7ry2cIaXybuEsOSyluAI7flziHUntKi-XxVa_9D0njpHS8Mqpvjbls7DwRy3lWpN_7ZSJUAEKbXuSyH7qfx0mr5tujekORm08irZmr1Xxn_pasQb020NkQBf1ur3eM0XoWwc8Ok5sUcecrwOUeVbJ6yO9mBR-JK5mtUMIBsT0iRRZQHogyBnFann2gKnuiNLijCba9Ci2v2EDyVZGQz4FLmNxkNc0084l1aP1KOi_C9v4KqMXz6kYMH0QoShvh85fVaKmAz12DfKHZ6ss_pbKs5NjycA2mCzzpvElnEaZ7N_pGWTFKQBNlYItmb5OMNQ3c6Luy8FowvRid0BXwATFCdybXaqCmYOwObRm3R7l_AUiy0iifHEiIB79UcbW2v2PKyHm5xssilk58EwRARnDYFaJ1b7k6OgNmI9PgQaJNCHetem8VuMW4kDRlB3PSmetRLxj-ebegJz9MF5y_sGcArpJCUuSe3ENkkELIEySKH5Rs92ob1"}</script>
 <script>(function(){
 var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
 var box=document.getElementById('app');
