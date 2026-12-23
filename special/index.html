@@ -112,6 +112,7 @@ details.all{margin-top:24px}details.all summary{cursor:pointer;font-weight:700;c
 .picks{margin-top:24px;border-top:2px solid var(--ink)}
 .pk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .pk input{width:24px;height:24px;accent-color:var(--acc);margin:0}
+.pk.no{grid-template-columns:28px minmax(0,1fr)}.pk.no b{font-weight:600}
 .pk b{display:block;font-size:17px;color:var(--ink)}.pk small{font-size:13.5px;color:var(--sub)}
 .pk .pr{text-align:right;font-size:14px;color:var(--sub);white-space:nowrap}.pk .pr strong{display:block;font-size:16px;color:var(--txt);font-weight:700}
 .sum{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;font-size:15px}.sum b{font-size:18px;color:var(--ink)}
@@ -177,7 +178,7 @@ const G3SPAN={용인:true};   /* 1215 유강: 용인고 고3은 미적분Ⅱ를 
 /* 1221 유강: 클리닉 DB 반·학년을 새 시즌으로 바꿈(고2→고3, 고1→고2, 예비고1→고1). 이 페이지는 '전환 전 학년' 기준 안내라 안에서만 옛 반·학년으로 되돌려 쓰고, 화면엔 새 반을 보여 준다 */
 const N2O={고3A:'고2A',고3B:'고2B',고3K:'고2K',고3M:'고2M',고3Z:'고2Z',고2A:'고1A',고2S:'고1S',고2T:'고1T',고2B:'고1B',고2Q:'고1Q',고2Z:'고1Z'};
 function norm1221(){if(!D||D.반표시)return;D.반표시=D.반;D.반=N2O[D.반]||D.반;const g=parseInt(String(D.학년||'').slice(1));if(g>=2)D.학년='고'+(g-1)}
-let D=null,SEL=new Set(),V=null;
+let D=null,SEL=new Set(),V=null,NO=false;   /* NO = '이번엔 특강을 듣지 않아요' (1223 유강) — 과목을 빈 목록으로 저장 */
 const RK={l4:0,k2:1,l1:0,l5:0,k3:1,r1:1,l3:2};
 const order=()=>[...D.과목].sort((a,b)=>(RK[a.key]??5)-(RK[b.key]??5));
 const lbl=o=>o.key==='l1'&&V.span?'고3 1·2학기 내신 과목':o.key==='l4'&&!V.g3&&!V.s1.includes('확률과 통계')?((G3[V.sc]||[]).includes('확률과 통계')?'고3 과목':'선택 과목'):o.학기;
@@ -190,7 +191,7 @@ async function load(){
   const r=S?await cb.rpc('special_open',{tok:S}):await sb.rpc('special_apply_open',{tok:TOK});
   if(r.error)return msg('불러오지 못했어요','잠시 뒤 다시 열어 주세요.');
   if(!r.data)return msg('안내 대상이 아니에요','링크가 맞는지 확인해 주시거나 카카오톡 채널로 문의해 주세요.');
-  D=r.data;if(S)norm1221();SEL=new Set(D.내신청?.과목||[]);V=variant();render()}
+  D=r.data;if(S)norm1221();SEL=new Set(D.내신청?.과목||[]);NO=!!D.내신청&&!SEL.size;V=variant();render()}
 const isT=()=>D.반==='고1T', myBan=()=>D.반.slice(-1);
 
 /* 학년·학교에 따라 바뀌는 내용 */
@@ -333,7 +334,7 @@ function drawTT(){const H0=V.tt.H0,H1=22,PX=46,T=isT(),b=myBan(),DAYS=V.tt.days;
 
 function applyHTML(){if(!D.과목.length)return '';return `<section id="apply"><div class="w"><div class="eb">수강료 및 신청</div><h2>듣고 싶은 특강을 골라 주세요</h2>
   <p class="lead">${D.과목.length>1?'모든 특강은':'특강은'} 선택 수강이에요.${own()?' 정규 수업과 시간이 겹치지 않아요.':''}</p>
-  <div class="picks">${order().map(o=>`<label class="pk"><input type="checkbox" value="${E(o.key)}"${SEL.has(o.key)?' checked':''}${D.닫힘?' disabled':''}><span><b>${E(o.이름)} 특강</b><small>${E(lbl(o))} · ${E(o.주)} · 총 ${o.횟수}회 ${hrs(o)}시간</small></span><span class="pr num">회당 ${won(o.회당)}</span></label>`).join('')}</div>
+  <div class="picks">${order().map(o=>`<label class="pk"><input type="checkbox" value="${E(o.key)}"${SEL.has(o.key)?' checked':''}${D.닫힘?' disabled':''}><span><b>${E(o.이름)} 특강</b><small>${E(lbl(o))} · ${E(o.주)} · 총 ${o.횟수}회 ${hrs(o)}시간</small></span><span class="pr num">회당 ${won(o.회당)}</span></label>`).join('')}<label class="pk no"><input type="checkbox" id="noSp"${NO?' checked':''}${D.닫힘?' disabled':''}><span><b>이번엔 특강을 듣지 않아요</b><small>정규 수업만 들을게요 · 마감 전까지 바꿀 수 있어요</small></span></label></div>
   ${D.과목.length>1?`<div class="dcp"><div class="dc-l"><span class="dc-t">🎁 다과목 수강 할인</span><b>특강 2과목 이상 수강하면</b><small>정규수업 외 특강 기준</small></div>
    <div class="dc-r"><div><small>1월 수강료</small><b class="num">5만 원</b><em>할인</em></div><div><small>2월 수강료</small><b class="num">10만 원</b><em>할인</em></div></div>
    <div class="dc-s" id="dcS"></div></div>`:''}
@@ -346,7 +347,9 @@ function noticeHTML(){return `<section><div class="w"><div class="eb">유의사�
 
 function render(){document.title='2027 WINTER · '+BRAND();
  $('#app').innerHTML=heroHTML()+planHTML()+whyHTML()+roadHTML()+spHTML()+ttHTML()+applyHTML()+noticeHTML();
- document.querySelectorAll('.pk input').forEach(i=>i.onchange=()=>{i.checked?SEL.add(i.value):SEL.delete(i.value);sync()});
+ const no=$('#noSp'),pks=[...document.querySelectorAll('.pk input')].filter(i=>i!==no);
+ pks.forEach(i=>i.onchange=()=>{i.checked?SEL.add(i.value):SEL.delete(i.value);if(i.checked&&no){NO=false;no.checked=false}sync()});
+ if(no)no.onchange=()=>{NO=no.checked;if(NO){SEL.clear();pks.forEach(i=>i.checked=false)}sync()};
  document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>openCur(b.dataset.cur));
  saved();sync()}
 function sync(){const ch=order().filter(o=>SEL.has(o.key));
@@ -354,16 +357,15 @@ function sync(){const ch=order().filter(o=>SEL.has(o.key));
  const dc=$('#dcS');if(dc){const n=Math.min(ch.length,2);dc.innerHTML=`<i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i>`+(ch.length>=2?'<b>할인 적용 대상이에요</b>':ch.length===1?'1과목 더 고르면 할인돼요':'특강을 2과목 이상 고르면 할인돼요');dc.parentNode.classList.toggle('ok',ch.length>=2)}
  const bar=$('#bar');bar.hidden=!D.과목.length;
  if(D.닫힘){$('#barS').innerHTML='<b>신청이 마감됐어요</b><br>문의는 카카오톡 채널로 남겨 주세요';$('#go').hidden=true;return}
- $('#barS').innerHTML=ch.length?`<b>${E(ch.map(o=>o.이름).join(' · '))}</b><br>${ch.length>=2&&D.과목.length>1?'<span style="color:var(--acc);font-weight:700">🎁 다과목 할인 적용</span>':'선택했어요'}`:'<b>특강을 골라 주세요</b><br><a href="#apply" style="color:var(--sub)">신청 영역으로 이동</a>';
- $('#go').textContent=D.내신청?'신청 내용 저장':'특강 신청하기';delete $('#go').dataset.sure}
+ $('#barS').innerHTML=ch.length?`<b>${E(ch.map(o=>o.이름).join(' · '))}</b><br>${ch.length>=2&&D.과목.length>1?'<span style="color:var(--acc);font-weight:700">🎁 다과목 할인 적용</span>':'선택했어요'}`:NO?'<b>특강 안 들음</b>':'<b>특강을 골라 주세요</b><br><a href="#apply" style="color:var(--sub)">신청 영역으로 이동</a>';
+ $('#go').textContent=NO?'안 듣는 걸로 저장':D.내신청?'신청 내용 저장':'특강 신청하기'}
 function saved(){const e=$('#saved');if(!e)return;e.innerHTML=D.내신청?`<div class="done">${D.내신청.과목.length?'신청 완료: '+E(order().filter(o=>D.내신청.과목.includes(o.key)).map(o=>o.이름+' 특강').join(', ')):'특강을 듣지 않는 것으로 저장됐어요'} · ${E(fmt(D.내신청.수정일))}</div>`:''}
 function modal(t,b){$('#mdT').textContent=t;$('#mdB').innerHTML=b;$('#mdF').hidden=true;$('#md').classList.add('on');$('#mdX').focus()}
 const closeMd=()=>$('#md').classList.remove('on');
 function openCur(k){const o=D.과목.find(x=>x.key===k);if(!o)return;
  modal(`${o.이름} 특강 · ${o.횟수}회차`,`<p class="note" style="margin:10px 0">${E(o.요일시간)} · ${E(o.기간)} · 총 ${hrs(o)}시간</p><div class="cl">${rows(o.커리||[])}</div><p class="note" style="margin-top:12px">진도는 반 상황에 따라 조금 달라질 수 있어요.</p>`)}
 async function submit(){const b=$('#go'),items=[...SEL];
- if(!items.length&&!D.내신청){document.getElementById('apply').scrollIntoView();toast('신청할 특강을 먼저 골라 주세요');return}
- if(!items.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='안 듣는 걸로 저장?';return}
+ if(!items.length&&!NO){document.getElementById('apply').scrollIntoView();toast('특강을 고르거나 \'듣지 않아요\'를 체크해 주세요');return}
  b.disabled=true;$('#err').textContent='';
  const r=S?await cb.rpc('special_set',{tok:S,p_items:items}):await sb.rpc('special_apply_set',{tok:TOK,p_items:items,p_note:D.내신청?.메모||''});
  b.disabled=false;
