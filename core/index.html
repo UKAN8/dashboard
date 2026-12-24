@@ -128,7 +128,8 @@ button{font:inherit;cursor:pointer}
 .bdg{font-style:normal;font-size:11px;font-weight:800;color:#1a0d12;background:var(--gold);border-radius:8px;padding:2px 7px;margin-left:6px}
 .r2calc{border:1px dashed var(--bd);border-radius:14px;padding:12px;margin:6px 0 4px}.r2calc b{display:block}.r2calc span{font-size:12.5px;color:var(--tx2)}
 .r2e{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}.r2e.o summary b{color:var(--ok)}.r2e.x summary b{color:var(--acc)}
-.r2e .q,.r2e .w{margin-top:8px}
+.r2e .q,.r2e .w{margin-top:8px}.r2sol{margin-top:10px;border-top:1px dashed var(--bd);padding-top:9px;font-size:14.5px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.r2key{display:inline-block;background:rgba(245,160,160,.16);color:var(--acc);border-radius:6px;padding:0 7px;font-weight:700;font-size:.86em;margin-right:4px}
+.r2h{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 15px;margin-bottom:8px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--tx)}.r2h b{display:block;font-size:15px}.r2h small{display:block;color:var(--tx2);font-size:12.5px;margin-top:2px}.r2h em{font-style:normal;font-weight:700;white-space:nowrap}.r2hs{color:var(--tx2);font-size:13px;margin:16px 2px 8px}
 .conf button{padding:13px 0;border-radius:12px;font-weight:800;font-size:15px;border:none}
 .conf .sure{background:var(--acc);color:#1a0d12}
 .conf .unsure{background:rgba(255,255,255,.08);color:var(--tx)}
@@ -176,6 +177,7 @@ button{font:inherit;cursor:pointer}
 .done{text-align:center;padding:22px 6px 10px}
 .done b{display:block;font-size:20px;margin:6px 0 4px}
 .done p{color:var(--tx2);font-size:14px;margin:0 0 6px}
+.done p b{display:inline;font-size:inherit;margin:0;color:var(--tx)}
 .done .save{font-size:12px;color:var(--dim);margin-bottom:16px}
 .done .save.bad{color:var(--no)}
 .list{text-align:left;margin:10px 0 16px}
@@ -820,6 +822,41 @@ function r2Rec(){   // 리뷰 전용 추천 — 최근 리뷰(오늘 포함)의 
   return '중 집중';
 }
 function r2CalcRec(){ return R2.items.some(x=>x.sk[0]==='p'&&x.lvl===2&&!R2.res.ok[x.sk]) || Object.values(R2.rev).some(v=>v&&v.r==='계산 실수'); }
+/* (1224 유강 "리뷰테스트 해설은 안보여?") 해설 — 틀린 것·찍은 것은 펼쳐서, 지난 리뷰는 [지난 리뷰테스트] 에서 다시 본다 */
+function r2Sol(x){ return `<div class="r2sol">${T(x.w).replace(/^\[핵심\]\s*/,'<span class="r2key">핵심</span>')}</div>`; }
+function r2Card(x,v,o){   // v=null 이면 내 답 기록 없음(안 본 리뷰 등) — 문제·정답·해설만
+  const g=v&&o&&v.c==='찍음', st=!v?'':g?'찍어서 맞힘'+(x.sk[0]==='c'?' (점수 제외)':''):o?(v.c==='확실'?'확실 정답':'정답 · '+E(v.c)):'오답';
+  const my=!v?'':` · 내 답 ${v.c==='안풂'||v.a==null||v.a===''?'없음':T(v.a)}`;
+  return `<details class="r2e ${!v?'':g?'g':o?'o':'x'}" ${v&&(!o||g)?'open':''}><summary><b>${E(x.lab)}</b> ${st}</summary><div class="q">${T(x.q)}</div>`
+    +`<div class="w">정답 <b>${x.k==='num'||x.k==='ox'?E(x.a):T(x.a)}</b>${my}</div>${r2Sol(x)}</details>`; }
+let RVH=null;
+function rvhSets(){ const M={}; Object.values(BANK.review||{}).forEach(D=>Object.entries(D).forEach(([d,s])=>{ if(!M[s.세트]) M[s.세트]=s; })); return M; }
+async function startHist(){
+  document.body.classList.add('sess'); $('app').innerHTML='<div class="done"><p>불러오는 중…</p></div>'; window.scrollTo(0,0);
+  let R=null;
+  if(DEMO) R=Object.keys((BANK.review||{})[BAN]||{}).map(d=>{ const r=lget('rv2_'+d,null); return r?{...r,날짜:d,완료시각:r.완료?1:null}:null; }).filter(Boolean);
+  else { try{ const r=await sb.rpc('review2_hist',{tok:TOK}); if(!r.error&&Array.isArray(r.data)) R=r.data; }catch(e){}
+    if(!R){ try{ const r=await sb.rpc('portal_achieve',{tok:TOK}); if(!r.error&&r.data) R=r.data.리뷰||[]; }catch(e){} } }   // schema_v133 Run 전 — 내 답 없이 점수·해설만
+  if(!R){ $('app').innerHTML='<div class="done"><p>연결이 안 됐어요</p></div><div class="btns"><button class="p" id="re">다시 불러오기</button><button class="s" id="home">나가기</button></div>'; $('re').onclick=startHist; $('home').onclick=histOut; return; }
+  const M=rvhSets(), today=String(TODAY), sub=rv2Sub(), fin=!!(sub&&(sub.완료시각||sub.완료));
+  const seen=R.map(r=>({...r,날짜:String(r.날짜).slice(0,10),set:M[r.세트]})).filter(r=>r.set&&(r.날짜<today||(r.날짜===today&&fin))).sort((a,b)=>b.날짜.localeCompare(a.날짜));
+  const have=new Set(seen.map(r=>r.날짜)), miss=Object.entries((BANK.review||{})[BAN]||{}).filter(([d])=>d<today&&!have.has(d)).map(([d,s])=>({날짜:d,세트:s.세트,set:s,miss:1})).sort((a,b)=>b.날짜.localeCompare(a.날짜));
+  RVH={seen,miss}; histList();
+}
+function histOut(){ document.body.classList.remove('sess'); RVH=null; if(!DEMO&&P.get('go')==='리뷰기록') location.href=PORTAL_URL()+'&tab=기록'; else drawHome(); }
+function histList(){
+  const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10)), row=(r,g,i)=>`<button class="r2h" data-g="${g}" data-i="${i}"><span><b>${md(r.날짜)} · ${E(r.set.범위)}</b><small>${r.miss?'문제·해설 보기':r.정오?(n=>n?`틀린 것 ${n}개 · 해설 보기`:'전부 맞았어요 · 해설 보기')(Object.values(r.정오).filter(o=>!o).length):'해설 보기'}</small></span><em>${r.miss?'안 봄':Math.round(Number(r.점수))+'점'}</em></button>`;
+  $('app').innerHTML=`<div class="top"><button class="back" id="bk">나가기</button><div class="fname"><b>지난 리뷰테스트</b></div></div>`
+    +(RVH.seen.length?RVH.seen.map((r,i)=>row(r,'seen',i)).join(''):'<div class="done"><p>아직 끝낸 리뷰테스트가 없어요</p></div>')
+    +(RVH.miss.length?`<div class="r2hs">안 본 리뷰테스트</div>`+RVH.miss.map((r,i)=>row(r,'miss',i)).join(''):'');
+  $('bk').onclick=histOut; $('app').querySelectorAll('.r2h').forEach(b=>b.onclick=()=>histOne(RVH[b.dataset.g][+b.dataset.i])); window.scrollTo(0,0);
+}
+function histOne(r){
+  const L=r2Items(r.set).map(x=>r2Card(x,r.답?(r.답[x.sk]||{c:'안풂'}):null,!!(r.정오||{})[x.sk])).join('');
+  $('app').innerHTML=`<div class="top"><button class="back" id="bk">목록</button><div class="fname"><b>${(+r.날짜.slice(5,7))+'/'+(+r.날짜.slice(8,10))} 리뷰테스트</b> · ${E(r.set.범위)}</div></div>`
+    +(r.miss?'':`<div class="done"><b>${Math.round(Number(r.점수))}점</b>${r.답?'<p>틀린 문항은 해설을 펼쳐 뒀어요</p>':''}</div>`)+`<div class="r2end">${L}</div><div class="btns"><button class="s" id="bk2">목록으로</button></div>`;
+  tex($('app')); $('bk').onclick=$('bk2').onclick=histList; window.scrollTo(0,0);
+}
 function r2Draw(){
   const s=R2.step, n=R2.items.length;
   if(s==='q'){
@@ -864,10 +901,10 @@ function r2Draw(){
       return `<div class="r2w" data-s="${x.sk}"><div class="q">${E(x.lab)} — ${T(x.q)}</div>`
         +`<div class="w" style="margin:6px 0">정답 <b>${x.k==='num'?E(x.a):T(x.a)}</b> · 내 답 ${skip?'없음':E((R2.ans[x.sk]||{}).a||'')}</div>`
         +(skip?'':`<div class="wb k">${ks.map(([c,t])=>`<button data-k="${c}" class="${v.k===c?'on':''}">${t}</button>`).join('')}</div>`)
-        +(k?`<div class="wb r">${RV2_RK[k].map(t=>`<button data-r="${E(t)}" class="${v.r===t?'on':''}">${E(t)}</button>`).join('')}</div>`:'')+`</div>`; }).join('');
+        +(k?`<div class="wb r">${RV2_RK[k].map(t=>`<button data-r="${E(t)}" class="${v.r===t?'on':''}">${E(t)}</button>`).join('')}</div>`:'')+(v.r?r2Sol(x):'')+`</div>`; }).join('');
     const left=W.filter(x=>!(R2.rev[x.sk]||{}).r).length;
     $('app').innerHTML=`<div class="top"><div class="fname"><b>리뷰테스트</b> · 틀린 문항 확인 (2/3)</div></div>`
-      +`<div class="done" style="margin-bottom:10px"><b>점수 ${R2.res.score}점</b><p>틀린 문항이 왜 틀렸는지 골라요. 다음 과제가 여기에 맞춰져요.</p></div>${L}`
+      +`<div class="done" style="margin-bottom:10px"><b>점수 ${R2.res.score}점</b><p>틀린 문항이 왜 틀렸는지 골라요. 고르면 해설이 열려요.</p></div>${L}`
       +`<div class="btns"><button class="p" id="go" ${left?'disabled':''}>${left?`${left}개 더 골라요`:'다음 — 과제 고르기'}</button></div>`;
     tex($('app'));
     $('app').querySelectorAll('.r2w').forEach(box=>{ const sk=box.dataset.s, skip=(R2.ans[sk]||{}).c==='안풂';
@@ -890,11 +927,9 @@ function r2Draw(){
   }
   if(s==='end'){
     const W=R2.items.filter(x=>!R2.res.ok[x.sk]).map(x=>x.lab.split(' ·')[0]+(x.sk[0]==='c'?' '+x.lab.split('· ')[1]:''));
-    const L=R2.items.map(x=>{ const v=R2.ans[x.sk]||{}, o=R2.res.ok[x.sk], g=o&&v.c==='찍음';
-      return `<details class="r2e ${g?'g':o?'o':'x'}"><summary><b>${E(x.lab)}</b> ${g?'찍어서 맞힘'+(x.sk[0]==='c'?' (점수 제외)':''):o?(v.c==='확실'?'확실 정답':'정답 · '+E(v.c)):'오답'}</summary><div class="q">${T(x.q)}</div>`
-        +`<div class="w">정답 <b>${x.k==='num'||x.k==='ox'?E(x.a):T(x.a)}</b> · 내 답 ${v.c==='안풂'?'없음':E(v.a||'')}</div><div class="w">${T(x.w)}</div></details>`; }).join('');
+    const L=R2.items.map(x=>r2Card(x,R2.ans[x.sk]||{},R2.res.ok[x.sk])).join('');
     $('app').innerHTML=`<div class="done"><b>리뷰테스트 ${R2.res.score}점</b><p>확실하게 맞힌 것 ${R2.res.sure}/${R2.items.length}${W.length?` · 틀린 것 ${E(W.join(', '))}`:' · 전부 맞았어요'}</p>`
-      +`<p>다음 개별과제: <b>${E(R2.opt||'추천')}</b>${R2.calc?' + 연산 연습':''} · 틀린 칸은 다음 루프에 먼저 와요</p></div><div class="r2end">${L}</div>`
+      +`<p>다음 개별과제: <b>${E(R2.opt||'추천')}</b>${R2.calc?' + 연산 연습':''} · 틀린 개념·유형은 다음 루프에 먼저 나와요</p></div><div class="r2end">${L}</div>`
       +`<div class="btns">${DEMO?'':'<button class="p" id="toP">포털로 돌아가기</button>'}<button class="${DEMO?'p':'s'}" id="home">CORE 첫 화면</button></div>`;
     tex($('app')); $('home').onclick=()=>{ document.body.classList.remove('sess'); R2=null; drawHome(); }; if($('toP')) $('toP').onclick=()=>{ location.href=PORTAL_URL(); }; window.scrollTo(0,0); return;
   }
@@ -936,12 +971,14 @@ function drawHome(){
     +`<div class="who"><b>${E(NAME)}</b>${BAN?`<span class="ban">${E(BAN)}</span>`:''}</div>`
     +`<div class="title"><b>CORE 루프</b> · ${E(SET.범위)}</div>`
     +goBtn('goR',m.review)+goBtn('goL',m.loop)+(m.supp?goBtn('goS',m.supp):'')
+    +(REVIEW_V2()?`<div class="btns" style="margin-top:14px"><button class="s" id="rvh">지난 리뷰테스트 · 해설 보기</button></div>`:'')
     +(DEMO?'':`<div class="btns" style="margin-top:14px"><button class="s" id="toP">단원 지도 · 졸업 현황은 포털 '기록'에서 →</button></div>`)
     +(DEMO?`<div class="btns" style="margin-top:14px"><button class="s" id="dreset">기록 지우고 처음부터</button></div>`:'')
     +`<div class="foot">${DEMO?'<b>미리보기</b>예요. 기록이 저장되지 않아요.<br>'
     :`이 주소는 ${E(NAME)} 개인 링크예요. 다른 사람에게 전달하지 마세요.<br>`}`
     +`점수는 성적이랑 상관없어요. 기말까지 <b>모르는 개념·유형을 0개</b>로 만드는 게 목표예요.</div>`;
   $('goR').onclick=()=>{ if(REVIEW_V2()){ if(m.review.can) startR2(); else drawHome(); return; } if(m.review.can) startSession('리뷰'); else drawHome(); };
+  if($('rvh')) $('rvh').onclick=startHist;
   HOME_OPEN=inClass();
   $('goL').onclick=()=>{ if(m.loop.can) sndPick(()=>startSession('루프', m._items)); else drawHome(); };   // (1119) 소리 고르기 먼저
   if($('goS')) $('goS').onclick=()=>{ if(m.supp.can){ if(!suppToday()){ lset('supp_'+TODAY, m._supp.map(x=>x.id)); saveSupp(m._supp.map(x=>x.id)); } sndPick(()=>startSession('루프', m._supp, true)); } else drawHome(); };   // (1110) 보충 루프
@@ -952,6 +989,7 @@ function drawHome(){
 /* 포털에서 [시작 →] 으로 온 경우 — 열려 있으면 바로 풀이, 아니면 얇은 홈 */
 function startFromGo(g){
   const m=homeModel();
+  if(g==='리뷰기록' && REVIEW_V2()){ startHist(); return; }   // (1224) 지난 리뷰 해설
   if(g==='리뷰' && m.review.can){ if(REVIEW_V2()) startR2(); else startSession('리뷰'); return; }   // (1203) 리뷰 v2 반은 새 화면
   if(g==='루프' && m.loop.can){ sndPick(()=>startSession('루프', m._items)); return; }
   if(g==='보충' && m.supp && m.supp.can){ if(!suppToday()){ lset('supp_'+TODAY, m._supp.map(x=>x.id)); saveSupp(m._supp.map(x=>x.id)); } sndPick(()=>startSession('루프', m._supp, true)); return; }   // (1110) 보충 루프
