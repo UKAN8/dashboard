@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>금요일 수업 시간 고르기 · 수학은유강</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="12/25(금) 수업 시간 고르기">
+<meta property="og:description" content="고2S·고2A — 저녁 6시와 8시 중 하나를 골라 주세요.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#0b0b10;--sf:#15151c;--ln:#2a2a35;--ln2:#40404e;--tx:#f5f5fa;--t2:#b8b8c5;--mu:#9292a0;--ac:#f5a0a0;--on:#2a0d0d;--ok:#c8f0da;--bad:#ff9a9a;--warn:#ffd59a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;
+ padding:24px 18px calc(48px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:0 auto} main.wide{max-width:760px}
+.br{color:var(--ac);font-weight:700;font-size:14px}
+h1{font:600 27px/1.32 'Paperlogy','Pretendard Variable',sans-serif;margin:6px 0 8px}
+p{margin:0 0 12px;color:var(--t2)}
+label{display:block;font-size:14px;color:var(--t2);margin:16px 0 6px}
+input{width:100%;height:52px;font:inherit;font-size:17px;color:var(--tx);background:var(--sf);border:1px solid var(--ln2);border-radius:12px;padding:0 14px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.go{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:var(--on);font-weight:700;font-size:17px;margin-top:20px}
+button:disabled{opacity:.45;cursor:default}
+.op{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:92px;padding:14px 18px;margin:12px 0;text-align:left;background:var(--sf);border:2px solid var(--ln);border-radius:16px}
+.op b{display:block;font:600 25px/1.25 'Paperlogy','Pretendard Variable',sans-serif}
+.op span{color:var(--mu);font-size:14px}
+.op .st{color:var(--ac);font-weight:700;font-size:15px}
+.op.on{border-color:var(--ac);background:#2a191d}
+.msg{min-height:26px;font-size:15px;margin-top:10px} .bad{color:var(--bad)} .ok{color:var(--ok)}
+.nt{border-top:1px solid var(--ln);margin-top:22px;padding-top:16px;font-size:15px;color:var(--t2)}
+.nt div{margin-bottom:8px} .nt b{color:var(--tx)}
+.lk{background:none;border:0;color:var(--mu);text-decoration:underline;padding:12px 0;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:560px){.cols{grid-template-columns:1fr}}
+.col{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.col h2{font:600 20px 'Paperlogy','Pretendard Variable',sans-serif;margin:0 0 8px}
+.r{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--ln)}
+.r em{font-style:normal;color:var(--mu);font-size:13px;flex:1} .r button{background:none;border:1px solid var(--ln2);border-radius:9px;height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+a{color:var(--ac)}
+</style></head><body><main id="app"><p>불러오는 중…</p></main>
+<script>
+/* 수업 시간 고르기 (1224 유강). DB = 06_자동화/통합_작업실/schema_v134_time_pick.sql
+ * 학생: 이름 + 학생 번호 뒤 4자리, 또는 ?t=<포털 토큰> · 교사: ?admin(대시보드 로그인) · 미리보기: ?demo[=admin] */
+const SB_URL='https://bkgerndnwukvuuqdgnxt.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
+const Q=new URLSearchParams(location.search),DEMO=Q.has('demo'),ADMIN=Q.has('admin')||Q.get('demo')==='admin',TOK=Q.get('t');
+const sb=DEMO?null:supabase.createClient(SB_URL,SB_ANON);
+const $=s=>document.querySelector(s),A=$('#app');
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hh=t=>{const [h,m]=t.split(':').map(Number);return `${h>12?h-12:h}시${m?` ${m}분`:''}`};
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}(${'일월화수목금토'[new Date(d+'T00:00:00Z').getUTCDay()]})`;
+const kt=x=>{const d=new Date(new Date(x).getTime()+9*36e5),h=d.getUTCHours(),m=d.getUTCMinutes();return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${h<12?'오전':'오후'} ${h%12||12}시${m?` ${m}분`:''}`};
+let ME={},D=null,DP=null;
+const demoT=[['18:00','20:00'],['20:00','22:00']];
+async function rpc(f,a){
+  if(DEMO){const b={날짜:'2026-12-25',타임:demoT,마감:'2026-12-25T06:00:00Z',제목:'지수 복습 수업',닫힘:Q.has('closed')};
+    if(f==='pick_set'){DP=a.p_start;return {ok:true,고름:DP}} if(f==='pick_staff_set')return{ok:true};
+    if(f==='pick_staff')return {...b,학생:[['가나다','고2S',null],['라마바','고2S','20:00'],['사아자','고2A','18:00'],['차카타','고2A',null]].map(([n,c,p],i)=>({학생ID:'x'+i,이름:n,반:c,고름:p,고른이:p&&'학생',원래:c==='고2S'?'18:00':'20:00'}))};
+    if(f==='pick_info')return b; return {...b,이름:'미리보기',반:'고2S',원래:'18:00',과제마감:'17:30',고름:DP}}
+  const {data,error}=await sb.rpc(f,a||{}); if(error) throw error; return data }
+const fail=()=>'연결이 잘 안 됐어요. 잠시 뒤 다시 눌러 주세요.';
+function login(i){
+  A.innerHTML=`<div class="br">수학은유강</div><h1>${md(i.날짜)} 수업,<br>몇 시에 올래요?</h1><p>고2S·고2A는 저녁 6시와 8시 중에 골라서 오면 돼요.</p>
+  <form id="f"><label for="nm">이름</label><input id="nm" autocomplete="name" required maxlength="10">
+  <label for="p4">학생 본인 휴대폰 번호 뒤 4자리</label><input id="p4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+  <button class="go">시간 고르러 가기</button><div class="msg bad" id="m" role="alert"></div></form>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=$('.go');b.disabled=true;$('#m').textContent='';
+    ME={nm:$('#nm').value.trim(),p4:$('#p4').value.trim()};
+    try{const r=await rpc('pick_open',ME);if(r.err)$('#m').textContent=r.err;else{D=r;pick();return}}catch(x){$('#m').textContent=fail()} b.disabled=false}}
+function pick(msg,bad){
+  const cur=D.고름||D.원래;
+  A.innerHTML=`<div class="br">수학은유강 · ${E(D.반)}</div><h1>${E(D.이름)}, ${md(D.날짜)}에<br>몇 시에 올래요?</h1>
+  <p>${D.닫힘?'선택이 끝났어요. 바꾸려면 유강쌤에게 말해 주세요.':`${kt(D.마감)}까지 바꿀 수 있어요.`}</p>
+  ${D.타임.map(([a,b])=>`<button class="op ${a===cur?'on':''}" data-a="${a}" aria-pressed="${a===cur}" ${D.닫힘?'disabled':''}><div><b>저녁 ${hh(a)}</b><span>${a} ~ ${b}</span></div><div class="st">${a===D.고름?'선택함':!D.고름&&a===cur?'원래 시간':''}</div></button>`).join('')}
+  <div class="msg ${bad?'bad':'ok'}" role="status">${E(msg||(D.고름?`저녁 ${hh(D.고름)}로 정해졌어요.`:''))}</div>
+  <div class="nt"><div>안 고르면 원래 시간인 <b>저녁 ${hh(D.원래)}</b> 수업이에요.</div><div>리뷰테스트는 고른 시간에 열려요.</div>
+  <div>과제와 루프 마감은 어느 시간을 골라도 <b>${E(D.과제마감)}</b> 그대로예요.</div></div>
+  ${TOK?'':'<button class="lk" id="out">내가 아니에요</button>'}`;
+  document.querySelectorAll('.op').forEach(b=>b.onclick=async()=>{document.querySelectorAll('.op').forEach(x=>x.disabled=true);
+    try{const r=await rpc('pick_set',{p_start:b.dataset.a,...ME});if(r.err)pick(r.err,1);else{D.고름=r.고름;pick()}}catch(x){pick(fail(),1)}});
+  if($('#out'))$('#out').onclick=()=>{ME={};D=null;DP=null;start()}}
+async function staff(){
+  if(!DEMO){const s=(await sb.auth.getSession()).data.session;if(!s){A.innerHTML='<h1>교사 화면</h1><p><a href="/dashboard/">대시보드</a>에 로그인한 뒤 이 페이지를 새로고침해 주세요.</p>';return}}
+  const d=await rpc('pick_staff');A.className='wide';
+  if(!d||d.없음){A.innerHTML=`<h1>수업 시간 선택</h1><p>${d?'열린 선택이 없어요.':'권한이 없어요.'}</p>`;return}
+  const L=d.학생,n=L.filter(x=>x.고름).length;
+  A.innerHTML=`<div class="br">교사 화면</div><h1>${md(d.날짜)} 누가 몇 시에 오나</h1><p>${L.length}명 중 ${n}명 선택. 안 고른 학생은 원래 반 시간에 넣었어요. 학생 선택은 ${kt(d.마감)}${d.닫힘?'에 끝났어요.':'까지예요.'}</p>
+  <div class="cols">${d.타임.map(([a],i)=>{const G=L.filter(x=>(x.고름||x.원래)===a),o=d.타임[1-i][0];return `<div class="col"><h2>저녁 ${hh(a)} · ${G.length}명</h2>${G.map(x=>`<div class="r"><b>${E(x.이름)}</b><em>${E(x.반.slice(2))}반${x.고름?(x.고른이==='교사'?' · 쌤이 정함':''):' · 아직 안 고름'}</em><button data-s="${E(x.학생ID)}" data-o="${o}">${hh(o)}로</button></div>`).join('')||'<p>없어요</p>'}</div>`}).join('')}</div><div class="msg bad" id="m" role="alert"></div>`;
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await rpc('pick_staff_set',{sid:b.dataset.s,p_day:d.날짜,p_start:b.dataset.o});if(r.err){$('#m').textContent=r.err;b.disabled=false}else staff()}catch(x){$('#m').textContent=fail();b.disabled=false}})}
+async function start(){
+  try{ if(ADMIN){await staff();setInterval(()=>staff().catch(()=>{}),30000);return}
+    if(TOK){ME={tok:TOK};const r=await rpc('pick_open',ME);if(!r.err){D=r;return pick()} ME={}}
+    const i=await rpc('pick_info'); if(!i){A.innerHTML='<div class="br">수학은유강</div><h1>지금 고를 수업이 없어요</h1>';return} login(i)
+  }catch(x){A.innerHTML=`<h1>페이지를 못 열었어요</h1><p>${fail()}</p><button class="go" onclick="location.reload()">다시 열기</button>`}}
+start();
+</script></body></html>
