@@ -3745,6 +3745,7 @@ async function mountTrend(tok,RP,CFG,BAN){
     H.push(card('과제 이행률','써킷 + 개별과제 + 루프'+mean(ht,T.ht_avg,v=>Math.round(v)+'%'),Math.round(L),'%',bars(ht,100,v=>Math.round(v),T.ht_avg,d=>rp[d]),T.ht_avg?'<i class="ba-l"></i>회색 막대 = 반 평균':'')); }
   if(rt.length){ const L=rt[rt.length-1][1];
     H.push(card('리뷰테스트','10점 만점'+mean(rt,T.rt_avg,v=>v.toFixed(1)+'점'),Number(L).toFixed(1),'점',bars(rt,10,v=>Number(v).toFixed(1),T.rt_avg,d=>rp[d]),T.rt_avg?'<i class="ba-l"></i>회색 막대 = 반 평균':'')); }
+  const RVL=!(CORE.tok&&rvCardOn({ban:BAN}))?'':`<a class="rpl1" href="${CORE.url}?t=${encodeURIComponent(CORE.tok)}&go=${encodeURIComponent('리뷰기록')}"><span><small>문제 · 정답 · 해설</small><b>지난 리뷰테스트 다시 보기</b></span><em>열기 →</em></a>`;   // (1224 유강 "리뷰테스트 해설은 안보여?")
   const wk=(W||[]).map(w=>{ const m=String(w.점수||'').match(/([\d.]+)\s*점/); return m?[String(w.주차).slice(0,10),Number(m[1]),w.url]:null; }).filter(Boolean).reverse();
   const wca={}, wal={}; (W||[]).forEach(w=>{ const d=String(w.주차).slice(0,10); if(w.반평균!=null) wca[d]=Number(w.반평균); if(w.전체평균!=null) wal[d]=Number(w.전체평균); });
   if(wk.length){ const L=wk[wk.length-1][1], wu={}; wk.forEach(x=>wu[x[0]]=x[2]);
@@ -3758,6 +3759,7 @@ async function mountTrend(tok,RP,CFG,BAN){
   host.innerHTML=H.length
     ?`<h2>학습 기록<small>${S0?`${E((subjOf(BAN)||{}).과목||'')} · ${E(sd(S0))}부터`:'이번 내신 대비부터'}</small></h2>`+H.join('')+`<div class="note">막대를 누르면 그날 리포트가 열려요.${att.length?'':' 출결은 다음 리포트부터 함께 보여요.'}</div>`
     :`<div class="none">${S0?`${E((subjOf(BAN)||{}).과목||'')} 기록은 ${E(sd(S0))} 수업부터 쌓여요. 수업 다음 날부터 여기에 보여요.`:'아직 쌓인 기록이 없어요. 수업 다음 날부터 여기에 쌓여요.'}</div>`;
+  if(RVL) host.insertAdjacentHTML('beforeend',RVL);
   wireMock(CFG);
 }
 function wireReports(){ const b=$('rp-more'); if(b) b.onclick=()=>{ $('rp-list').classList.add('showall'); b.remove(); }; }
@@ -3864,7 +3866,7 @@ function drawToday2(){
     else D.push({b:t,s:`${MK.제출.점수} / ${MK.제출.만점}점`}); }
   const m=CORE.m, go=g=>CORE.url+'?t='+encodeURIComponent(CORE.tok)+'&go='+encodeURIComponent(g);
   if(m){
-    if(rvCardOn(m)&&m.review){ if(m.review.can&&m.review.cls!=='done') I.push({b:m.review.title,s:m.review.sub,e:(m.review.tap||'시작').replace(' →',''),href:go('리뷰'),o:1}); else if(m.review.cls==='done') D.push({b:'리뷰테스트',s:'오늘 완료'}); }
+    if(rvCardOn(m)&&m.review){ if(m.review.can&&m.review.cls!=='done') I.push({b:m.review.title,s:m.review.sub,e:(m.review.tap||'시작').replace(' →',''),href:go('리뷰'),o:1}); else if(m.review.cls==='done') D.push({b:'리뷰테스트',s:'오늘 완료 · 눌러서 해설 보기',href:go('리뷰')}); }   // (1224 유강) 끝낸 뒤 해설로 가는 길이 없었다
     if(m.loop){ if(m.loop.can&&m.loop.cls!=='done') I.push({b:m.loop.title,s:m.loop.sub,e:(m.loop.tap||'시작').replace(' →',''),href:go('루프'),o:3}); else if(m.loop.cls==='done') D.push({b:'루프 과제',s:'이번 루프 완료'}); }
   } else if(CORE.err) I.push({b:'루프 과제',s:'루프 화면에서 확인해요',e:'열기',href:CORE.url+'?t='+encodeURIComponent(CORE.tok),o:3});
   else if(CORE.tok) I.push({b:'루프 과제',s:'불러오는 중…',e:'',o:3});
