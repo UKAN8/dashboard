@@ -2562,11 +2562,16 @@ function otCard(d){
 }
 function bookCard(d){
   const bn=String(d.학생.반||'').trim();
-  const on=QP.get('book')==='1'||/^예비|^중3/.test(bn)||(/^고1/.test(bn)&&Date.now()>=new Date('2026-12-21T00:00:00+09:00').getTime());
-  if(!on) return '';
+  const BK={'공통수학1':['','234,144,144','#EA9090'],'대수':['alg/','127,172,234','#7FACEA'],'확률과 통계':['stat/','95,199,158','#5FC79E']};
+  const pv={'1':'공통수학1',alg:'대수',stat:'확률과 통계'}[QP.get('book')||''], sj=(typeof SUBJ!=='undefined'&&SUBJ&&SUBJ[bn])||null;
+  const open=x=>Date.now()>=new Date(x+'T00:00:00+09:00').getTime();
+  let nm=pv||'';
+  if(!nm&&sj) nm=open(sj.시작)?sj.과목:'';
+  else if(!nm) nm=/^예비|^중3/.test(bn)?'공통수학1':open('2026-12-21')?(/^고1/.test(bn)?'공통수학1':/^고2/.test(bn)?'대수':/^고3/.test(bn)?'확률과 통계':''):'';
+  const bk=BK[nm]; if(!bk) return '';
   const tk=QP.get('t')||d.토큰||'';
-  return `<a class="card" href="/dashboard/me/book/?t=${encodeURIComponent(tk)}" style="display:block;text-decoration:none;color:inherit;border-color:rgba(234,144,144,.45);background:rgba(234,144,144,.07)">`
-    +`<div class="row"><span class="t"><b>CORE GUIDE</b><span class="dim"> 교재 문항 풀이 · 공통수학1</span></span><span class="n mid" style="font-weight:600;color:#EA9090">열기 →</span></div>`
+  return `<a class="card" href="/dashboard/me/book/${bk[0]}?t=${encodeURIComponent(tk)}" style="display:block;text-decoration:none;color:inherit;border-color:rgba(${bk[1]},.45);background:rgba(${bk[1]},.07)">`
+    +`<div class="row"><span class="t"><b>CORE GUIDE</b><span class="dim"> 교재 문항 풀이 · ${nm}</span></span><span class="n mid" style="font-weight:600;color:${bk[2]}">열기 →</span></div>`
     +`<div class="dim" style="font-size:13px;margin-top:4px">막힌 문항 번호를 누르면 핵심 힌트 → 단계별 풀이 → 정답, 관련 개념까지</div></a>`;
 }
 // (1201 유강) 수업 도구 · 곱셈공식 트레이닝 — 교재 밖 서브 도구, 수업한 DAY 만 열림(반별 여는 시각은 페이지가 앎). 페이지 = /dashboard/drill/ (_drill/build_drill.py)
