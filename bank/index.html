@@ -1,13 +1,18 @@
 <!DOCTYPE html>
-<!-- 웹 문제은행 (P20 · 1209 유강) — 관리자·조교가 DB2(v2 승인판)에서 문항을 골라 학습지 PDF 로.
+<!-- 웹 문제은행 (P20 · 1209 유강 → 1225 카드형 리뉴얼) — 관리자·조교가 DB2(v2 승인판)에서 문항을 골라 학습지 PDF 로.
+     1225 유강 "수학비서 방식처럼 문제가 보이게 · 전반적으로 내가 쓰기 편하게": 표 → 문제 본문이 보이는 카드, 필터·카드·담은 문항을 한 화면에.
      데이터 = schema_v119 bank_* (bank_index · bank_search · bank_get · bank_history · bank_make) + 보관함 bank_set.
      지면 = print.html(같은 폴더) — 미리보기 iframe 과 bank.yml 워커가 같은 파일로 찍는다.
+     카드 속 문제 = 같은 조판 규칙(PP_CSS · PROC_IN 은 build_bank.py 가 v2 조판기에서 끼움) · 폭도 인쇄 단과 같은 84.5mm → 수식 크기·선지 배열이 지면과 같다(번호·꼬리표가 붙는 첫 줄만 다름). 크기는 zoom 으로만 바꾼다.
      빌드: python3 build_bank.py [--staging|--deploy] -->
 <html lang="ko" data-theme="dark" class="solid"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문제은행 · 수학은유강</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"></script>
 <style>/* ── UI 키트 (00_대시보드/_ui) ── */
 /* 수학은유강 UI 토큰 (1118) — Meta Astryx 의 "토큰 층" 벤치마킹: 부품은 그대로, 토큰만 바꾸면 테마가 바뀐다.
@@ -199,75 +204,189 @@ body.u{margin:0;background:var(--u-bg);color:var(--u-text);font:var(--u-fs-md)/1
 .u-sortbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--u-muted);margin:0 0 6px}
 </style>
 <style>
+@font-face{font-family:PL;src:url('assets/Paperlogy-3Light.woff2') format('woff2');font-weight:300}
+@font-face{font-family:PL;src:url('assets/Paperlogy-4Regular.woff2') format('woff2');font-weight:400}
+@font-face{font-family:PL;src:url('assets/Paperlogy-5Medium.woff2') format('woff2');font-weight:500}
+@font-face{font-family:PL;src:url('assets/Paperlogy-7Bold.woff2') format('woff2');font-weight:700}
+.pp{font-family:PL,'Noto Sans CJK KR',sans-serif;font-weight:300;font-size:9.6pt;line-height:1.72;color:#000;word-spacing:.18em;word-break:keep-all}
+.pp .katex{font-size:1.02em;white-space:nowrap}
+.pp .katex .mpunct{margin-right:.16em}
+.pp p{margin:0 0 1.2mm}
+.pp .m{margin:1.6mm 0 1.6mm 1mm}
+.pp .katex-display{margin:0;text-align:left}
+.pp .katex-display>.katex{text-align:left}
+.pp .box{border:.36pt solid #000;padding:1.6mm 2.6mm;margin:1.4mm 0 1.6mm 1mm}
+.pp .box.ctr{text-align:center}
+.pp .box p{margin:.4mm 0}
+.pp .its{display:grid;grid-template-columns:auto 1fr;column-gap:1.6mm;align-items:baseline}
+.pp .its .bd p{margin:0}
+.pp .fig{text-align:center;margin:1.4mm 0}
+.pp .tw{margin:1.4mm 0;display:flex;justify-content:center}
+.pp .tb{border-collapse:collapse}
+.pp .tb td{border:.36pt solid #000;padding:.8mm 2.4mm;text-align:center}
+.pp .tb td p{margin:0}
+.pp .chs{display:grid;gap:0 2mm;margin-top:1mm}
+.pp .chs.c5{grid-template-columns:repeat(5,1fr)}
+.pp .chs.c3{grid-template-columns:repeat(3,1fr)}
+.pp .chs.c2{grid-template-columns:repeat(2,1fr)}
+.pp .chs.c1{grid-template-columns:1fr}
+.pp .ch b{font-weight:300;margin-right:1.2mm}
+.pp .ch p{display:inline;margin:0}
+</style>
+<style>
+html,body{height:100%}
+body.u{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.u-bar{position:relative;flex:none}.u-bar>.in{max-width:none;padding:8px 16px;flex-wrap:nowrap}
+.u-tabs{flex-wrap:nowrap}.u-tabs button{white-space:nowrap}.u-tabs b{font-variant-numeric:tabular-nums}
+#app{flex:1;min-height:0;overflow:hidden}
+.scroll{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--u-line-strong) transparent}
 .u input[type=number],.u input[type=search]{font:inherit;color:var(--u-text);background:var(--u-surface);border:1px solid var(--u-line-strong);border-radius:var(--u-r-sm);height:var(--u-h-control);padding:0 10px}
-.bk{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
-.bk-side{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-right:4px}
-.bk-side h3{font-size:12px;color:var(--u-muted);font-weight:700;margin:14px 0 6px;letter-spacing:.02em}
-.bk-side h3:first-child{margin-top:0}
-.bk-side select,.bk-side input[type=text]{width:100%}
-.tree{font-size:13px;line-height:1.5}
-.tree details{margin:1px 0}.tree summary{cursor:pointer;padding:3px 4px;border-radius:6px;list-style:none;display:flex;gap:6px;align-items:center}
+.u button:focus-visible,.u summary:focus-visible,.u input:focus-visible{outline:2px solid var(--u-accent);outline-offset:1px}
+.page{height:100%;overflow:auto}.page>.in{max-width:1400px;margin:0 auto;padding:20px 22px 60px}
+/* ── 고르기: 필터 | 카드 | 담은 문항 ── */
+.wk{height:100%;display:grid;grid-template-columns:284px minmax(0,1fr) 292px}
+.wk.noside{grid-template-columns:0 minmax(0,1fr) 292px}.wk.notray{grid-template-columns:284px minmax(0,1fr) 0}.wk.noside.notray{grid-template-columns:0 minmax(0,1fr) 0}
+.wk.noside .side,.wk.notray .tray{display:none}
+.side{grid-column:1;border-right:1px solid var(--u-line);background:var(--u-surface);display:flex;flex-direction:column;min-height:0}
+.side .fix{padding:12px 14px 10px;border-bottom:1px solid var(--u-line);flex:none}
+.side .scroll{padding:4px 14px 30px;flex:1}
+.side h3{font-size:12.5px;color:var(--u-text-2);font-weight:700;margin:16px 0 7px;display:flex;align-items:center;gap:6px}
+.side h3 .sp{flex:1}.side h3 .u-btn{height:22px;padding:0 6px;font-size:12px}
+.crs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.crs button{border:1px solid var(--u-line-strong);background:none;color:var(--u-text-2);border-radius:8px;height:32px;font:inherit;font-size:13px;cursor:pointer;padding:0;white-space:nowrap}
+.crs button:hover{border-color:var(--u-muted)}.crs button.on{background:var(--u-accent);border-color:var(--u-accent);color:var(--u-on-accent);font-weight:700}
+.side .tq{width:100%;height:32px;font-size:13px;margin-top:8px}
+.tree{font-size:13px;line-height:1.45;margin:0 -6px}
+.tree summary,.tree .ty{display:flex;gap:7px;align-items:flex-start;padding:4px 6px;border-radius:7px;cursor:pointer;list-style:none}
 .tree summary::-webkit-details-marker{display:none}
-.tree summary:hover{background:var(--u-surface-2)}
-.tree .u1>summary{font-weight:700}.tree .u2{margin-left:14px}.tree .ty{margin-left:30px;display:flex;gap:6px;align-items:flex-start;padding:2px 4px;border-radius:6px;cursor:pointer}
-.tree .ty:hover{background:var(--u-surface-2)}
-.tree .n{margin-left:auto;color:var(--u-faint);font-size:11px;font-variant-numeric:tabular-nums}
-.tree input{margin-top:3px;flex:none}
-.chips{display:flex;gap:4px;flex-wrap:wrap}
-.chip{border:1px solid var(--u-line-strong);background:none;color:var(--u-text-2);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
-.chip.on{background:var(--u-accent-soft);border-color:var(--u-accent);color:var(--u-accent);font-weight:700}
-.chip small{color:var(--u-faint);margin-left:3px}
-.bk-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.bk-top input[type=search]{flex:1;min-width:220px}
-.seg{display:inline-flex;border:1px solid var(--u-line-strong);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:none;color:var(--u-muted);padding:7px 14px;font:inherit;cursor:pointer}
-.seg button.on{background:var(--u-accent-soft);color:var(--u-accent);font-weight:700}
-.ratio{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.ratio label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--u-muted)}
-.ratio input{width:100%;text-align:center}
-.ratio .have{font-size:11px;color:var(--u-faint)}
-.row2{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px}
-.row2 label{display:flex;gap:6px;align-items:center;cursor:pointer}
-table.bt{width:100%;border-collapse:collapse;font-size:13px}
-table.bt th{position:sticky;top:56px;background:var(--u-surface);text-align:left;font-weight:600;color:var(--u-muted);padding:7px 8px;border-bottom:1px solid var(--u-line);cursor:pointer;white-space:nowrap;user-select:none}
-table.bt th.ns{cursor:default}
-table.bt th sup{color:var(--u-accent);margin-left:2px}
-table.bt td{padding:6px 8px;border-bottom:1px solid var(--u-line);vertical-align:top}
-table.bt tr.click:hover td{background:var(--u-surface-2);cursor:pointer}
-table.bt tr.in td{background:var(--u-accent-soft)}
-table.bt td.c{text-align:center}table.bt td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--u-faint)}
-.lv{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}
+.tree summary:hover,.tree .ty:hover{background:var(--u-surface-2)}
+.tree summary:before{content:"›";color:var(--u-muted);width:8px;flex:none;transition:transform .12s}.tree details[open]>summary:before{transform:rotate(90deg)}
+.tree .u1>summary{font-weight:700}.tree .u2{margin-left:12px}.tree .ty{margin-left:32px;color:var(--u-text-2)}
+.tree .ty.on{color:var(--u-text);font-weight:600}.tree .zero{opacity:.45}
+.tree .t{flex:1;min-width:0}.tree .n{color:var(--u-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tree .only{display:none;border:0;background:var(--u-accent-soft);color:var(--u-accent);border-radius:5px;font:inherit;font-size:11.5px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.tree summary:hover .only,.tree .ty:hover .only,.tree .only:focus-visible{display:inline-block}.tree summary:hover .n,.tree .ty:hover .n{display:none}
+.tree input{margin-top:3px;flex:none;accent-color:var(--u-accent)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid var(--u-line-strong);background:none;color:var(--u-text-2);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--u-muted)}.chip small{color:var(--u-muted);margin-left:4px;font-size:11.5px}
+.chip.on{background:var(--u-accent-soft);border-color:var(--u-accent);color:var(--u-accent);font-weight:700}.chip.on small{color:inherit}
+.mid{grid-column:2;display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{flex:none;padding:12px 16px 10px;border-bottom:1px solid var(--u-line);display:flex;flex-direction:column;gap:9px}
+.bar .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar input[type=search]{flex:1;min-width:180px;height:38px}
+.bar .cnt{font-size:14px;white-space:nowrap}.bar .cnt b{font-size:17px;font-family:var(--u-font-display);font-variant-numeric:tabular-nums}
+.bar select{height:var(--u-h-control-sm);font-size:12.5px}
+.sp{flex:1}
+.act-f{border:0;background:var(--u-surface-2);color:var(--u-text-2);border-radius:7px;font:inherit;font-size:12.5px;padding:3px 8px;cursor:pointer;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-f:hover{color:var(--u-text);background:var(--u-line-strong)}.act-f i{font-style:normal;color:var(--u-muted);margin-left:5px}
+.seg{display:inline-flex;border:1px solid var(--u-line-strong);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;color:var(--u-muted);height:26px;padding:0 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--u-text)}.seg button.on{background:var(--u-accent-soft);color:var(--u-accent);font-weight:700}
+.list{flex:1;padding:14px 16px 60px}
+/* ── 문제 카드 ── */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));align-items:stretch}
+.card{background:var(--u-surface);border:1px solid var(--u-line);border-radius:12px;display:flex;flex-direction:column;min-width:0;cursor:pointer;position:relative;padding:9px}
+.card:hover{border-color:var(--u-muted)}
+.card.in{border-color:var(--u-accent);box-shadow:0 0 0 1px var(--u-accent)}
+.card.see{outline:2px solid var(--u-text-2);outline-offset:2px}
+.card .hd{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:13px;min-width:0}
+.card .ck{width:26px;height:26px;flex:none;border-radius:8px;border:1.5px solid var(--u-line-strong);background:none;color:var(--u-muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;font-variant-numeric:tabular-nums}
+.card:hover .ck{border-color:var(--u-accent);color:var(--u-accent)}.card.in .ck{background:var(--u-accent);border-color:var(--u-accent);color:var(--u-on-accent)}
+.card .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.paper{background:#fff;color:#000;border-radius:8px;flex:1;overflow:hidden;position:relative;min-height:110px;max-height:var(--pmax,440px);padding:12px 0 10px 12px}
+[data-paper=dim] .paper{filter:brightness(.87)}
+[data-paper=dark] .paper{filter:invert(.9) hue-rotate(180deg)}
+.paper>.pp{width:84.5mm;zoom:var(--z,1)}
+.paper.long:after{content:"더 있음 — 해설 버튼으로 전체 보기";position:absolute;left:0;right:0;bottom:0;padding:34px 0 8px;text-align:center;font-size:12px;color:#444;background:linear-gradient(rgba(255,255,255,0),#fff 62%)}
+.paper.wait{display:grid;place-items:center;color:#888;font-size:13px}
+.card .an{display:none;margin-top:7px;font-size:13px;color:var(--u-text-2);align-items:baseline;gap:8px}.card .an .pp{color:var(--u-text);font-size:14px;line-height:1.5;word-spacing:0}
+.showans .card .an,.card.ans .an{display:flex}
+.card .ft{display:flex;align-items:center;gap:4px;margin-top:7px;min-width:0}
+.card .src{flex:1;min-width:0;font-size:12px;color:var(--u-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb{border:0;background:none;color:var(--u-text-2);font:inherit;font-size:12.5px;border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap;flex:none}
+.mb:hover{background:var(--u-surface-2);color:var(--u-text)}.mb.bad:hover{color:var(--u-bad)}
+.lv{display:inline-block;min-width:32px;text-align:center;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;flex:none}
 .lv1{background:rgba(120,200,160,.14);color:#9fe0bd}.lv2{background:rgba(140,170,255,.14);color:#b3c6ff}.lv3{background:rgba(255,213,154,.14);color:#ffd59a}.lv4{background:rgba(255,150,120,.16);color:#ffb39a}.lv5{background:rgba(255,110,140,.18);color:#ff9fb4}
-.fl{font-size:11px;color:var(--u-faint);margin-right:4px}.fl.w{color:var(--u-warn)}.fl.b{color:var(--u-bad)}
-.pager{display:flex;gap:6px;align-items:center;justify-content:center;margin:12px 0;font-size:13px;color:var(--u-muted)}
-.cart{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:16px;align-items:start}
-.clist{max-height:calc(100vh - 210px);overflow:auto}
-.ci{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--u-line);border-radius:10px;margin-bottom:4px;background:var(--u-surface);font-size:13px}
-.ci.drag{opacity:.4}.ci.over{border-color:var(--u-accent)}
-.ci .no{font-weight:800;width:24px;color:var(--u-accent);font-variant-numeric:tabular-nums}
-.ci .tx{flex:1;min-width:0}.ci .tx b{font-weight:600}.ci .tx div{color:var(--u-faint);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ci .hd{cursor:grab;color:var(--u-faint)}
-.ci button{border:0;background:none;color:var(--u-muted);cursor:pointer;padding:2px 4px;font-size:13px;border-radius:5px}
-.ci button:hover{background:var(--u-surface-2);color:var(--u-text)}
-.pvwrap{position:sticky;top:64px}
-.pvbar{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--u-muted);flex-wrap:wrap}
-#pv{width:100%;height:calc(100vh - 150px);border:1px solid var(--u-line);border-radius:12px;background:#5b6170}
-.warn{background:var(--u-warn-soft);color:var(--u-warn);border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:8px;line-height:1.55}
+.fl{font-size:11.5px;color:var(--u-muted);flex:none}.fl.w{color:var(--u-warn)}.fl.b{color:var(--u-bad)}
+.more{padding:24px 0;text-align:center;color:var(--u-muted);font-size:13px}
+.empty{padding:60px 20px;text-align:center;color:var(--u-muted);line-height:1.8}
+/* ── 담은 문항 옆칸 ── */
+.tray{grid-column:3;border-left:1px solid var(--u-line);background:var(--u-surface);display:flex;flex-direction:column;min-height:0}
+.tray .th{padding:12px 14px 10px;border-bottom:1px solid var(--u-line)}
+.tray .th .r{display:flex;align-items:center;gap:6px}.tray .th b.n{font-family:var(--u-font-display);font-size:18px}
+.dist{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--u-surface-2);margin:9px 0 5px}.dist i{display:block}
+.d1{background:#7ccba2}.d2{background:#8fa8f5}.d3{background:#e8bd7c}.d4{background:#f0906f}.d5{background:#f06c8c}
+.dl{font-size:12px;color:var(--u-muted)}
+.tray .scroll{flex:1;padding:8px}
+.ti{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:8px;font-size:12.5px;cursor:pointer;border:1px solid transparent}
+.ti:hover{background:var(--u-surface-2)}.ti .no{width:20px;text-align:right;color:var(--u-accent);font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.ti .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .x{border:0;background:none;color:var(--u-muted);cursor:pointer;font:inherit;padding:0 5px;border-radius:5px}.ti .x:hover{color:var(--u-bad)}
+.drag{opacity:.4}.over{border-color:var(--u-accent)!important;background:var(--u-accent-soft)!important}
+.tray .tf{padding:10px 12px;border-top:1px solid var(--u-line);display:flex;gap:6px}.tray .tf .pri{flex:1;justify-content:center;height:40px}
+/* ── 담은 문항 화면 ── */
+.ct{height:100%;display:flex;flex-direction:column}
+.ct .top{flex:none;border-bottom:1px solid var(--u-line);padding:12px 16px 10px;display:flex;flex-direction:column;gap:9px}
+.ct .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.u input.ttl{border-color:transparent;background:none;font-size:20px;font-weight:800;height:38px;padding:0 8px;margin-left:-8px;flex:1;min-width:220px;max-width:640px}
+.u input.ttl:hover{border-color:var(--u-line-strong)}.u input.ttl:focus{background:var(--u-surface)}
+.ct .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ct[data-v=cards] .body{grid-template-columns:minmax(0,1fr) 0}.ct[data-v=paper] .body{grid-template-columns:0 minmax(0,1fr)}
+.ct[data-v=cards] .pvwrap,.ct[data-v=paper] .cl{visibility:hidden;padding:0;overflow:hidden}
+.cl{padding:14px 16px 60px}
+.pvwrap{border-left:1px solid var(--u-line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.pvbar{display:flex;gap:6px;align-items:center;padding:7px 12px;font-size:12.5px;color:var(--u-muted);flex:none}
+#pv{width:100%;flex:1;border:0;background:#3a3d47}
+.nob{border:0;background:none;color:var(--u-accent);font-size:16px;cursor:pointer;padding:2px 5px;border-radius:6px;min-width:26px}.nob:hover{background:var(--u-accent-soft)}.u input.noi{width:58px;height:28px;padding:0 4px;text-align:center}
+.card .gr{cursor:grab;color:var(--u-muted);padding:2px 4px;touch-action:none}
+.warn{background:var(--u-warn-soft);color:var(--u-warn);border-radius:8px;padding:5px 10px;font-size:12.5px;line-height:1.5}
 .warn.bad{background:var(--u-bad-soft);color:var(--u-bad)}
-.tgt{display:inline-flex;gap:6px;align-items:center}
-.sw{display:grid;grid-template-columns:280px 1fr;gap:12px}
-.sw .lst{max-height:60vh;overflow:auto}
-.sw .lst div{padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;border:1px solid transparent}
-.sw .lst div:hover{background:var(--u-surface-2)}.sw .lst div.on{border-color:var(--u-accent);background:var(--u-accent-soft)}
-.card-ifr{width:100%;height:60vh;border:1px solid var(--u-line);border-radius:10px;background:#5b6170}
-.jobs a{margin-right:8px}
-.empty{padding:40px 0;text-align:center;color:var(--u-faint)}
-@media (max-width:1000px){.bk,.cart,.sw{grid-template-columns:1fr}.bk-side,.pvwrap{position:static;max-height:none}}
+.jobs a,.jobs button{margin-right:8px}.job{font-size:13px;color:var(--u-text-2)}.job a{color:var(--u-accent);font-weight:700}
+/* ── 상세(오른쪽 서랍) ── */
+#dw{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--u-bg);border-left:1px solid var(--u-line-strong);box-shadow:var(--u-shadow-pop);z-index:12;display:none;flex-direction:column}
+#dw.on{display:flex}
+#dw .dh{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--u-line);flex:none}
+#dw .scroll{flex:1;padding:14px 16px 40px}
+#dw h4{font-size:13px;margin:20px 0 8px;color:var(--u-text-2)}
+#dw .meta{font-size:13px;color:var(--u-text-2);line-height:1.7;margin-bottom:10px}#dw .meta .u-muted{font-size:12.5px}
+#dw .big>.paper{max-height:none;min-height:0;padding:16px 0 14px 18px;--z:1.48}
+#dw .big>.paper .pp{min-height:20px}
+/* ── 자동 출제 · 바꾸기 팝업 ── */
+.u-modal .sheet.xl{max-width:1240px}
+.ratio{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ratio label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--u-text-2);text-align:center}
+.ratio input{width:100%;text-align:center;font-size:16px}.ratio .have{font-size:12px;color:var(--u-muted)}.ratio .have.no{color:var(--u-warn);font-weight:700}
+.row2{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:13px}.row2 label{display:flex;gap:6px;align-items:center;cursor:pointer}.row2 input{accent-color:var(--u-accent)}
+.swg{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}.swg .scroll{max-height:66vh;padding:3px}
+.srcs{max-height:52vh;margin-top:10px;font-size:13px}.srcs label{display:flex;gap:8px;padding:5px 6px;border-radius:7px;cursor:pointer}.srcs label:hover{background:var(--u-surface-2)}.srcs .n{margin-left:auto;color:var(--u-muted)}.srcs h5{margin:12px 6px 4px;font-size:12.5px;color:var(--u-muted)}
+/* ── 표로 보기 ── */
+table.bt{width:100%;border-collapse:collapse;font-size:13px}
+table.bt th{position:sticky;top:-14px;background:var(--u-surface-2);text-align:left;font-weight:600;color:var(--u-text-2);padding:8px;cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+table.bt th.ns{cursor:default}table.bt th sup{color:var(--u-accent);margin-left:2px}
+table.bt td{padding:6px 8px;border-bottom:1px solid var(--u-line);vertical-align:top}
+table.bt tr.click:hover td{background:var(--u-surface-2);cursor:pointer}table.bt tr.in td{background:var(--u-accent-soft)}
+table.bt td.c{text-align:center}table.bt td.num{text-align:right;color:var(--u-muted)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;font-size:13px;color:var(--u-muted)}
+.stu{display:flex;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}.stu:hover{background:var(--u-surface-2)}
+.pstage{position:fixed;left:0;top:0;width:84.5mm;visibility:hidden;z-index:-1;pointer-events:none}   /* 화면 밖(음수 좌표)에 두면 조판 JS 의 넘침 판정이 틀린다 — 0,0 에 숨긴다 */
+.nar{display:none}
+@media (max-width:1180px){
+  .nar{display:inline-flex}
+  .wk,.wk.noside,.wk.notray,.wk.noside.notray{grid-template-columns:0 minmax(0,1fr) 0}
+  .side,.tray{position:fixed;top:0;bottom:0;z-index:11;width:min(320px,88vw);box-shadow:var(--u-shadow-pop)}.side{left:0}.tray{right:0}
+  .wk .side,.wk .tray{display:none}.wk.oside .side,.wk.otray .tray{display:flex}
+  .wide-only{display:none!important}
+  .ct .body{grid-template-columns:minmax(0,1fr) 0}.ct .pvwrap{visibility:hidden}.ct[data-v=paper] .body{grid-template-columns:0 minmax(0,1fr)}.ct[data-v=paper] .pvwrap{visibility:visible}
+  .swg{grid-template-columns:1fr}.mb{padding:8px 9px}.card .ck{width:34px;height:34px}
+}
+@media (max-width:620px){.u-logo small,.u-bar .u-right,.u-logo{display:none}.u-bar>.in{padding:6px 8px}.bar,.list,.cl,.ct .top{padding-left:10px;padding-right:10px}}
 </style>
 </head><body class="u">
-<div class="u-bar"><div class="in"><div class="u-logo"><i>B</i>문제은행 <small>DB2 · 승인 문항</small></div>
+<div class="u-bar"><div class="in"><div class="u-logo"><i>B</i>문제은행</div>
   <div class="u-tabs" id="tabs"></div><div class="u-right" id="who"></div></div></div>
-<main class="u-main" id="app"><div class="empty">불러오는 중…</div></main>
+<main id="app"><div class="empty">불러오는 중…</div></main>
+<aside id="dw" aria-label="문항 상세"></aside>
 <script>/* ── UI 키트 (00_대시보드/_ui/kit.js) ── */
 /* 수학은유강 UI 도우미 (1118) — window.U. 단일 파일 페이지에 ui_inline.py 가 그대로 넣는다(빌드 도구 없음).
    유강 규칙을 코드로 박아 둔 것: 모든 표 = 정렬 + 첫 열 번호, 정렬은 머리글 누른 순서대로 우선순위(1031) ·
@@ -362,34 +481,86 @@ table.bt td.c{text-align:center}table.bt td.num{text-align:right;font-variant-nu
 })();
 </script>
 <script>
+/* 조판 손질(수식 뒤 간격·선지 열·긴 식 줄이기) — print.html 의 PROC 와 같은 코드를 R 안에서만 돌게 바꾼 것 (build_bank.py 가 끼움) */
+function PROC_IN(R) { 
+R.querySelectorAll('.m').forEach(m=>{const k=m.querySelector('.katex');if(!k)return;const W=m.getBoundingClientRect().width;
+ const w=Math.max(...[...m.querySelectorAll('.katex .base')].map(e=>e.getBoundingClientRect().right))-m.getBoundingClientRect().left;
+ if(w>W+1){const s=Math.max(0.72,W/w*0.98);k.style.fontSize=(s*100).toFixed(1)+'%';m.dataset.shrink=s.toFixed(2)}});
+
+(()=>{const H=/^[가-힣]/;
+R.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display'))return;let e=k;   // auto-render 가 감싼 span 밖으로 올라가 다음 글자를 본다
+ while(!e.nextSibling&&e.parentElement&&e.parentElement.tagName==='SPAN'&&!e.parentElement.classList.contains('katex'))e=e.parentElement;
+ const n=e.nextSibling;if(n&&n.nodeType===3&&/^[)\]’”]*[가-힣]/.test(n.textContent)){if(H.test(n.textContent))e.style.marginRight='.2em';
+  const t=n.textContent,mm=t.match(/^[)\]’”]*[가-힣ㄱ-ㅎ]+[,.?)'’”]*/);   // 1209 유강 검토: 수식과 뒤 조사·낱말 사이에서 줄이 바뀌지 않게 묶는다
+  if(mm&&!e.closest('.chs .ch>b')){const w=document.createElement('span');w.style.whiteSpace='nowrap';e.parentNode.insertBefore(w,e);w.appendChild(e);
+   w.appendChild(document.createTextNode(mm[0]));n.textContent=t.slice(mm[0].length);
+   const pv=w.previousSibling;if(pv&&pv.nodeType===3){const q=pv.textContent.match(/[‘“(\[]+$/);if(q){pv.textContent=pv.textContent.slice(0,-q[0].length);w.insertBefore(document.createTextNode(q[0]),w.firstChild)}}}}});   // 여는 따옴표·괄호도 수식에 붙인다(조건 ‘ / x는)   // 1107 유강 "수식 뒤 한글 여백" 
+const w=document.createTreeWalker(R,NodeFilter.SHOW_TEXT,{acceptNode:n=>(n.parentElement.closest('.katex,script,style')||n.textContent.indexOf(',')<0)?2:1});
+const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ns.forEach(t=>{const parts=t.textContent.split(',');if(parts.length<2)return;const f=document.createDocumentFragment();
+ parts.forEach((p,i)=>{f.appendChild(document.createTextNode(p+(i<parts.length-1?',':'')));if(i<parts.length-1){const s=document.createElement('span');s.style.marginLeft='.16em';f.appendChild(s)}});t.replaceWith(f)});
+// 1107 키 큰 인라인 수식(∫ 위끝·아래끝, 분수, 큰 괄호): 윗줄·아랫줄과 닿지 않게 그 줄만 벌린다(평가원 방식)
+R.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display'))return;let H=0,D=0;
+ k.querySelectorAll('.katex-html>.base>.strut').forEach(s=>{const h=parseFloat(s.style.height)||0,d=-(parseFloat(s.style.verticalAlign)||0);H=Math.max(H,h-d);D=Math.max(D,d)});
+ const pt=Math.max(0,H-0.95),pb=Math.max(0,D-0.32);
+ if(pt>0||pb>0){k.style.display='inline-block';k.style.paddingTop=(pt>0?pt*0.5+0.12:0).toFixed(2)+'em';k.style.paddingBottom=(pb>0?pb*0.5+0.12:0).toFixed(2)+'em';k.classList.add('tall')}});
+// 1112 문장 속 수식 한 덩어리가 단보다 넓으면(해설 g'(x)=… 긴 줄) 그 식만 줄인다 — 최대 72%(조판규칙 §3-4), 단 경계를 넘지 않게
+const _mm=document.createElement('div');_mm.style.width='1mm';document.body.appendChild(_mm);const MM=_mm.getBoundingClientRect().width;_mm.remove();
+R.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display,.chs'))return;const b=k.parentElement&&k.parentElement.closest('div,p');if(!b)return;
+ const W=b.clientWidth,w=k.getBoundingClientRect().width;if(w>W+1){const s=Math.max(0.72,W/w*0.98);k.style.fontSize=(1.02*s).toFixed(3)+'em';k.dataset.shrink=s.toFixed(2)}});
+// 선지 열: 선지 글이 칸에 꼭 차면 다음 선지 번호와 붙는다(16번 ①…갖는다.② 사고) — 칸 안에 2mm 여유가 있어야 그 열 수를 쓴다(조판규칙 §2-6)
+const natW=c=>{const r=document.createRange();r.selectNodeContents(c);return r.getBoundingClientRect().width};
+R.querySelectorAll('.chs').forEach(g=>{if(g.querySelector('.mfrac'))g.classList.add('fr');
+ const lh=parseFloat(getComputedStyle(g).lineHeight)||28;const wraps=()=>[...g.children].some(c=>c.scrollWidth>c.clientWidth+1||natW(c)>c.clientWidth-2*MM||c.getBoundingClientRect().height>lh*1.55*(g.classList.contains('fr')?1.6:1));
+ for(const k of ['c5','c3','c2','c1']){g.classList.remove('c5','c3','c2','c1');g.classList.add(k);if(!wraps())break}});
+})();
+
+R.querySelectorAll('.m').forEach(m=>{const k=m.querySelector('.katex');if(!k)return;const W=m.getBoundingClientRect().right;
+ const over=()=>Math.max(0,...[...m.querySelectorAll('.katex .base')].map(e=>e.getBoundingClientRect().right))>W+1;
+ let s=parseFloat(k.style.fontSize)||100;while(over()&&s>60){s-=4;k.style.fontSize=s+'%'}});
+R.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display,.chs,.akc'))return;const b=k.parentElement&&k.parentElement.closest('div,p');if(!b)return;
+ const R=b.getBoundingClientRect().right;if([...k.querySelectorAll('.base')].some(e=>e.getBoundingClientRect().right>R+2)){k.style.whiteSpace='normal';const h=k.querySelector('.katex-html');if(h)h.style.whiteSpace='normal';k.style.display='inline'}});
+R.querySelectorAll('.akc').forEach(c=>{let s=1;while(c.scrollWidth>c.clientWidth+1&&s<5){s++;c.style.gridColumn='span '+s}});
+const _sw=[];R.querySelectorAll('.ex').forEach((ex,i)=>{const R=ex.getBoundingClientRect().right;if([...ex.querySelectorAll('.katex .base,.fig svg,table')].some(k=>k.getBoundingClientRect().right>R+3))_sw.push(i+1)});document.body.dataset.solwide=JSON.stringify(_sw);
+ }
+</script>
+<script>
 const { E, toast, modal, sure } = U;
 const SB_URL = 'https://bkgerndnwukvuuqdgnxt.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
 /* 대시보드와 같은 오리진·같은 프로젝트 — 로그인 세션을 그대로 쓴다 */
 const sb = supabase.createClient(SB_URL, SB_ANON);
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LV = {1: '하', 2: '중', 3: '중상', 4: '상', 5: '최상'};
 const KINDS = ['문제집', '써킷', '써킷변형', '내신기출', '교육청모의', '평가원', '주간고사', '자체제작', '파이널테스트'];
 const SERIES = ['CUSTOM TRAINING', 'THEME TRAINING', 'TARGET TRAINING', 'CORE TRAINING', 'PERSONAL TRAINING', 'REPLAY TRAINING'];
+const SHORT = { '공통수학1': '공수1', '공통수학2': '공수2', '대수': '대수', '미적분1': '미적1', '확률과 통계': '확통', '미적분2': '미적2', '기하': '기하' };
+const CORD = Object.keys(SHORT);
+const sc = c => SHORT[c] || c;
 const LS = { get: (k, d) => { try { const v = localStorage.getItem('bank.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
              set: (k, v) => { try { localStorage.setItem('bank.' + k, JSON.stringify(v)); } catch (e) {} } };
 
 /* ── 상태 ── */
 let ROWS = [], BYID = new Map(), TREE = {}, TN = {}, VER = '';
-let TAB = LS.get('tab', 'pick'), MODE = LS.get('mode', 'auto');
-const F = Object.assign({ course: '', types: [], diff: [], kind: [], ans: '', fig: '', variant: true, sealed: false, q: '' }, LS.get('filter', {}));
-let SEARCH = null;                   // 본문 검색 결과 id 집합(null = 검색 안 함)
-let CART = LS.get('cart', []);       // 찍히는 순서
+let TAB = LS.get('tab', 'pick');
+const F = Object.assign({ course: '', types: [], diff: [], kind: [], src: [], ans: '', fig: '', variant: true, sealed: false, q: '' }, LS.get('filter', {}));
+const TYC = LS.get('typesByCourse', {});   // 과목을 오가도 고른 범위가 남게
+let SEARCH = null, TQ = '';                // 본문 검색 결과 id 집합(null = 검색 안 함) · 유형 이름 찾기
+let CART = LS.get('cart', []);             // 찍히는 순서
 const OPT = Object.assign({ 제목: '', 부제: '', 시리즈: 'CUSTOM TRAINING', 배치: 'auto', 표지: true, 꼬리표: true, 출처: false, 이름칸: true, 해설: true }, LS.get('opt', {}));
-let TARGET = LS.get('target', null); // {sid, 이름, 반} | {반} | null
+let TARGET = LS.get('target', null);       // {sid, 이름, 반} | {반} | null
 let HIST = {}, EXCL_HIST = LS.get('exclHist', true);
 let SET_ID = LS.get('setId', null);
 const AUTO = Object.assign({ n: 20, r: [2, 4, 3, 1, 0], spread: 'even', novar: true, nocart: true, order: 'easy' }, LS.get('auto', {}));
-let SORT = [], PAGE = 0, PER = 100;
-const HTML = new Map();               // id → {q, ch, sol, ans, src_full, …}
-let STUDENTS = null, ME = '';
-const OPEN = new Set(LS.get('open', []));   // 펼친 단원·소단원 — 체크해도 열리지 않게 따로 기억(1210 유강)
-const save = () => { LS.set('filter', F); LS.set('cart', CART); LS.set('opt', OPT); LS.set('target', TARGET); LS.set('exclHist', EXCL_HIST); LS.set('setId', SET_ID); LS.set('auto', AUTO); LS.set('tab', TAB); LS.set('mode', MODE); };
+/* 화면 취향: cols 0=자동 · paper dim|white|dark · ans 정답 늘 보기 · sort · as cards|table · cv both|cards|paper */
+const V = Object.assign({ cols: 0, paper: 'dim', ans: false, sort: 'unit', as: 'cards', side: true, tray: true, cv: 'both', seed: 1 }, LS.get('view', {}));
+let SORT = [], PAGE = 0; const PER = 100, STEP = 24;
+let LIST = [], SHOWN = 0;
+const HTML = new Map();                    // id → 서버가 준 원문 {q, ch, sol, ans, src_full}
+const DONE = new Map(), DONES = new Map(); // id → 조판 끝난 {q, ans} · 해설
+let STUDENTS = null, SAVED = '';
+const OPEN = new Set(LS.get('open', []));
+const save = () => { LS.set('filter', F); LS.set('cart', CART); LS.set('opt', OPT); LS.set('target', TARGET); LS.set('exclHist', EXCL_HIST); LS.set('setId', SET_ID); LS.set('auto', AUTO); LS.set('tab', TAB); LS.set('view', V); LS.set('typesByCourse', TYC); };
 
 /* ── 색인 (IndexedDB 캐시 — 판이 같으면 다시 안 받는다) ── */
 const IDB = {
@@ -407,36 +578,33 @@ async function loadIndex(force) {
     IDB.set('index', d);
   }
   VER = d.판 || '';
+  if (force) { HTML.clear(); DONE.clear(); DONES.clear(); }
   TN = {}; TREE = {};
   for (const [c, u, un, sn, no, tn] of d.유형) {
     TN[c + '|' + u + '|' + no] = { un, sn, tn };
     const cu = (TREE[c] = TREE[c] || {}); const node = (cu[u] = cu[u] || { name: un, subs: [] });
     let s = node.subs.find(x => x.name === sn); if (!s) node.subs.push(s = { name: sn, types: [] });
-    s.types.push(no);
+    if (!s.types.includes(no)) s.types.push(no);
   }
   ROWS = d.행.map(a => { const r = { id: a[0], c: a[1], u: a[2], t: a[3], d: a[4], k: a[5], s: a[6], y: a[7], lic: a[8], v: a[9], f: a[10] };
-    const t = TN[r.c + '|' + r.u + '|' + r.t] || {}; r.un = t.un || ''; r.sn = t.sn || ''; r.tn = t.tn || ''; r.g = r.v || r.id; return r; });
+    const t = TN[r.c + '|' + r.u + '|' + r.t] || {}; r.un = t.un || ''; r.sn = t.sn || ''; r.tn = t.tn || ''; r.g = r.v || r.id; r.uk = r.u + String(r.t).padStart(3, '0'); return r; });
   BYID = new Map(ROWS.map(r => [r.id, r]));
   CART = CART.filter(id => BYID.has(id));
-  if (!F.course || !TREE[F.course]) F.course = Object.keys(TREE)[0] || '';
+  if (!F.course || !TREE[F.course]) { F.course = courses()[0] || ''; F.types = []; }
   return true;
 }
+const courses = () => Object.keys(TREE).sort((a, b) => (CORD.indexOf(a) + 99) % 99 - (CORD.indexOf(b) + 99) % 99);
 const tkey = r => r.u + '|' + r.t;
 
-/* ── 거르기 ── */
-function filtered(opts = {}) {
-  const ty = new Set(F.types), df = new Set(F.diff), kd = new Set(F.kind), cart = new Set(CART);
+/* ── 거르기 — skip 에 든 조건은 빼고 센다(필터 옆 숫자용) ── */
+function filtered(o = {}) {
+  const ty = new Set(o.skip === 'types' ? [] : F.types), df = new Set(o.skip === 'diff' ? [] : F.diff), kd = new Set(o.skip === 'kind' ? [] : F.kind), sr = new Set(o.skip === 'src' ? [] : F.src);
+  const noh = EXCL_HIST && TARGET, cart = o.noCart ? new Set(CART) : null;
   return ROWS.filter(r => r.c === F.course
-    && (!ty.size || ty.has(tkey(r)))
-    && (!df.size || df.has(r.d))
-    && (!kd.size || kd.has(r.k))
-    && (!F.ans || (F.ans === 'short') === !!(r.f & 4))
-    && (!F.fig || (F.fig === 'y') === !!(r.f & 1))
-    && (F.variant || !r.v)
-    && (F.sealed || !(r.f & 2))
-    && (!SEARCH || SEARCH.has(r.id))
-    && (!opts.noHist || !EXCL_HIST || !HIST[r.id])
-    && (!opts.noCart || !cart.has(r.id)));
+    && (!ty.size || ty.has(tkey(r))) && (!df.size || df.has(r.d)) && (!kd.size || kd.has(r.k)) && (!sr.size || sr.has(r.s))
+    && (!F.ans || (F.ans === 'short') === !!(r.f & 4)) && (!F.fig || (F.fig === 'y') === !!(r.f & 1))
+    && (F.variant || !r.v) && (F.sealed || !(r.f & 2)) && (!SEARCH || SEARCH.has(r.id))
+    && (!noh || !HIST[r.id]) && (!cart || !cart.has(r.id)));
 }
 async function runSearch() {
   const q = (F.q || '').trim();
@@ -449,453 +617,658 @@ async function loadHist() {
   if (!TARGET) return;
   HIST = (await U.rpc(sb, 'bank_history', TARGET.sid ? { p_sid: TARGET.sid } : { p_ban: TARGET.반 }, () => {})) || {};
 }
+const hashOf = (s, seed) => { let h = seed * 2654435761 >>> 0; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return Math.imul(h ^ h >>> 15, 2246822519) >>> 0; };
+const SORTS = {
+  unit: ['단원·유형 순', (a, b) => a.uk.localeCompare(b.uk) || a.d - b.d || (a.id < b.id ? -1 : 1)],
+  easy: ['쉬운 것부터', (a, b) => a.d - b.d || a.uk.localeCompare(b.uk) || (a.id < b.id ? -1 : 1)],
+  hard: ['어려운 것부터', (a, b) => b.d - a.d || a.uk.localeCompare(b.uk) || (a.id < b.id ? -1 : 1)],
+  year: ['최근 연도부터', (a, b) => (b.y || 0) - (a.y || 0) || a.uk.localeCompare(b.uk) || (a.id < b.id ? -1 : 1)],
+  mix: ['섞어 보기', null],
+};
+function sortCards(rows) {
+  if (V.sort === 'mix') return rows.map(r => [hashOf(r.id, V.seed), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return rows.slice().sort((SORTS[V.sort] || SORTS.unit)[1]);
+}
+
+/* ── 문항 받기 + 조판 ──
+   인쇄 단과 같은 84.5mm 폭의 숨은 칸에서 수식·간격·선지 열을 끝낸 뒤 그 결과를 카드에 넣는다 → 선지 배열·긴 식 처리가 지면과 같다 */
+async function need(ids) {
+  const miss = [...new Set(ids)].filter(id => !HTML.has(id));
+  for (let k = 0; k < miss.length; k += 300) {
+    const got = await U.rpc(sb, 'bank_get', { ids: miss.slice(k, k + 300) });
+    (got || []).forEach(x => HTML.set(x.id, x));
+  }
+}
+let fontsP = null;
+const fonts = () => fontsP = fontsP || Promise.all(['300', '400', '700'].map(w => document.fonts.load(w + ' 10pt PL', '가1'))).catch(() => {});
+async function typeset(parts) {           // [{html}] → 조판된 HTML 배열
+  const st = document.createElement('div'); st.className = 'pp pstage';
+  st.innerHTML = parts.map(h => `<div class="slot1">${h}</div>`).join(''); document.body.appendChild(st);
+  try {
+    await fonts();
+    renderMathInElement(st, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+    void st.offsetHeight; await document.fonts.ready;
+    try { PROC_IN(st); } catch (e) { console.error('PROC_IN', e); }
+    return [...st.children].map(c => c.innerHTML);
+  } finally { st.remove(); }
+}
+async function ready(ids) {
+  await need(ids);
+  const miss = [...new Set(ids)].filter(id => HTML.has(id) && !DONE.has(id));
+  for (let k = 0; k < miss.length; k += 12) {        // 조금씩 — 화면이 안 멈추게
+    const part = miss.slice(k, k + 12);
+    const out = await typeset(part.flatMap(id => { const h = HTML.get(id); return [(h.q || '') + (h.ch || ''), h.ans || '—']; }));
+    part.forEach((id, i) => DONE.set(id, { q: out[i * 2], ans: out[i * 2 + 1] }));
+  }
+}
+async function solOf(id) {
+  await ready([id]);
+  if (!DONES.has(id)) { const h = HTML.get(id); if (!h) return ''; const [s] = await typeset([h.sol || '<p>해설이 없어요</p>']); DONES.set(id, s); }
+  return DONES.get(id);
+}
+/* 자리만 잡아 둔 카드에 문제를 채운다 */
+async function fill(root) {
+  const cards = [...root.querySelectorAll('.card[data-wait]')]; if (!cards.length) return;
+  for (let k = 0; k < cards.length; k += 12) {
+    const part = cards.slice(k, k + 12);
+    await ready(part.map(c => c.dataset.id));
+    part.forEach(putCard);
+  }
+}
+function putCard(c) {
+  const d = DONE.get(c.dataset.id), p = c.querySelector('.paper'); c.removeAttribute('data-wait');
+  if (!d) { p.textContent = '문제를 못 불러왔어요 — 눌러도 담을 수 있어요'; return; }
+  p.classList.remove('wait'); p.innerHTML = `<div class="pp">${d.q}</div>`;
+  const a = c.querySelector('.an .pp'); if (a) a.innerHTML = d.ans;
+  longOne(p);
+}
+const longOne = p => p.classList.toggle('long', p.scrollHeight > p.clientHeight + 6);
+
+/* ── 카드 ── */
+function flags(r) {
+  return (r.f & 4 ? '<span class="fl">단답</span> ' : '') + (r.v ? '<span class="fl">변형</span> ' : '')
+    + (r.f & 2 ? '<span class="fl w" title="내신기출·파이널 — 모의에 쓰려고 봉인한 문항">봉인</span> ' : '') + (HIST[r.id] ? `<span class="fl b">나감${HIST[r.id] > 1 ? ' ' + HIST[r.id] + '명' : ''}</span>` : '');
+}
+const srcOf = r => (r.s && r.s !== r.k ? r.s : r.k) + (r.y ? ' ' + r.y : '');
+function cardHTML(r, mode = 'pick', i = 0) {
+  const at = CART.indexOf(r.id), d = DONE.get(r.id), inC = at >= 0 && mode !== 'cart' && mode !== 'swap';
+  const body = d ? `<div class="paper"><div class="pp">${d.q}</div></div>` : '<div class="paper wait">불러오는 중…</div>';
+  const hd = mode === 'cart' ? `<span class="gr" title="끌어서 순서 바꾸기">⠿</span><button class="nob u-num" data-act="no" title="누르고 번호를 적으면 그 자리로 옮겨요">${i + 1}</button>`
+    : mode === 'swap' ? '' : `<button class="ck" data-act="tog" title="${inC ? '빼기' : '담기'}" aria-label="${inC ? '빼기' : '담기'}">${inC ? at + 1 : '+'}</button>`;
+  const ft = mode === 'cart' ? `<button class="mb" data-act="see">해설</button><button class="mb" data-act="redo" title="같은 유형·난이도에서 바로 다른 문항으로">다른 걸로</button><button class="mb" data-act="swap" title="후보를 보고 고르기">골라 바꾸기</button><button class="mb bad" data-act="rm">빼기</button>`
+    : mode === 'swap' ? '<button class="mb" data-act="take" style="color:var(--u-accent);font-weight:700">이걸로 바꾸기</button>'
+    : `<button class="mb" data-act="ans">정답</button><button class="mb" data-act="see">해설</button>${mode === 'mini' ? '' : '<button class="mb" data-act="same" title="같은 유형·난이도 문항">비슷한</button>'}`;
+  return `<article class="card ${inC ? 'in' : ''}" data-id="${E(r.id)}" data-m="${mode}" ${mode === 'cart' ? `data-i="${i}"` : ''} ${d ? '' : 'data-wait="1"'}>
+    <div class="hd">${hd}<span class="lv lv${r.d}">${LV[r.d] || '?'}</span><span class="tn" title="${E(r.u + ' ' + r.un + ' › ' + r.sn + ' › ' + r.tn)}">${E(r.tn)}</span>${flags(r)}</div>${body}
+    <div class="an"><span class="u-muted">정답</span><div class="pp">${d ? d.ans : ''}</div></div>
+    <div class="ft"><span class="src" title="${E(r.k + ' · ' + srcOf(r))}">${E(srcOf(r))}</span>${ft}</div></article>`;
+}
+/* 카드 폭에 맞춰 종이 배율을 정한다 — 배열은 그대로, 크기만 */
+const COLW = 84.5 / 25.4 * 96;
+function fit(grid) {
+  if (!grid || !grid.isConnected) return; const W = grid.clientWidth; if (!W) return;
+  const want = +grid.dataset.cols || 0, n = want ? Math.min(want, Math.max(1, Math.floor(W / 230))) : Math.max(1, Math.round(W / 400));
+  const z = Math.max(.6, ((W - (n - 1) * 12) / n - 20 - 22) / COLW);
+  if (grid._z && Math.abs(grid._z - z) < .003 && grid._n === n) return; grid._z = z; grid._n = n;
+  grid.style.setProperty('--cols', n); grid.style.setProperty('--z', z.toFixed(3)); grid.style.setProperty('--pmax', Math.round(360 * z + 40) + 'px');
+  grid.querySelectorAll('.paper:not(.wait)').forEach(longOne);
+}
+const RO = new ResizeObserver(es => requestAnimationFrame(() => es.forEach(e => fit(e.target))));
+
+/* ── 담기 · 되돌리기 ── */
+const UNDO = [];
+const mark = () => { UNDO.push({ c: CART.slice(), s: SET_ID }); if (UNDO.length > 50) UNDO.shift(); };
+function undo() { const u = UNDO.pop(); if (!u) { toast('되돌릴 게 없어요'); return; } CART = u.c; SET_ID = u.s; save(); cartChanged(true); }
+function toggleCart(id, on) {
+  if (on === CART.includes(id)) return; mark();
+  if (on) CART.push(id); else CART = CART.filter(x => x !== id);
+  save(); cartChanged();
+}
+function addMany(ids) { const has = new Set(CART), xs = ids.filter(id => !has.has(id)); if (!xs.length) { toast('이미 다 담겨 있어요'); return; } mark(); CART = CART.concat(xs); save(); cartChanged(); toast(`${xs.length}문항 담았어요`); }
+function cartChanged(full) {
+  tabsHTML();
+  const pos = new Map(CART.map((id, i) => [id, i + 1]));
+  $$('.card[data-id]:not([data-m=cart]):not([data-m=swap])').forEach(c => { const n = pos.get(c.dataset.id), b = c.querySelector('.ck'); c.classList.toggle('in', !!n); if (b) { b.textContent = n || '+'; b.title = n ? '빼기' : '담기'; b.setAttribute('aria-label', b.title); } });
+  $$('tr[data-id]').forEach(t => { const n = pos.has(t.dataset.id); t.classList.toggle('in', n); const b = t.querySelector('input'); if (b) b.checked = n; });
+  if (TAB === 'pick') drawTray(); else if (TAB === 'cart') { if (full || !$('.ct')) drawCart(); else cartBody(); }
+  if (DW) dwButton();
+}
 
 /* ── 화면 틀 ── */
+function tabsHTML() {
+  $('#tabs').innerHTML = [['pick', '문항 고르기'], ['cart', `담은 문항 <b>${CART.length}</b>`], ['sets', '보관함']].map(([k, t]) => `<button data-tab="${k}" class="${k === TAB ? 'on' : ''}">${t}</button>`).join('');
+}
+$('#tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) go(b.dataset.tab); };
+function go(t) { TAB = t; save(); closeDw(); draw(); }
 function draw() {
-  const tabs = [['pick', '문항 고르기'], ['cart', `담은 문항 <b>${CART.length}</b>`], ['sets', '보관함']];
-  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === TAB ? 'on' : ''}">${t}</button>`).join('');
-  $('#tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; save(); draw(); });
-  $('#who').innerHTML = `<span>${ROWS.length.toLocaleString()}문항 · 판 ${E(VER)}</span><button class="u-btn sm ghost" id="reidx" title="DB 가 바뀌었으면">색인 새로</button>`;
-  $('#reidx').onclick = async () => { if (await loadIndex(true)) { toast('색인을 새로 받았어요'); draw(); } };
+  tabsHTML();
+  document.body.dataset.paper = V.paper;
+  $('#who').innerHTML = `<button class="u-btn sm ghost" data-g="paper" title="문제 종이 밝기">종이 ${{ dim: '은은하게', white: '하얗게', dark: '어둡게' }[V.paper]}</button><span title="DB 판 ${E(VER)}">${ROWS.length.toLocaleString()}문항</span><button class="u-btn sm ghost" data-g="reidx" title="동기화한 뒤에 누르세요 (지금 판 ${E(VER)})">새로 받기</button>`;
   if (TAB === 'pick') drawPick(); else if (TAB === 'cart') drawCart(); else drawSets();
 }
+$('#who').onclick = async ev => { const g = (ev.target.closest('[data-g]') || {}).dataset; if (!g) return;
+  if (g.g === 'paper') { V.paper = { dim: 'white', white: 'dark', dark: 'dim' }[V.paper]; save(); document.body.dataset.paper = V.paper; ev.target.textContent = '종이 ' + { dim: '은은하게', white: '하얗게', dark: '어둡게' }[V.paper]; }
+  else if (await loadIndex(true)) { toast('문항을 새로 받았어요'); draw(); } };
 
 /* ── 고르기 ── */
-function sideHTML() {
-  const base = ROWS.filter(r => r.c === F.course);
-  const cnt = {}; base.forEach(r => { const k = tkey(r); cnt[k] = (cnt[k] || 0) + 1; });
-  const sel = new Set(F.types);
-  const tree = Object.entries(TREE[F.course] || {}).sort((a, b) => a[0].localeCompare(b[0])).map(([u, node]) => {
-    const uk = node.subs.flatMap(s => s.types.map(t => u + '|' + t));
-    const un = uk.reduce((s, k) => s + (cnt[k] || 0), 0), uon = uk.filter(k => sel.has(k)).length;
-    const subs = node.subs.map(s => {
-      const sk = s.types.map(t => u + '|' + t), son = sk.filter(k => sel.has(k)).length;
-      const tys = s.types.map(t => { const k = u + '|' + t, tn = (TN[F.course + '|' + u + '|' + t] || {}).tn || t;
-        return `<label class="ty"><input type="checkbox" data-ty="${k}" ${sel.has(k) ? 'checked' : ''}><span>${E(tn)}</span><span class="n">${cnt[k] || 0}</span></label>`; }).join('');
-      const k2 = F.course + '|' + u + '|' + s.name;
-      return `<details class="u2" data-ok="${E(k2)}" ${OPEN.has(k2) ? 'open' : ''}><summary><input type="checkbox" data-grp="${sk.join(',')}" ${son && son === sk.length ? 'checked' : ''}>${E(s.name)}<span class="n">${sk.reduce((a, k) => a + (cnt[k] || 0), 0)}</span></summary>${tys}</details>`;
-    }).join('');
-    const k1 = F.course + '|' + u;
-    return `<details class="u1" data-ok="${E(k1)}" ${OPEN.has(k1) ? 'open' : ''}><summary><input type="checkbox" data-grp="${uk.join(',')}" ${uon && uon === uk.length ? 'checked' : ''}>${E(u)} ${E(node.name)}<span class="n">${un}</span></summary>${subs}</details>`;
-  }).join('');
-  const dcnt = {}; base.forEach(r => dcnt[r.d] = (dcnt[r.d] || 0) + 1);
-  const kcnt = {}; base.forEach(r => kcnt[r.k] = (kcnt[r.k] || 0) + 1);
-  const chip = (grp, v, t, on, n) => `<button class="chip ${on ? 'on' : ''}" data-chip="${grp}" data-v="${v}">${t}${n != null ? `<small>${n}</small>` : ''}</button>`;
-  return `<h3>과목</h3><select id="course">${Object.keys(TREE).map(c => `<option ${c === F.course ? 'selected' : ''}>${E(c)}</option>`).join('')}</select>
-    <h3>범위 <span class="u-muted">· 안 고르면 과목 전체</span> ${F.types.length ? `<button class="u-btn sm ghost" id="clrTy">풀기 (${F.types.length})</button>` : ''}</h3><div class="tree">${tree}</div>
-    <h3>난이도</h3><div class="chips">${[1, 2, 3, 4, 5].map(d => chip('diff', d, LV[d], F.diff.includes(d), dcnt[d] || 0)).join('')}</div>
-    <h3>출처</h3><div class="chips">${KINDS.filter(k => kcnt[k]).map(k => chip('kind', k, k, F.kind.includes(k), kcnt[k])).join('')}</div>
-    <h3>정답 형식 · 그림</h3><div class="chips">${chip('ans', 'choice', '선택형', F.ans === 'choice')}${chip('ans', 'short', '단답형', F.ans === 'short')}${chip('fig', 'y', '그림 있음', F.fig === 'y')}${chip('fig', 'n', '그림 없음', F.fig === 'n')}</div>
-    <h3>그 밖</h3><div class="chips">${chip('variant', 1, '숫자 변형 포함', F.variant)}${chip('sealed', 1, '내신기출·파이널 포함', F.sealed)}</div>
-    <h3>대상 학생 <span class="u-muted">· 이미 나간 문항 빼기</span></h3>${tgtHTML()}`;
-}
-function tgtHTML() {
-  const n = Object.keys(HIST).length;
-  return `<div class="tgt">${TARGET ? `<span class="u-tag accent">${E(TARGET.이름 ? TARGET.이름 + ' · ' + (TARGET.반 || '') : TARGET.반 + ' 전체')}</span>` : '<span class="u-muted" style="font-size:12px">없음</span>'}
-    <button class="u-btn sm" data-act="tgt">${TARGET ? '바꾸기' : '고르기'}</button></div>
-    ${TARGET ? `<label style="display:flex;gap:6px;font-size:12px;margin-top:6px;cursor:pointer"><input type="checkbox" id="exh" ${EXCL_HIST ? 'checked' : ''}>나간 문항 ${n}개 빼고 보기·뽑기</label>` : ''}`;
-}
 function drawPick() {
-  const sc = document.querySelector('.bk-side'), keep = sc ? sc.scrollTop : 0, wy = window.scrollY;
-  const list = filtered();
-  $('#app').innerHTML = `<div class="bk"><aside class="bk-side u-card">${sideHTML()}</aside><section>
-    <div class="bk-top"><input type="search" id="q" placeholder="본문 검색 — 글자·수식 (띄어 쓰면 모두 포함)" value="${E(F.q)}">
-      <span class="u-muted" style="font-size:13px">조건에 맞는 문항 <b style="color:var(--u-text)">${list.length.toLocaleString()}</b>${EXCL_HIST && TARGET ? ` · 나간 문항 빼면 ${filtered({ noHist: 1 }).length.toLocaleString()}` : ''}</span>
-      <span style="flex:1"></span><div class="seg"><button data-mode="auto" class="${MODE === 'auto' ? 'on' : ''}">자동 출제</button><button data-mode="list" class="${MODE === 'list' ? 'on' : ''}">직접 고르기</button></div></div>
-    <div id="main"></div></section></div>`;
-  wireSide();
-  $('.bk-side').scrollTop = keep; window.scrollTo(0, wy);
-  $('#q').onkeydown = async ev => { if (ev.key === 'Enter') { F.q = ev.target.value; save(); await runSearch(); PAGE = 0; drawPick(); } };
-  $('#q').onsearch = async ev => { if (!ev.target.value) { F.q = ''; SEARCH = null; save(); drawPick(); } };
-  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { MODE = b.dataset.mode; save(); drawPick(); });
-  if (MODE === 'auto') drawAuto(); else drawList(list);
+  $('#app').innerHTML = `<div class="wk ${V.side ? '' : 'noside'} ${V.tray ? '' : 'notray'}" id="wk">
+    <aside class="side"><div class="fix"><div class="crs">${courses().map(c => `<button data-crs="${E(c)}" class="${c === F.course ? 'on' : ''}">${E(sc(c))}</button>`).join('')}</div>
+      <input type="search" class="tq" id="tq" placeholder="유형 이름 찾기" value="${E(TQ)}"></div>
+      <div class="scroll" id="flt"></div></aside>
+    <section class="mid"><div class="bar">
+      <div class="r"><button class="u-btn nar" data-b="oside">필터</button><input type="search" id="q" placeholder="문제 글자·수식 검색 (띄어 쓰면 모두 들어간 문항) — / 키" value="${E(F.q)}"><button class="u-btn pri" data-b="auto">자동 출제</button><button class="u-btn nar" data-b="otray">담은 문항</button></div>
+      <div class="r" id="sum"></div></div>
+      <div class="list scroll" id="list"></div></section>
+    <aside class="tray" id="tray"></aside></div>`;
+  $('#q').onkeydown = ev => { if (ev.key === 'Enter') search(ev.target.value); };
+  $('#q').onsearch = ev => { if (!ev.target.value && F.q) search(''); };
+  $('#tq').oninput = ev => { TQ = ev.target.value.trim(); drawFilter(); };
+  drawTray(); refresh();
 }
-function wireSide() {
-  document.querySelectorAll('details[data-ok]').forEach(d => d.ontoggle = () => { d.open ? OPEN.add(d.dataset.ok) : OPEN.delete(d.dataset.ok); LS.set('open', [...OPEN]); });
-  $('#course').onchange = async ev => { F.course = ev.target.value; F.types = []; PAGE = 0; save(); if (F.q) await runSearch(); drawPick(); };
-  const c = $('#clrTy'); if (c) c.onclick = () => { F.types = []; save(); drawPick(); };
-  document.querySelectorAll('[data-ty]').forEach(i => i.onchange = () => { const k = i.dataset.ty; F.types = i.checked ? [...new Set([...F.types, k])] : F.types.filter(x => x !== k); PAGE = 0; save(); drawPick(); });
-  document.querySelectorAll('[data-grp]').forEach(i => { i.onclick = ev => ev.stopPropagation(); i.onchange = () => {
-    const ks = i.dataset.grp.split(','); F.types = i.checked ? [...new Set([...F.types, ...ks])] : F.types.filter(x => !ks.includes(x)); PAGE = 0; save(); drawPick(); }; });
-  document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
-    const g = b.dataset.chip, v = b.dataset.v;
-    if (g === 'diff') { const d = +v; F.diff = F.diff.includes(d) ? F.diff.filter(x => x !== d) : [...F.diff, d]; }
-    else if (g === 'kind') F.kind = F.kind.includes(v) ? F.kind.filter(x => x !== v) : [...F.kind, v];
-    else if (g === 'ans' || g === 'fig') F[g] = F[g] === v ? '' : v;
-    else F[g] = !F[g];
-    PAGE = 0; save(); drawPick(); });
-  document.querySelectorAll('[data-act="tgt"]').forEach(b => b.onclick = pickTarget);
-  const x = $('#exh'); if (x) x.onchange = () => { EXCL_HIST = x.checked; save(); draw(); };
+async function search(q) { F.q = q.trim(); save(); $('#list').innerHTML = '<div class="empty">찾는 중…</div>'; await runSearch(); refresh(); }
+function refresh() { PAGE = 0; save(); drawFilter(); drawSum(); drawList(); }   // 조건이 바뀌면 여기만
+function drawFilter() {
+  const box = $('#flt'), keep = box.scrollTop, cnt = {}, dc = {}, kc = {};
+  filtered({ skip: 'types' }).forEach(r => { const k = tkey(r); cnt[k] = (cnt[k] || 0) + 1; });
+  filtered({ skip: 'diff' }).forEach(r => dc[r.d] = (dc[r.d] || 0) + 1);
+  filtered({ skip: 'kind' }).forEach(r => kc[r.k] = (kc[r.k] || 0) + 1);
+  const sel = new Set(F.types), hit = s => !TQ || s.replace(/\s/g, '').toLowerCase().includes(TQ.replace(/\s/g, '').toLowerCase());
+  const chk = ks => { const n = ks.filter(k => sel.has(k)).length; return `data-grp="${ks.join(',')}" ${n && n === ks.length ? 'checked' : ''} ${n && n < ks.length ? 'data-some="1"' : ''}`; };
+  const sum = ks => ks.reduce((a, k) => a + (cnt[k] || 0), 0);
+  const tree = Object.entries(TREE[F.course] || {}).sort((a, b) => a[0].localeCompare(b[0])).map(([u, node]) => {
+    const uh = hit(node.name);
+    const subs = node.subs.map(s => {
+      const sh = uh || hit(s.name), ts = s.types.filter(t => sh || hit((TN[F.course + '|' + u + '|' + t] || {}).tn || '')); if (!ts.length) return '';
+      const sk = s.types.map(t => u + '|' + t), ok = F.course + '|' + u + '|' + s.name;
+      return `<details class="u2" data-ok="${E(ok)}" ${TQ || OPEN.has(ok) ? 'open' : ''}><summary class="${sum(sk) ? '' : 'zero'}"><input type="checkbox" aria-label="${E(s.name)}" ${chk(sk)}><span class="t">${E(s.name)}</span><span class="n">${sum(sk)}</span><button class="only" data-only="${sk.join(',')}">이것만</button></summary>`
+        + ts.map(t => { const k = u + '|' + t; return `<label class="ty ${sel.has(k) ? 'on' : ''} ${cnt[k] ? '' : 'zero'}"><input type="checkbox" data-ty="${k}" ${sel.has(k) ? 'checked' : ''}><span class="t">${E((TN[F.course + '|' + k] || {}).tn || t)}</span><span class="n">${cnt[k] || 0}</span><button class="only" data-only="${k}">이것만</button></label>`; }).join('') + '</details>';
+    }).join('');
+    if (!subs) return '';
+    const uk = node.subs.flatMap(s => s.types.map(t => u + '|' + t)), ok = F.course + '|' + u;
+    return `<details class="u1" data-ok="${E(ok)}" ${TQ || OPEN.has(ok) ? 'open' : ''}><summary class="${sum(uk) ? '' : 'zero'}"><input type="checkbox" aria-label="${E(node.name)}" ${chk(uk)}><span class="t">${E(u)} ${E(node.name)}</span><span class="n">${sum(uk)}</span><button class="only" data-only="${uk.join(',')}">이것만</button></summary>${subs}</details>`;
+  }).join('');
+  const chip = (g, v, t, on, n) => `<button class="chip ${on ? 'on' : ''}" data-chip="${g}" data-v="${E(v)}" aria-pressed="${!!on}">${t}${n != null ? `<small>${n.toLocaleString()}</small>` : ''}</button>`;
+  const base = new Set(ROWS.filter(r => r.c === F.course).map(r => r.k));
+  box.innerHTML = `<h3>난이도</h3><div class="chips">${[1, 2, 3, 4, 5].map(d => chip('diff', d, LV[d], F.diff.includes(d), dc[d] || 0)).join('')}</div>
+    <h3>단원·유형<span class="sp"></span>${F.types.length ? `<button class="u-btn sm ghost" data-b="clrty">고른 ${F.types.length}개 풀기</button>` : ''}</h3><div class="tree">${tree || '<div class="u-muted" style="padding:6px">그런 이름의 유형이 없어요</div>'}</div>
+    <h3>출처<span class="sp"></span><button class="u-btn sm ghost" data-b="src">교재·시험 고르기</button></h3><div class="chips">${KINDS.filter(k => base.has(k)).map(k => chip('kind', k, k, F.kind.includes(k), kc[k] || 0)).join('')}</div>
+    <h3>형식</h3><div class="chips">${chip('ans', 'choice', '선택형', F.ans === 'choice')}${chip('ans', 'short', '단답형', F.ans === 'short')}${chip('fig', 'y', '그림 있음', F.fig === 'y')}${chip('fig', 'n', '그림 없음', F.fig === 'n')}</div>
+    <h3>같이 보기</h3><div class="chips">${chip('variant', 1, '숫자 변형', F.variant)}${chip('sealed', 1, '내신기출·파이널', F.sealed)}</div>
+    <h3>이미 나간 문항 빼기</h3><div class="chips" style="align-items:center">${TARGET ? `<span class="u-tag accent">${E(tgtName())}</span>` : ''}<button class="u-btn sm" data-b="tgt">${TARGET ? '바꾸기' : '학생·반 고르기'}</button></div>
+    ${TARGET ? `<label style="display:flex;gap:7px;font-size:13px;margin-top:8px;cursor:pointer"><input type="checkbox" id="exh" ${EXCL_HIST ? 'checked' : ''}>나간 문항 ${Object.keys(HIST).length}개 빼고 보기</label>` : ''}`;
+  box.querySelectorAll('[data-some]').forEach(i => i.indeterminate = true);
+  if (!TQ) box.querySelectorAll('details[data-ok]').forEach(d => d.ontoggle = () => { d.open ? OPEN.add(d.dataset.ok) : OPEN.delete(d.dataset.ok); LS.set('open', [...OPEN]); });
+  box.scrollTop = keep;
+}
+const tgtName = () => TARGET ? (TARGET.이름 ? TARGET.이름 + (TARGET.반 ? ' · ' + TARGET.반 : '') : TARGET.반 + ' 전체') : '';
+const tnOf = k => (TN[F.course + '|' + k] || {}).tn || k;
+/* 고른 조건을 말로 — 누르면 그 조건만 풀린다. 단원·소단원을 통째로 골랐으면 한 덩어리로 */
+function chosen() {
+  const out = [], left = new Set(F.types);
+  Object.entries(TREE[F.course] || {}).forEach(([u, n]) => {
+    const uk = n.subs.flatMap(s => s.types.map(t => u + '|' + t));
+    if (uk.length && uk.every(k => left.has(k))) { out.push(['types', uk.join(','), u + ' ' + n.name]); uk.forEach(k => left.delete(k)); return; }
+    n.subs.forEach(s => { const sk = s.types.map(t => u + '|' + t); if (sk.length > 1 && sk.every(k => left.has(k))) { out.push(['types', sk.join(','), s.name]); sk.forEach(k => left.delete(k)); } });
+  });
+  left.forEach(k => out.push(['types', k, tnOf(k)]));
+  F.diff.slice().sort().forEach(d => out.push(['diff', d, '난이도 ' + LV[d]])); F.kind.forEach(k => out.push(['kind', k, k])); F.src.forEach(s => out.push(['src', s, s]));
+  if (F.ans) out.push(['ans', F.ans, F.ans === 'short' ? '단답형' : '선택형']); if (F.fig) out.push(['fig', F.fig, F.fig === 'y' ? '그림 있음' : '그림 없음']);
+  if (F.q) out.push(['q', '', '검색: ' + F.q]);
+  return out;
+}
+function drawSum() {
+  LIST = sortCards(filtered());
+  const cs = chosen(), cut = cs.slice(0, 8);
+  $('#sum').innerHTML = `<span class="cnt"><b>${LIST.length.toLocaleString()}</b>문항</span>${cut.map(c => `<button class="act-f" data-un="${c[0]}" data-v="${E(c[1])}" title="${E(c[2])} — 누르면 풀림">${E(c[2])}<i>✕</i></button>`).join('')}${cs.length > 8 ? `<span class="u-muted" style="font-size:12.5px">외 ${cs.length - 8}개</span>` : ''}${cs.length > 1 ? '<button class="mb" data-b="clrall">모두 풀기</button>' : ''}
+    <span class="sp"></span>${LIST.length && LIST.length <= 200 ? `<button class="u-btn sm" data-b="addall">${LIST.length}문항 모두 담기</button>` : ''}
+    <select id="srt" aria-label="정렬" ${V.as === 'table' ? 'style="display:none"' : ''}>${Object.entries(SORTS).map(([k, s]) => `<option value="${k}" ${V.sort === k ? 'selected' : ''}>${s[0]}</option>`).join('')}</select>
+    ${V.as === 'cards' ? `<span class="seg wide-only" title="카드 크기 (한 줄에 몇 개)">${[[0, '자동'], [2, '2'], [3, '3'], [4, '4'], [5, '5']].map(([n, t]) => `<button data-cols="${n}" class="${V.cols === n ? 'on' : ''}">${t}</button>`).join('')}</span><button class="chip ${V.ans ? 'on' : ''}" data-b="ans" aria-pressed="${V.ans}">정답 보기</button>` : ''}
+    <span class="seg"><button data-as="cards" class="${V.as === 'cards' ? 'on' : ''}">카드</button><button data-as="table" class="${V.as === 'table' ? 'on' : ''}">표</button></span>
+    <span class="wide-only"><button class="mb" data-b="side">${V.side ? '필터 접기' : '필터 펴기'}</button><button class="mb" data-b="tray">${V.tray ? '담은 문항 접기' : '담은 문항 펴기'}</button></span>`;
+}
+let moreIO = null, tok = 0, busyMore = false;
+function drawList() {
+  tok++; busyMore = false; if (moreIO) moreIO.disconnect();
+  const box = $('#list'); box.scrollTop = 0; SHOWN = 0;
+  if (!LIST.length) { box.innerHTML = '<div class="empty">조건에 맞는 문항이 없어요.<br>위의 조건을 하나씩 눌러 풀어 보세요.</div>'; return; }
+  if (V.as === 'table') return drawTable();
+  box.innerHTML = `<div class="grid ${V.ans ? 'showans' : ''}" id="grid" data-cols="${V.cols}"></div><div class="more" id="more"></div>`;
+  const g = $('#grid'); RO.observe(g); fit(g);
+  moreIO = new IntersectionObserver(es => { if (es[0].isIntersecting) more(); }, { root: box, rootMargin: '900px' }); moreIO.observe($('#more'));
+}
+async function more() {
+  if (busyMore || SHOWN >= LIST.length) return; busyMore = true;
+  const my = tok, g = $('#grid'), part = LIST.slice(SHOWN, SHOWN + STEP); SHOWN += part.length;
+  g.insertAdjacentHTML('beforeend', part.map(r => cardHTML(r)).join(''));
+  $('#more').textContent = SHOWN < LIST.length ? '더 불러오는 중…' : `끝 · ${LIST.length.toLocaleString()}문항`;
+  await fill(g); if (my !== tok) return;
+  g.querySelectorAll('.paper:not(.wait):not([data-l])').forEach(p => { p.dataset.l = 1; longOne(p); });
+  busyMore = false;
+  const m = $('#more'); if (m && SHOWN < LIST.length && moreIO) { moreIO.unobserve(m); moreIO.observe(m); }   // 아직 화면 안이면 이어서
 }
 
-/* 자동 출제 — 난이도 비율대로, 유형은 고르게(덜 나온 유형부터), 모자라면 가까운 난이도에서 */
-function drawAuto() {
-  const pool = filtered({ noHist: 1, noCart: AUTO.nocart });
-  const have = [1, 2, 3, 4, 5].map(d => pool.filter(r => r.d === d).length);
-  const tyN = new Set(pool.map(tkey)).size;
-  $('#main').innerHTML = `<div class="u-card">
-    <div class="row2" style="margin-top:0"><label>문항 수 <input type="number" id="an" min="1" max="200" value="${AUTO.n}" style="width:80px"></label>
-      <span class="u-muted">고를 수 있는 문항 ${pool.length.toLocaleString()} · 유형 ${tyN}개</span></div>
-    <h3 style="font-size:13px;margin:16px 0 8px">난이도 비율</h3>
-    <div class="ratio">${[1, 2, 3, 4, 5].map((d, i) => `<label>${LV[d]}<input type="number" min="0" max="10" data-r="${i}" value="${AUTO.r[i]}"><span class="have">있음 ${have[i].toLocaleString()}</span></label>`).join('')}</div>
-    <div class="row2"><span class="u-muted">빠른 비율</span>${[['기본', [2, 4, 3, 1, 0]], ['쉽게', [4, 4, 2, 0, 0]], ['개념', [5, 5, 0, 0, 0]], ['어렵게', [0, 2, 4, 3, 1]], ['상위권', [0, 0, 3, 5, 2]]].map(([t, r]) => `<button class="chip" data-pre="${r.join(',')}">${t}</button>`).join('')}</div>
-    <div class="row2">
-      <label><input type="radio" name="sp" value="even" ${AUTO.spread === 'even' ? 'checked' : ''}>유형 고르게</label>
-      <label><input type="radio" name="sp" value="prop" ${AUTO.spread === 'prop' ? 'checked' : ''}>문항 많은 유형 많이</label>
-      <label><input type="checkbox" id="anv" ${AUTO.novar ? 'checked' : ''}>같은 원문항·변형 겹치지 않게</label>
-      <label><input type="checkbox" id="anc" ${AUTO.nocart ? 'checked' : ''}>담은 문항 빼고</label></div>
-    <div class="row2"><span class="u-muted">순서</span>
-      ${[['easy', '쉬운 것부터'], ['unit', '단원·유형 순'], ['unit_easy', '단원별 쉬운 것부터'], ['shuffle', '섞기']].map(([k, t]) => `<label><input type="radio" name="ao" value="${k}" ${AUTO.order === k ? 'checked' : ''}>${t}</label>`).join('')}</div>
-    <div class="u-acts" style="margin-top:16px"><button class="u-btn pri" id="go-add">뽑아서 담기</button><button class="u-btn" id="go-new">비우고 새로 뽑기</button></div>
-    <div id="amsg"></div></div>`;
-  const rd = () => { AUTO.n = Math.max(1, Math.min(200, +$('#an').value || 20)); AUTO.r = [...document.querySelectorAll('[data-r]')].map(i => Math.max(0, +i.value || 0));
-    AUTO.spread = document.querySelector('[name=sp]:checked').value; AUTO.novar = $('#anv').checked; AUTO.nocart = $('#anc').checked;
-    AUTO.order = document.querySelector('[name=ao]:checked').value; save(); };
-  document.querySelectorAll('#main input').forEach(i => i.onchange = () => { rd(); if (i.id === 'anc') drawAuto(); });
-  document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { AUTO.r = b.dataset.pre.split(',').map(Number); save(); drawAuto(); });
-  $('#go-add').onclick = () => { rd(); autoPick(false); };
-  $('#go-new').onclick = () => { rd(); autoPick(true); };
+/* 표로 보기 — 첫 열 #, 머리글 누른 순서대로 정렬 우선순위, 같은 머리글은 오름 → 내림 → 풀림 */
+const COLS = [
+  { h: '단원', v: r => r.u + ' ' + r.un, f: r => `<span class="u-muted">${E(r.u)}</span> ${E(r.un)}` },
+  { h: '소단원', v: r => r.sn }, { h: '유형', v: r => r.uk, f: r => E(r.tn) },
+  { h: '난이도', v: r => r.d, f: r => `<span class="lv lv${r.d}">${LV[r.d] || '?'}</span>`, c: 1 },
+  { h: '출처', v: r => r.k + ' ' + r.s, f: r => `<span class="u-muted">${E(r.k)}</span> ${r.s !== r.k ? E(r.s) : ''}` },
+  { h: '연도', v: r => r.y || 0, f: r => r.y || '', c: 1 }, { h: '표시', ns: 1, f: r => (r.f & 1 ? '<span class="fl">그림</span> ' : '') + flags(r) },
+];
+function drawTable() {
+  const rows = SORT.length ? LIST.slice().sort((a, b) => { for (const [i, d] of SORT) { const x = COLS[i].v(a), y = COLS[i].v(b); if (x < y) return -d; if (x > y) return d; } return 0; }) : LIST;
+  const pages = Math.max(1, Math.ceil(rows.length / PER)); PAGE = Math.min(PAGE, pages - 1);
+  const part = rows.slice(PAGE * PER, PAGE * PER + PER), cart = new Set(CART);
+  const th = COLS.map((c, i) => { const k = SORT.findIndex(s => s[0] === i); return `<th class="${c.ns ? 'ns' : ''}" ${c.ns ? '' : `data-sk="${i}"`}>${c.h}${k >= 0 ? `<sup>${SORT[k][1] > 0 ? '▲' : '▼'}${SORT.length > 1 ? k + 1 : ''}</sup>` : ''}</th>`; }).join('');
+  $('#list').innerHTML = (SORT.length ? '<button class="u-btn sm ghost" id="sreset" style="margin-bottom:6px">정렬 풀기</button>' : '')
+    + `<table class="bt"><thead><tr><th class="ns" style="width:30px"></th><th class="ns" style="width:44px">#</th>${th}</tr></thead><tbody>`
+    + part.map((r, j) => `<tr class="click ${cart.has(r.id) ? 'in' : ''}" data-id="${E(r.id)}"><td class="c"><input type="checkbox" aria-label="담기" ${cart.has(r.id) ? 'checked' : ''}></td><td class="num">${PAGE * PER + j + 1}</td>${COLS.map(c => `<td${c.c ? ' class="c"' : ''}>${c.f ? c.f(r) : E(c.v(r))}</td>`).join('')}</tr>`).join('')
+    + `</tbody></table><div class="pager"><button class="u-btn sm" data-pg="-1" ${PAGE ? '' : 'disabled'}>이전</button>${PAGE + 1} / ${pages} 쪽<button class="u-btn sm" data-pg="1" ${PAGE < pages - 1 ? '' : 'disabled'}>다음</button></div>`;
+  $$('th[data-sk]').forEach(t => t.onclick = () => { const i = +t.dataset.sk, k = SORT.findIndex(s => s[0] === i); if (k < 0) SORT.push([i, 1]); else if (SORT[k][1] === 1) SORT[k][1] = -1; else SORT.splice(k, 1); drawTable(); });
+  const sr = $('#sreset'); if (sr) sr.onclick = () => { SORT = []; drawTable(); };
+  $$('[data-pg]').forEach(b => b.onclick = () => { PAGE += +b.dataset.pg; drawTable(); $('#list').scrollTop = 0; });
+  $$('tr[data-id]').forEach(t => { t.onclick = ev => { if (ev.target.type === 'checkbox') toggleCart(t.dataset.id, ev.target.checked); else openDw(rows.map(r => r.id), rows.findIndex(r => r.id === t.dataset.id)); }; });
+}
+
+/* ── 담은 문항 옆칸 ── */
+const cartRows = () => CART.map(id => BYID.get(id)).filter(Boolean);
+const distOf = rs => [1, 2, 3, 4, 5].map(d => rs.filter(r => r.d === d).length);
+const distBar = rs => { const n = distOf(rs); return `<div class="dist">${n.map((x, i) => x ? `<i class="d${i + 1}" style="flex:${x}"></i>` : '').join('')}</div>`; };
+const distTxt = rs => distOf(rs).map((n, i) => n ? LV[i + 1] + ' ' + n : '').filter(Boolean).join(' · ');
+/* 제목을 안 적으면 담은 문항으로 이름을 짓는다 — 보관함이 전부 「문제은행 학습지」가 되지 않게 */
+function autoTitle(rs = cartRows()) {
+  if (!rs.length) return '문제은행 학습지';
+  const cs = [...new Set(rs.map(r => r.c))], us = [...new Set(rs.map(r => r.c + '|' + r.u + '|' + r.un))].map(x => x.split('|')[2]), ts = [...new Set(rs.map(r => r.tn))];
+  const bare = s => s.replace(/\s*\(.*\)\s*$/, '');
+  const what = cs.length > 1 ? '종합' : ts.length === 1 ? bare(ts[0]) : us.length === 1 ? us[0] : us.length === 2 ? us.join('·') : `${us[0]} 외 ${us.length - 1}단원`;
+  return `${cs.map(sc).join('·')} ${what}`;
+}
+const titleOf = () => OPT.제목 || autoTitle();
+function drawTray() {
+  const t = $('#tray'); if (!t) return; const rs = cartRows(), keep = (t.querySelector('.scroll') || {}).scrollTop || 0, was = t.dataset.n | 0;
+  t.dataset.n = rs.length;
+  t.innerHTML = `<div class="th"><div class="r"><b>담은 문항</b><b class="n">${rs.length}</b><span class="sp"></span><button class="mb" data-b="undo" title="Ctrl+Z">되돌리기</button><button class="mb nar" data-b="otray">닫기</button></div>
+    ${rs.length ? distBar(rs) + `<div class="dl">${distTxt(rs)}</div>` : ''}</div>
+    <div class="scroll">${rs.map((r, i) => `<div class="ti" data-i="${i}" data-id="${E(r.id)}" draggable="true" title="${E(r.tn)} — 누르면 문제 보기, 끌면 순서 바꾸기"><span class="no">${i + 1}</span><span class="lv lv${r.d}">${LV[r.d]}</span><span class="t">${E(r.tn)}</span><button class="x" data-x="${i}" aria-label="빼기">✕</button></div>`).join('') || '<div class="empty" style="padding:40px 10px">문제 카드를 누르면 여기에 담겨요</div>'}</div>
+    <div class="tf"><button class="u-btn danger" id="clr" style="height:40px" ${rs.length ? '' : 'disabled'}>비우기</button><button class="u-btn pri" data-b="tocart" ${rs.length ? '' : 'disabled'}>확인하고 PDF 만들기</button></div>`;
+  const s = t.querySelector('.scroll'); s.scrollTop = rs.length > was && was ? s.scrollHeight : keep;
+  $('#clr').onclick = clearCart; dnd(t, '.ti');
+}
+function clearCart() { if (!CART.length) return; mark(); CART = []; SET_ID = null; OPT.제목 = ''; save(); cartChanged(true); toast('비웠어요 — 되돌리기로 살릴 수 있어요'); }
+function move(i, j) { if (i === j || j < 0 || j >= CART.length) return; mark(); const x = CART.splice(i, 1)[0]; CART.splice(j, 0, x); save(); cartChanged(); }
+let FROM = null;
+function dnd(root, sel) {
+  root.querySelectorAll(sel).forEach(el => {
+    el.ondragstart = ev => { FROM = +el.dataset.i; el.classList.add('drag'); ev.dataTransfer.effectAllowed = 'move'; };
+    el.ondragend = () => { el.classList.remove('drag'); FROM = null; };
+    el.ondragover = ev => { if (FROM == null) return; ev.preventDefault(); el.classList.add('over'); };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = ev => { ev.preventDefault(); el.classList.remove('over'); const f = FROM; FROM = null; if (f != null) move(f, +el.dataset.i); };
+  });
+}
+
+/* ── 누르기 한곳에서 ── */
+async function setF(fn) { fn(); refresh(); }
+const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
+$('#app').addEventListener('change', ev => { const t = ev.target, d = t.dataset;
+  if (d.ty) setF(() => F.types = t.checked ? [...new Set([...F.types, d.ty])] : F.types.filter(x => x !== d.ty));
+  else if (d.grp) { const ks = d.grp.split(','); setF(() => F.types = t.checked ? [...new Set([...F.types, ...ks])] : F.types.filter(x => !ks.includes(x))); }
+  else if (t.id === 'exh') { EXCL_HIST = t.checked; refresh(); }
+  else if (t.id === 'srt') { V.sort = t.value; if (V.sort === 'mix') V.seed = Date.now() % 1e6; save(); drawSum(); drawList(); } });
+$('#app').addEventListener('click', async ev => {
+  const q = s => ev.target.closest(s); let b;
+  if (b = q('[data-only]')) { ev.preventDefault(); return setF(() => F.types = b.dataset.only.split(',')); }
+  if (b = q('[data-crs]')) { if (b.dataset.crs === F.course) return; TYC[F.course] = F.types; F.course = b.dataset.crs; F.types = (TYC[F.course] || []).slice(); F.src = []; TQ = ''; save(); $$('[data-crs]').forEach(x => x.classList.toggle('on', x === b)); $('#tq').value = ''; if (F.q) await runSearch(); return refresh(); }
+  if (b = q('[data-chip]')) { const g = b.dataset.chip, v = b.dataset.v; return setF(() => { if (g === 'diff') F.diff = flip(F.diff, +v); else if (g === 'kind') F.kind = flip(F.kind, v); else if (g === 'ans' || g === 'fig') F[g] = F[g] === v ? '' : v; else F[g] = !F[g]; }); }
+  if (b = q('[data-un]')) { const g = b.dataset.un, v = b.dataset.v; return setF(() => { if (g === 'types') { const ks = v.split(','); F.types = F.types.filter(k => !ks.includes(k)); } else if (g === 'diff') F.diff = F.diff.filter(x => x !== +v); else if (g === 'q') { F.q = ''; SEARCH = null; $('#q').value = ''; } else if (g === 'ans' || g === 'fig') F[g] = ''; else F[g] = F[g].filter(x => x !== v); }); }
+  if (b = q('[data-cols]:not(.grid)')) { V.cols = +b.dataset.cols; save(); drawSum(); const g = $('#grid'); g.dataset.cols = V.cols; fit(g); return; }
+  if (b = q('[data-as]')) { V.as = b.dataset.as; save(); drawSum(); return drawList(); }
+  if (b = q('[data-x]')) { return toggleCart(CART[+b.dataset.x], false); }
+  if (b = q('[data-b]')) return ACT[b.dataset.b](b);
+  if (b = q('.ti')) return openDw(CART.slice(), +b.dataset.i);
+  if (b = q('.card')) cardClick(b, ev);
+});
+const ACT = {
+  auto: () => openAuto(), src: () => pickSrc(), tgt: () => pickTarget(), undo, tocart: () => go('cart'),
+  clrty: () => setF(() => F.types = []), clrall: () => setF(() => { Object.assign(F, { types: [], diff: [], kind: [], src: [], ans: '', fig: '', q: '' }); SEARCH = null; $('#q').value = ''; }),
+  addall: () => addMany(LIST.map(r => r.id)),
+  ans: b => { V.ans = !V.ans; save(); b.classList.toggle('on', V.ans); b.setAttribute('aria-pressed', V.ans); $('#grid').classList.toggle('showans', V.ans); },
+  side: b => { V.side = !V.side; save(); $('#wk').classList.toggle('noside', !V.side); b.textContent = V.side ? '필터 접기' : '필터 펴기'; },
+  tray: b => { V.tray = !V.tray; save(); $('#wk').classList.toggle('notray', !V.tray); b.textContent = V.tray ? '담은 문항 접기' : '담은 문항 펴기'; },
+  oside: () => { $('#wk').classList.remove('otray'); $('#wk').classList.toggle('oside'); }, otray: () => { $('#wk').classList.remove('oside'); $('#wk').classList.toggle('otray'); },
+};
+function cardClick(c, ev) {
+  const id = c.dataset.id, m = c.dataset.m, a = (ev.target.closest('[data-act]') || {}).dataset, act = a && a.act;
+  if (!act && String(getSelection()).length) return;               // 글자를 끌어 고르는 중이면 담지 않는다
+  if (act === 'ans') return c.classList.toggle('ans');
+  if (act === 'see') { const ids = m === 'cart' ? CART.slice() : m === 'mini' ? [id] : LIST.map(r => r.id); return openDw(ids, ids.indexOf(id)); }
+  if (act === 'same') return similar(id);
+  if (m === 'cart') { const i = +c.dataset.i;
+    if (act === 'no') { const b = ev.target.closest('.nob'), n = document.createElement('input'); n.type = 'number'; n.className = 'noi'; n.min = 1; n.max = CART.length; n.value = i + 1; b.replaceWith(n); n.focus(); n.select(); let ended = 0;
+      const end = go => { if (ended++) return; const to = Math.max(1, Math.min(CART.length, +n.value || i + 1)) - 1; if (go && to !== i) move(i, to); else n.replaceWith(b); };
+      n.onkeydown = e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') end(false); }; n.onblur = () => end(true); return; }
+    if (ev.target.closest('.noi')) return;
+    if (act === 'rm') return toggleCart(id, false); if (act === 'redo') return redo(i); if (act === 'swap') return swap(i);
+    if (!ev.target.closest('.gr')) openDw(CART.slice(), i); return; }
+  toggleCart(id, !CART.includes(id));
+}
+document.addEventListener('pointerdown', ev => { if (!$('#wk')) return; if (matchMedia('(max-width:1180px)').matches && !ev.target.closest('.side,.tray,[data-b=oside],[data-b=otray],.u-modal')) $('#wk').classList.remove('oside', 'otray'); });
+
+/* ── 상세 서랍 — 문제·정답·해설·비슷한 문항. ←→ 넘기기, 스페이스 담기, Esc 닫기 ── */
+let DW = null, dwTok = 0;
+function closeDw() { DW = null; $('#dw').classList.remove('on'); $$('.card.see').forEach(c => c.classList.remove('see')); }
+function openDw(ids, i) { if (i < 0) return; DW = { ids, i }; showDw(); }
+function dwButton() { const b = $('#dwc'); if (!b) return; const on = CART.includes(DW.ids[DW.i]); b.textContent = on ? '빼기' : '담기'; b.classList.toggle('pri', !on); }
+async function showDw() {
+  const my = ++dwTok, id = DW.ids[DW.i], r = BYID.get(id), el = $('#dw'); if (!r) return closeDw();
+  $$('.card.see').forEach(c => c.classList.remove('see'));
+  const c = document.querySelector(`#app .card[data-id="${CSS.escape(id)}"]`); if (c) { c.classList.add('see'); c.scrollIntoView({ block: 'nearest' }); }
+  el.classList.add('on');
+  el.innerHTML = `<div class="dh"><button class="u-btn sm" data-d="-1" ${DW.i ? '' : 'disabled'} title="←">이전</button><button class="u-btn sm" data-d="1" ${DW.i < DW.ids.length - 1 ? '' : 'disabled'} title="→">다음</button><span class="u-muted" style="font-size:12.5px">${DW.i + 1} / ${DW.ids.length.toLocaleString()}</span><span class="sp"></span><button class="u-btn sm" id="dwc" title="스페이스"></button><button class="u-btn sm ghost" data-d="x" title="Esc">닫기</button></div>
+    <div class="scroll"><div class="meta"><span class="lv lv${r.d}">${LV[r.d]}</span> <b style="color:var(--u-text)">${E(r.tn)}</b> ${flags(r)}<br><span class="u-muted">${E(sc(r.c))} › ${E(r.u + ' ' + r.un)} › ${E(r.sn)}<br><span id="dsrc">${E(r.k)} · ${E(srcOf(r))}</span></span></div>
+      <div class="big"><div class="paper"><div class="pp" id="dq"><p style="color:#888">불러오는 중…</p></div></div></div>
+      <h4>정답 · 해설</h4><div class="big"><div class="paper"><div class="pp" id="ds"></div></div></div>
+      <div class="chips" style="margin-top:14px"><button class="u-btn sm" data-d="type">이 유형만 보기</button><button class="u-btn sm ghost" data-d="id" title="오류 알려 줄 때">문항 번호 복사</button></div>
+      <div id="dvar"></div><h4>비슷한 문항 <span class="u-muted" style="font-weight:400">같은 유형 · ${LV[r.d]}</span></h4><div class="grid" data-cols="2" id="dsim"></div></div>`;
+  dwButton();
+  $('#dwc').onclick = () => toggleCart(id, !CART.includes(id));
+  const s = await solOf(id); if (my !== dwTok || !DW) return;
+  const d = DONE.get(id), h = HTML.get(id);
+  $('#dq').innerHTML = d ? d.q : '<p>못 불러왔어요 — 새로 받기를 눌러 보세요</p>'; $('#ds').innerHTML = d ? `<p><b>정답</b> ${d.ans}</p>${s}` : '';
+  if (h && h.src_full) $('#dsrc').textContent = r.k + ' · ' + h.src_full;
+  const vs = ROWS.filter(x => x.g === r.g && x.id !== r.id).slice(0, 4);
+  if (vs.length) $('#dvar').innerHTML = `<h4>숫자만 다른 문항</h4><div class="grid" data-cols="2">${vs.map(x => cardHTML(x, 'mini')).join('')}</div>`;
+  const vi = new Set([r.id, ...vs.map(x => x.id)]);
+  const sim = simRows(r).filter(x => !vi.has(x.id) && x.d === r.d && tkey(x) === tkey(r)).slice(0, 6);
+  $('#dsim').innerHTML = sim.map(x => cardHTML(x, 'mini')).join('') || '<span class="u-muted" style="font-size:13px">없어요</span>';
+  el.querySelectorAll('.grid').forEach(g => { RO.observe(g); fit(g); });
+  await fill(el);
+}
+$('#dw').addEventListener('click', ev => { const b = ev.target.closest('[data-d]');
+  if (b) { const d = b.dataset.d; if (d === 'x') return closeDw(); if (d === 'type') return onlyType(DW.ids[DW.i]);
+    if (d === 'id') { navigator.clipboard.writeText(DW.ids[DW.i]).then(() => toast('복사했어요: ' + DW.ids[DW.i]), () => toast(DW.ids[DW.i])); return; }
+    DW.i += +d; return showDw(); }
+  const c = ev.target.closest('.card'); if (c) cardClick(c, ev); });
+async function onlyType(id, diff) { const r = BYID.get(id); if (r.c !== F.course) { TYC[F.course] = F.types; F.course = r.c; } Object.assign(F, { types: [tkey(r)], diff: diff ? [r.d] : [], kind: [], src: [], ans: '', fig: '', q: '' }); SEARCH = null; TAB = 'pick'; OPEN.add(r.c + '|' + r.u); OPEN.add(r.c + '|' + r.u + '|' + r.sn); LS.set('open', [...OPEN]); save(); closeDw(); draw(); }
+document.addEventListener('keydown', ev => {
+  const inF = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'checkbox', mo = document.querySelector('.u-modal.on');
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !inF && !mo) { ev.preventDefault(); return undo(); }
+  if (inF || mo || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === '/' && $('#q')) { ev.preventDefault(); return $('#q').focus(); }
+  if (!DW) return;
+  if (ev.key === 'Escape') closeDw(); else if (ev.key === 'ArrowLeft' && DW.i > 0) { DW.i--; showDw(); } else if (ev.key === 'ArrowRight' && DW.i < DW.ids.length - 1) { DW.i++; showDw(); }
+  else if (ev.key === ' ') { ev.preventDefault(); const id = DW.ids[DW.i]; toggleCart(id, !CART.includes(id)); }
+});
+
+/* ── 자동 출제(팝업) — 난이도 비율대로, 유형은 고르게(덜 나온 유형부터), 모자라면 가까운 난이도에서 ── */
+function wants(N, rs) { const sum = rs.reduce((a, b) => a + b, 0) || 1, raw = rs.map(x => x * N / sum), w = raw.map(Math.floor);
+  raw.map((x, i) => [x - w[i], i]).sort((a, b) => b[0] - a[0]).slice(0, N - w.reduce((a, b) => a + b, 0)).forEach(([, i]) => w[i]++); return w; }
+function openAuto() {
+  const pool = filtered({ noCart: AUTO.nocart }), have = distOf(pool), tyN = new Set(pool.map(tkey)).size, cs = chosen().map(c => c[2]);
+  const m = modal({ title: '자동 출제', body: `<div id="aw"><div class="u-muted" style="font-size:13.5px;line-height:1.7">${E(sc(F.course))} · ${cs.length ? E(cs.slice(0, 6).join(', ')) + (cs.length > 6 ? ` 외 ${cs.length - 6}개` : '') : '과목 전체'}<br>고를 수 있는 문항 <b style="color:var(--u-text)">${pool.length.toLocaleString()}</b> · 유형 ${tyN}개</div>
+    <div class="row2"><span>문항 수</span><input type="number" id="an" min="1" max="200" value="${AUTO.n}" style="width:76px">${[10, 15, 20, 25, 30, 40].map(n => `<button class="chip" data-n="${n}">${n}</button>`).join('')}</div>
+    <div class="row2" style="margin-bottom:8px"><span>난이도 비율</span>${[['기본', '2,4,3,1,0'], ['쉽게', '4,4,2,0,0'], ['개념', '5,5,0,0,0'], ['중·중상', '0,5,5,0,0'], ['어렵게', '0,2,4,3,1'], ['상위권', '0,0,3,5,2']].map(([t, r]) => `<button class="chip" data-pre="${r}">${t}</button>`).join('')}</div>
+    <div class="ratio">${[1, 2, 3, 4, 5].map((d, i) => `<label>${LV[d]}<input type="number" min="0" max="10" data-r="${i}" value="${AUTO.r[i]}"><span class="have" data-h="${i}"></span></label>`).join('')}</div>
+    <div class="row2"><label><input type="radio" name="sp" value="even" ${AUTO.spread === 'even' ? 'checked' : ''}>유형 고르게</label><label><input type="radio" name="sp" value="prop" ${AUTO.spread === 'prop' ? 'checked' : ''}>문항 많은 유형 많이</label></div>
+    <div class="row2"><label><input type="checkbox" id="anv" ${AUTO.novar ? 'checked' : ''}>숫자만 다른 문항은 하나만</label><label><input type="checkbox" id="anc" ${AUTO.nocart ? 'checked' : ''}>담은 문항 빼고</label></div>
+    <div class="row2"><span>순서</span><select id="ao">${[['easy', '쉬운 것부터'], ['unit', '단원·유형 순'], ['unit_easy', '단원별 쉬운 것부터'], ['shuffle', '섞기']].map(([k, t]) => `<option value="${k}" ${AUTO.order === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="act"><button class="u-btn" id="acx">취소</button>${CART.length ? `<button class="u-btn" id="aadd">담은 ${CART.length}문항에 더하기</button>` : ''}<button class="u-btn pri" id="anew">${CART.length ? '비우고 새로 뽑기' : '뽑기'}</button></div></div>` });
+  const sh = m.sheet, q = s => sh.querySelector(s), qa = s => [...sh.querySelectorAll(s)];
+  const rd = () => { AUTO.n = Math.max(1, Math.min(200, +q('#an').value || 20)); AUTO.r = qa('[data-r]').map(i => Math.max(0, +i.value || 0)); AUTO.spread = q('[name=sp]:checked').value; AUTO.novar = q('#anv').checked; AUTO.nocart = q('#anc').checked; AUTO.order = q('#ao').value; save();
+    const w = AUTO.r.some(x => x) ? wants(AUTO.n, AUTO.r) : [0, 0, 0, 0, 0]; qa('[data-h]').forEach((h, i) => { h.textContent = w[i] ? `${w[i]}문항 / 있음 ${have[i].toLocaleString()}` : `있음 ${have[i].toLocaleString()}`; h.classList.toggle('no', w[i] > have[i]); });
+    qa('[data-pre]').forEach(b => b.classList.toggle('on', b.dataset.pre === AUTO.r.join(','))); qa('[data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === AUTO.n)); };
+  q('#aw').oninput = rd; q('#anc').onchange = () => { rd(); openAuto(); };
+  qa('[data-n]').forEach(b => b.onclick = () => { q('#an').value = b.dataset.n; rd(); });
+  qa('[data-pre]').forEach(b => b.onclick = () => { b.dataset.pre.split(',').forEach((v, i) => qa('[data-r]')[i].value = v); rd(); });
+  const run = fresh => { rd(); if (!AUTO.r.some(x => x)) return m.err('난이도 비율을 하나는 넣어 주세요'); const res = autoPick(fresh); if (!res.n) return m.err('이 조건으로 뽑을 문항이 없어요 — 범위나 조건을 넓혀 주세요'); U.close(); go('cart'); toast(`${res.n}문항 뽑았어요${res.notes.length ? ' · ' + res.notes.join(' · ') : ''}`); };
+  q('#acx').onclick = U.close; q('#anew').onclick = () => run(true); if (q('#aadd')) q('#aadd').onclick = () => run(false);
+  rd();
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function autoPick(fresh) {
-  const base = fresh ? [] : CART.slice();
-  const usedId = new Set(base), usedG = new Set(base.map(id => (BYID.get(id) || {}).g));
-  let pool = filtered({ noHist: 1 }).filter(r => !usedId.has(r.id) && (!AUTO.novar || !usedG.has(r.g)));
-  const N = AUTO.n, rs = AUTO.r, sum = rs.reduce((a, b) => a + b, 0) || 1;
-  // 난이도별 개수(가장 큰 나머지)
-  const raw = rs.map(x => x * N / sum), want = raw.map(Math.floor);
-  raw.map((x, i) => [x - want[i], i]).sort((a, b) => b[0] - a[0]).slice(0, N - want.reduce((a, b) => a + b, 0)).forEach(([, i]) => want[i]++);
-  const byD = {}; for (const r of shuffle(pool)) (byD[r.d] = byD[r.d] || []).push(r);
+  const base = fresh ? [] : CART.slice(), avoid = new Set(AUTO.nocart ? CART : base), usedG = new Set(base.map(id => (BYID.get(id) || {}).g));
+  const pool = filtered().filter(r => !avoid.has(r.id) && (!AUTO.novar || !usedG.has(r.g)));
+  const want = wants(AUTO.n, AUTO.r), byD = {}; for (const r of shuffle(pool)) (byD[r.d] = byD[r.d] || []).push(r);
   const tyUse = {}; base.forEach(id => { const r = BYID.get(id); if (r) tyUse[tkey(r)] = (tyUse[tkey(r)] || 0) + 1; });
   const picks = [], notes = [];
   const take = (d, k) => {
     let got = 0; const arr = byD[d] || [];
     while (got < k && arr.length) {
       let idx = 0;
-      if (AUTO.spread === 'even') {     // 덜 나온 유형 먼저
-        let best = Infinity; for (let i = 0; i < arr.length; i++) { const u = tyUse[tkey(arr[i])] || 0; if (u < best) { best = u; idx = i; if (u === 0) break; } }
-      }
+      if (AUTO.spread === 'even') { let best = Infinity; for (let i = 0; i < arr.length; i++) { const u = tyUse[tkey(arr[i])] || 0; if (u < best) { best = u; idx = i; if (u === 0) break; } } }
       const r = arr.splice(idx, 1)[0];
       if (AUTO.novar && usedG.has(r.g)) continue;
       usedG.add(r.g); tyUse[tkey(r)] = (tyUse[tkey(r)] || 0) + 1; picks.push(r); got++;
     }
     return got;
   };
-  for (let i = 0; i < 5; i++) {
-    const d = i + 1; if (!want[i]) continue;
-    let got = take(d, want[i]);
-    if (got < want[i]) {
-      const miss = want[i] - got; let fill = 0;
-      for (const nd of [d - 1, d + 1, d - 2, d + 2, d - 3, d + 3, d - 4, d + 4].filter(x => x >= 1 && x <= 5)) { if (fill >= miss) break; fill += take(nd, miss - fill); }
-      notes.push(`${LV[d]} ${miss}개 모자라 가까운 난이도로 ${fill}개 채움${fill < miss ? ` (${miss - fill}개 못 채움)` : ''}`);
-    }
-  }
-  const ordered = order(picks, AUTO.order);
-  CART = base.concat(ordered.map(r => r.id)); save();
-  const box = $('#amsg');
-  box.innerHTML = `<div class="${notes.length ? 'warn' : 'u-hint'}" style="margin-top:12px">${ordered.length}문항 담았어요 (지금 ${CART.length}문항).${notes.length ? '<br>' + notes.map(E).join('<br>') : ''} <a href="#" id="tocart">담은 문항 보기 →</a></div>`;
-  $('#tocart').onclick = ev => { ev.preventDefault(); TAB = 'cart'; save(); draw(); };
-  $('#tabs').querySelector('[data-tab=cart]').innerHTML = `담은 문항 <b>${CART.length}</b>`;
+  const miss = want.map((w, i) => w ? w - take(i + 1, w) : 0);      // 먼저 비율대로 다 뽑고, 모자란 만큼만 가까운 난이도에서
+  miss.forEach((ms, i) => { if (!ms) return; const d = i + 1; let got = 0;
+    for (const nd of [d - 1, d + 1, d - 2, d + 2, d - 3, d + 3, d - 4, d + 4].filter(x => x >= 1 && x <= 5)) { if (got >= ms) break; got += take(nd, ms - got); }
+    notes.push(`${LV[d]} ${ms}개 모자람${got ? ` → 가까운 난이도로 ${got}개` : ''}${got < ms ? ` (${ms - got}개 못 채움)` : ''}`); });
+  if (!picks.length) return { n: 0, notes };
+  mark(); CART = base.concat(order(picks, AUTO.order).map(r => r.id)); if (fresh) { SET_ID = null; OPT.제목 = ''; } save();   // 새로 뽑으면 전에 저장한 학습지를 덮지 않는다
+  return { n: picks.length, notes };
 }
 function order(rs, how) {
-  const unitKey = r => r.u + String(r.t).padStart(3, '0');
-  if (how === 'easy') return rs.slice().sort((a, b) => a.d - b.d || unitKey(a).localeCompare(unitKey(b)));
-  if (how === 'unit') return rs.slice().sort((a, b) => unitKey(a).localeCompare(unitKey(b)) || a.d - b.d);
-  if (how === 'unit_easy') return rs.slice().sort((a, b) => a.u.localeCompare(b.u) || a.d - b.d || unitKey(a).localeCompare(unitKey(b)));
+  if (how === 'easy') return rs.slice().sort((a, b) => a.d - b.d || a.uk.localeCompare(b.uk));
+  if (how === 'unit') return rs.slice().sort((a, b) => a.c.localeCompare(b.c) || a.uk.localeCompare(b.uk) || a.d - b.d);
+  if (how === 'unit_easy') return rs.slice().sort((a, b) => a.c.localeCompare(b.c) || a.u.localeCompare(b.u) || a.d - b.d || a.uk.localeCompare(b.uk));
   return shuffle(rs.slice());
 }
 
-/* 직접 고르기 — 표(첫 열 #, 머리글 누른 순서대로 정렬 우선순위, 같은 머리글은 오름 → 내림 → 풀림) */
-const COLS = [
-  { h: '단원', v: r => r.u + ' ' + r.un, f: r => `<span class="u-muted">${E(r.u)}</span> ${E(r.un)}` },
-  { h: '소단원', v: r => r.sn },
-  { h: '유형', v: r => r.u + String(r.t).padStart(3, '0'), f: r => E(r.tn) },
-  { h: '난이도', v: r => r.d, f: r => `<span class="lv lv${r.d}">${LV[r.d] || '?'}</span>`, c: 1 },
-  { h: '출처', v: r => r.k + ' ' + r.s, f: r => `<span class="u-muted">${E(r.k)}</span> ${r.s !== r.k ? E(r.s) : ''}` },
-  { h: '연도', v: r => r.y || 0, f: r => r.y || '', c: 1 },
-  { h: '표시', ns: 1, f: r => flags(r) },
-];
-function flags(r) {
-  return (r.f & 1 ? '<span class="fl">그림</span>' : '') + (r.f & 4 ? '<span class="fl">단답</span>' : '') + (r.v ? '<span class="fl">변형</span>' : '')
-    + (r.f & 2 ? '<span class="fl w">봉인</span>' : '') + (HIST[r.id] ? `<span class="fl b">나감${HIST[r.id] > 1 ? ' ' + HIST[r.id] + '명' : ''}</span>` : '');
-}
-function sortRows(rows) {
-  if (!SORT.length) return rows;
-  return rows.slice().sort((a, b) => { for (const [i, dir] of SORT) { const x = COLS[i].v(a), y = COLS[i].v(b); if (x < y) return -dir; if (x > y) return dir; } return 0; });
-}
-function drawList(list) {
-  const rows = sortRows(list), pages = Math.max(1, Math.ceil(rows.length / PER));
-  PAGE = Math.min(PAGE, pages - 1);
-  const part = rows.slice(PAGE * PER, PAGE * PER + PER), cart = new Set(CART);
-  const allIn = part.length && part.every(r => cart.has(r.id));
-  const th = COLS.map((c, i) => { const k = SORT.findIndex(s => s[0] === i); return `<th class="${c.ns ? 'ns' : ''}" data-sk="${c.ns ? '' : i}">${c.h}${k >= 0 ? `<sup>${SORT[k][1] > 0 ? '▲' : '▼'}${SORT.length > 1 ? k + 1 : ''}</sup>` : ''}</th>`; }).join('');
-  const pager = `<div class="pager"><button class="u-btn sm" data-pg="-1" ${PAGE ? '' : 'disabled'}>‹</button>${PAGE + 1} / ${pages} 쪽 (${rows.length.toLocaleString()}문항)<button class="u-btn sm" data-pg="1" ${PAGE < pages - 1 ? '' : 'disabled'}>›</button></div>`;
-  $('#main').innerHTML = (SORT.length ? `<div class="u-acts"><button class="u-btn sm ghost" id="sreset">정렬 풀기</button></div>` : '')
-    + `<div class="u-card" style="padding:0"><table class="bt"><thead><tr><th class="ns" style="width:30px"><input type="checkbox" id="pall" ${allIn ? 'checked' : ''} title="이 쪽 전부"></th><th class="ns" style="width:44px">#</th>${th}</tr></thead><tbody>`
-    + part.map((r, j) => `<tr class="click ${cart.has(r.id) ? 'in' : ''}" data-open="${E(r.id)}"><td class="c"><input type="checkbox" data-pick="${E(r.id)}" ${cart.has(r.id) ? 'checked' : ''}></td><td class="num">${PAGE * PER + j + 1}</td>`
-      + COLS.map(c => `<td${c.c ? ' class="c"' : ''}>${c.f ? c.f(r) : E(c.v(r))}</td>`).join('') + '</tr>').join('')
-    + `</tbody></table>${part.length ? '' : '<div class="empty">조건에 맞는 문항이 없어요</div>'}</div>` + pager;
-  document.querySelectorAll('th[data-sk]').forEach(t => t.onclick = () => {
-    if (t.dataset.sk === '') return; const i = +t.dataset.sk, k = SORT.findIndex(s => s[0] === i);
-    if (k < 0) SORT.push([i, 1]); else if (SORT[k][1] === 1) SORT[k][1] = -1; else SORT.splice(k, 1);
-    drawList(list); });
-  const sr = $('#sreset'); if (sr) sr.onclick = () => { SORT = []; drawList(list); };
-  document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { PAGE += +b.dataset.pg; drawList(list); window.scrollTo(0, 0); });
-  document.querySelectorAll('[data-pick]').forEach(i => { i.onclick = ev => ev.stopPropagation(); i.onchange = () => { toggleCart(i.dataset.pick, i.checked); i.closest('tr').classList.toggle('in', i.checked); }; });
-  $('#pall').onchange = ev => { part.forEach(r => toggleCart(r.id, ev.target.checked, true)); save(); drawList(list); };
-  document.querySelectorAll('[data-open]').forEach(tr => tr.onclick = () => preview(rows.map(r => r.id), rows.findIndex(r => r.id === tr.dataset.open)));
-}
-function toggleCart(id, on, quiet) {
-  if (on && !CART.includes(id)) CART.push(id);
-  if (!on) CART = CART.filter(x => x !== id);
-  if (!quiet) save();
-  const t = $('#tabs').querySelector('[data-tab=cart]'); if (t) t.innerHTML = `담은 문항 <b>${CART.length}</b>`;
-}
-
-/* ── 문항 HTML(미리보기·지면) — 필요한 것만 받아 둔다 ── */
-async function need(ids) {
-  const miss = ids.filter(id => !HTML.has(id));
-  for (let k = 0; k < miss.length; k += 300) {
-    const got = await U.rpc(sb, 'bank_get', { ids: miss.slice(k, k + 300) });
-    (got || []).forEach(x => HTML.set(x.id, x));
-  }
-}
-const itemOf = id => { const r = BYID.get(id) || {}, h = HTML.get(id) || {};
-  return { id, q: h.q, ch: h.ch, sol: h.sol, ans: h.ans, type_name: r.tn, diff: r.d, src: r.s, src_full: h.src_full, course: r.c }; };
-function frame(el) {                 // print.html 을 띄우고 준비되면 창을 돌려준다
-  return new Promise(ok => { const f = el; if (f.contentWindow && f.contentWindow.BANK_RENDER && f.dataset.ok) return ok(f.contentWindow);
-    f.onload = () => { const w = f.contentWindow; const t = setInterval(() => { if (w.BANK_RENDER) { clearInterval(t); f.dataset.ok = 1; ok(w); } }, 50); };
-    f.src = 'print.html'; });
-}
-
-/* 낱장 미리보기 — ←→ 로 넘기기, 담기/빼기 */
-async function preview(ids, idx) {
-  const show = async () => {
-    const id = ids[idx], r = BYID.get(id), inC = CART.includes(id);
-    const m = modal({ title: `${idx + 1} / ${ids.length} · ${r.tn}`, wide: true,
-      body: `<div class="u-acts" style="margin:0 0 8px"><span class="lv lv${r.d}">${LV[r.d]}</span><span class="u-muted" style="font-size:13px">${E(r.u + ' ' + r.un)} › ${E(r.sn)} · ${E(r.k)} ${E(r.s)} ${flags(r)}</span><span style="flex:1"></span>
-        <button class="u-btn sm" id="pp">← 이전</button><button class="u-btn sm" id="pn">다음 →</button><button class="u-btn sm ${inC ? '' : 'pri'}" id="pc">${inC ? '빼기' : '담기'}</button></div>
-        <iframe class="card-ifr" id="cf"></iframe>` });
-    m.sheet.querySelector('#pp').onclick = () => { if (idx > 0) { idx--; show(); } };
-    m.sheet.querySelector('#pn').onclick = () => { if (idx < ids.length - 1) { idx++; show(); } };
-    m.sheet.querySelector('#pc').onclick = () => { toggleCart(id, !CART.includes(id)); show(); if (TAB === 'pick' && MODE === 'list') { const cb = document.querySelector(`[data-pick="${CSS.escape(id)}"]`); if (cb) { cb.checked = CART.includes(id); cb.closest('tr').classList.toggle('in', cb.checked); } } };
-    await need([id]);
-    const w = await frame(m.sheet.querySelector('#cf'));
-    await w.BANK_CARDS([itemOf(id)], { 해설: true });
-  };
-  document.onkeydown = ev => { if (!document.querySelector('.u-modal.on #cf')) return; if (ev.key === 'ArrowLeft' && idx > 0) { idx--; show(); } if (ev.key === 'ArrowRight' && idx < ids.length - 1) { idx++; show(); } };
-  show();
+/* 교재·시험 고르기 */
+function pickSrc() {
+  const cnt = {}; filtered({ skip: 'src' }).forEach(r => { const k = r.k + '\t' + r.s; cnt[k] = (cnt[k] || 0) + 1; });
+  const all = Object.entries(cnt).map(([k, n]) => [...k.split('\t'), n]).sort((a, b) => KINDS.indexOf(a[0]) - KINDS.indexOf(b[0]) || a[1].localeCompare(b[1], 'ko')), sel = new Set(F.src);
+  const m = modal({ title: '교재·시험 고르기', ok: '적용', body: '<input type="search" id="ss" placeholder="이름 찾기 (예: RPM, 고림고)" style="width:100%"><div class="srcs scroll" id="sl"></div>',
+    danger: F.src.length ? { label: '모두 풀기', fn: async () => { setF(() => F.src = []); return true; } } : null, onOk: async () => { setF(() => F.src = [...sel]); return true; } });
+  const lst = q => { let k0 = ''; m.$('sl').innerHTML = all.filter(a => !q || (a[0] + a[1]).replace(/\s/g, '').toLowerCase().includes(q.replace(/\s/g, '').toLowerCase())).map(([k, s, n]) => `${k !== k0 ? `<h5>${E(k0 = k)}</h5>` : ''}<label><input type="checkbox" value="${E(s)}" ${sel.has(s) ? 'checked' : ''}>${E(s)}<span class="n">${n}</span></label>`).join('') || '<div class="empty">없어요</div>'; };
+  m.$('sl').onchange = ev => ev.target.checked ? sel.add(ev.target.value) : sel.delete(ev.target.value);
+  m.$('ss').oninput = ev => lst(ev.target.value.trim()); lst('');
 }
 
 /* ── 담은 문항 ── */
 let PVZ = LS.get('pvz', 0.62), pvBusy = false, pvAgain = false, pvT = null;
 function warnings() {
-  const rs = CART.map(id => BYID.get(id)).filter(Boolean), w = [];
-  const sealed = rs.filter(r => r.f & 2).length; if (sealed) w.push(`내신기출·파이널(모의 봉인) ${sealed}문항이 들어 있어요`);
-  const g = {}; rs.forEach(r => g[r.g] = (g[r.g] || 0) + 1); const dup = Object.values(g).filter(n => n > 1).length; if (dup) w.push(`같은 원문항의 변형이 겹친 묶음 ${dup}개`);
-  const cs = new Set(rs.map(r => r.c)); if (cs.size > 1) w.push(`과목이 섞였어요: ${[...cs].join(', ')}`);
+  const rs = cartRows(), w = [];
+  const sealed = rs.filter(r => r.f & 2).length; if (sealed) w.push(`내신기출·파이널(봉인) ${sealed}문항`);
+  const g = {}; rs.forEach(r => g[r.g] = (g[r.g] || 0) + 1); const dup = Object.values(g).filter(n => n > 1).length; if (dup) w.push(`숫자만 다른 문항이 겹친 곳 ${dup}군데`);
+  const cs = new Set(rs.map(r => r.c)); if (cs.size > 1) w.push(`과목이 섞임: ${[...cs].map(sc).join(', ')}`);
   const h = rs.filter(r => HIST[r.id]).length; if (h && TARGET) w.push(`대상에게 이미 나간 문항 ${h}개`);
   return w;
 }
+const stamp = () => JSON.stringify([CART, OPT, TARGET && (TARGET.sid || TARGET.반)]);
+const LAY = [['auto', '단에 두 문항'], ['one', '한 단에 한 문항'], ['exam', '시험지형']];
 function drawCart() {
-  const rs = CART.map(id => BYID.get(id)).filter(Boolean);
-  const dist = [1, 2, 3, 4, 5].map(d => rs.filter(r => r.d === d).length);
-  const w = warnings();
-  $('#app').innerHTML = `<div class="u-head"><div><h1>${E(OPT.제목 || '제목 없는 학습지')}</h1><div class="sub">${rs.length}문항 · ${dist.map((n, i) => n ? LV[i + 1] + ' ' + n : '').filter(Boolean).join(' · ') || '비어 있음'}
-      · ${TARGET ? '대상 ' + E(TARGET.이름 || TARGET.반 + ' 전체') : '대상 없음'}${SET_ID ? ` · 보관함 #${SET_ID}` : ''}</div></div><span class="sp"></span>
-    <button class="u-btn" id="o-set">학습지 설정</button><button class="u-btn" data-act="tgt">대상 학생</button><button class="u-btn" id="o-save">보관함에 저장</button><button class="u-btn pri" id="o-make" ${rs.length ? '' : 'disabled'}>PDF 만들기</button></div>
-    <div id="jobbox"></div>
-    <div class="cart"><div>
-      <div class="u-acts" style="margin:0 0 8px"><span class="u-muted" style="font-size:12px">순서</span>
-        <button class="u-btn sm" data-ord="easy">쉬운 것부터</button><button class="u-btn sm" data-ord="unit">단원·유형</button><button class="u-btn sm" data-ord="unit_easy">단원별 쉬운 것부터</button><button class="u-btn sm" data-ord="shuffle">섞기</button>
-        <span style="flex:1"></span><button class="u-btn sm danger" id="clr" ${rs.length ? '' : 'disabled'}>비우기</button></div>
-      ${w.map(x => `<div class="warn">⚠ ${E(x)}</div>`).join('')}
-      <div class="clist" id="clist">${rs.map((r, i) => `<div class="ci" draggable="true" data-i="${i}"><span class="hd" title="끌어서 옮기기">⠿</span><span class="no">${String(i + 1).padStart(2, '0')}</span>
-        <span class="lv lv${r.d}">${LV[r.d]}</span><div class="tx"><b>${E(r.tn)}</b><div>${E(r.u + ' ' + r.un)} · ${E(r.s)} ${flags(r)}</div></div>
-        <button data-up="${i}" title="위로">↑</button><button data-dn="${i}" title="아래로">↓</button><button data-sw="${i}" title="비슷한 문항으로 바꾸기">⇄</button><button data-see="${i}" title="보기">👁</button><button data-rm="${i}" title="빼기">✕</button></div>`).join('')
-        || '<div class="empty">담은 문항이 없어요 — 「문항 고르기」에서 자동 출제하거나 직접 고르세요</div>'}</div></div>
-      <div class="pvwrap"><div class="pvbar"><b style="color:var(--u-text)">미리보기</b><span id="pvst">—</span><span style="flex:1"></span>
-        <button class="u-btn sm ghost" data-z="-1">－</button><span>${Math.round(PVZ * 100)}%</span><button class="u-btn sm ghost" data-z="1">＋</button><button class="u-btn sm" id="pvr">다시 그리기</button></div>
-        <iframe id="pv" title="지면 미리보기"></iframe></div></div>`;
-  $('#o-set').onclick = editOpt; $('#o-save').onclick = () => saveSet(true); $('#o-make').onclick = make;
-  document.querySelectorAll('[data-act="tgt"]').forEach(b => b.onclick = pickTarget);
-  const cl = $('#clr'); if (cl) sure(cl, '정말 비울까요? 한 번 더', async () => { CART = []; SET_ID = null; save(); drawCart(); });
-  document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { CART = order(CART.map(id => BYID.get(id)).filter(Boolean), b.dataset.ord).map(r => r.id); save(); drawCart(); });
-  const mv = (i, j) => { if (j < 0 || j >= CART.length) return; const x = CART.splice(i, 1)[0]; CART.splice(j, 0, x); save(); drawCart(); };
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up - 1));
-  document.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn + 1));
-  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { CART.splice(+b.dataset.rm, 1); save(); drawCart(); });
-  document.querySelectorAll('[data-see]').forEach(b => b.onclick = () => preview(CART.slice(), +b.dataset.see));
-  document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => swap(+b.dataset.sw));
-  let from = null;
-  document.querySelectorAll('.ci').forEach(el => {
-    el.ondragstart = () => { from = +el.dataset.i; el.classList.add('drag'); };
-    el.ondragend = () => el.classList.remove('drag');
-    el.ondragover = ev => { ev.preventDefault(); el.classList.add('over'); };
-    el.ondragleave = () => el.classList.remove('over');
-    el.ondrop = ev => { ev.preventDefault(); const to = +el.dataset.i; if (from != null && from !== to) mv(from, to); from = null; };
-  });
-  document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { PVZ = Math.max(.3, Math.min(1.2, +(PVZ + .08 * +b.dataset.z).toFixed(2))); LS.set('pvz', PVZ); b.parentElement.querySelector('span:nth-of-type(3)').textContent = Math.round(PVZ * 100) + '%'; const w = $('#pv').contentWindow; if (w && w.BANK_ZOOM) w.BANK_ZOOM(PVZ); });
-  $('#pvr').onclick = () => renderPv();
-  showJob();
-  clearTimeout(pvT); pvT = setTimeout(renderPv, 250);
+  $('#app').innerHTML = `<div class="ct" data-v="${V.cv}"><div class="top"><div class="r"><input type="text" class="ttl" id="ttl" value="${E(OPT.제목)}" aria-label="학습지 제목"><span class="sp"></span>
+      <span class="u-muted" id="svst" style="font-size:12.5px"></span><button class="u-btn" id="o-save">저장</button><button class="u-btn pri" id="o-make">PDF 만들기</button></div>
+    <div class="r"><span id="cinfo" style="font-size:13px"></span><span id="cwarn" class="chips"></span><span class="sp"></span><span id="jobbox" class="job"></span></div>
+    <div class="r"><select id="ly" aria-label="배치" style="height:var(--u-h-control-sm);font-size:12.5px">${LAY.map(([k, t]) => `<option value="${k}" ${OPT.배치 === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      ${['표지', '꼬리표', '이름칸', '출처', '해설'].map(k => `<button class="chip ${OPT[k] ? 'on' : ''}" data-o="${k}" aria-pressed="${!!OPT[k]}">${{ 꼬리표: '유형·난이도 표시', 이름칸: '이름 칸' }[k] || k}</button>`).join('')}<button class="mb" id="o-set">부제·시리즈</button><button class="mb" data-b="tgt">${TARGET ? '대상: ' + E(tgtName()) : '대상 학생 정하기'}</button>
+      <span class="sp"></span><select id="ord" aria-label="순서 바꾸기" style="height:var(--u-h-control-sm);font-size:12.5px"><option value="">순서 바꾸기…</option><option value="easy">쉬운 것부터</option><option value="unit">단원·유형 순</option><option value="unit_easy">단원별 쉬운 것부터</option><option value="shuffle">섞기</option></select>
+      <button class="mb" data-b="undo" title="Ctrl+Z">되돌리기</button><button class="mb bad" id="clr2">비우기</button>
+      <span class="seg"><button data-cv="cards" class="${V.cv === 'cards' || (V.cv === 'both' && matchMedia('(max-width:1180px)').matches) ? 'on' : ''}">문제</button><button data-cv="both" class="wide-only ${V.cv === 'both' ? 'on' : ''}">같이</button><button data-cv="paper" class="${V.cv === 'paper' ? 'on' : ''}">지면</button></span></div></div>
+    <div class="body"><div class="cl scroll" id="cl"></div><div class="pvwrap"><div class="pvbar"><b style="color:var(--u-text)">지면</b><span id="pvst">—</span><span class="sp"></span><button class="mb" data-z="-1" aria-label="작게">－</button><span id="pvz">${Math.round(PVZ * 100)}%</span><button class="mb" data-z="1" aria-label="크게">＋</button></div><iframe id="pv" title="지면 미리보기"></iframe></div></div></div>`;
+  $('#ttl').oninput = ev => { OPT.제목 = ev.target.value.trim(); save(); saveState(); pvSoon(900); };
+  $('#o-save').onclick = () => saveSet(true); $('#o-make').onclick = make; $('#o-set').onclick = editOpt; $('#clr2').onclick = clearCart;
+  $('#ly').onchange = ev => { OPT.배치 = ev.target.value; save(); saveState(); pvSoon(0); };
+  $('#ord').onchange = ev => { if (!ev.target.value) return; mark(); CART = order(cartRows(), ev.target.value).map(r => r.id); ev.target.value = ''; save(); cartBody(); };
+  $$('[data-o]').forEach(b => b.onclick = () => { const k = b.dataset.o; OPT[k] = !OPT[k]; b.classList.toggle('on', OPT[k]); b.setAttribute('aria-pressed', OPT[k]); save(); saveState(); pvSoon(0); });
+  $$('[data-cv]').forEach(b => b.onclick = () => { const was = V.cv; V.cv = b.dataset.cv; save(); $('.ct').dataset.v = V.cv; $$('[data-cv]').forEach(x => x.classList.toggle('on', x === b)); if (was === 'cards') pvSoon(0); });
+  $$('[data-z]').forEach(b => b.onclick = () => { PVZ = Math.max(.3, Math.min(1.4, +(PVZ + .08 * +b.dataset.z).toFixed(2))); LS.set('pvz', PVZ); $('#pvz').textContent = Math.round(PVZ * 100) + '%'; const w = $('#pv').contentWindow; if (w && w.BANK_ZOOM) w.BANK_ZOOM(PVZ); });
+  cartBody(); showJob();
+}
+function saveState() { const s = $('#svst'); if (!s) return; const t = $('#ttl'); t.placeholder = autoTitle(); s.textContent = !CART.length ? '' : SET_ID && SAVED === stamp() ? '보관함에 저장됨' : SET_ID ? '고친 내용 저장 전' : '저장 전'; }
+function cartBody() {
+  const rs = cartRows(), box = $('#cl'), keep = box.scrollTop;
+  $('#cinfo').innerHTML = rs.length ? `<b>${rs.length}문항</b> <span class="u-muted">· ${distTxt(rs)}</span>` : '';
+  $('#cwarn').innerHTML = warnings().map(x => `<span class="warn">${E(x)}</span>`).join('');
+  $('#o-make').disabled = $('#o-save').disabled = !rs.length;
+  let g = $('#cg');
+  if (!rs.length) box.innerHTML = '<div class="empty">담은 문항이 없어요.<br><button class="u-btn" data-b="topick" style="margin-top:12px">문항 고르러 가기</button></div>';
+  else {
+    if (!g) { box.innerHTML = '<div class="grid" id="cg" data-cols="0"></div>'; g = $('#cg'); RO.observe(g); fit(g); }
+    g.innerHTML = rs.map((r, i) => cardHTML(r, 'cart', i)).join(''); g.querySelectorAll('.paper:not(.wait)').forEach(longOne);
+    g.querySelectorAll('.card').forEach(c => { const gr = c.querySelector('.gr'); gr.onpointerdown = () => c.draggable = true; c.addEventListener('dragend', () => c.draggable = false); gr.onpointerup = () => c.draggable = false; });
+    dnd2(g); fill(g);
+  }
+  box.scrollTop = keep; saveState(); pvSoon(500);
+}
+function dnd2(g) { dnd(g, '.card'); g.querySelectorAll('.card').forEach(c => { const e = c.ondragend; c.ondragend = () => { e(); c.draggable = false; }; }); }
+ACT.topick = () => go('pick');
+const pvSoon = ms => { clearTimeout(pvT); pvT = setTimeout(renderPv, ms); };
+const itemOf = id => { const r = BYID.get(id) || {}, h = HTML.get(id) || {}; return { id, q: h.q, ch: h.ch, sol: h.sol, ans: h.ans, type_name: r.tn, diff: r.d, src: r.s, src_full: h.src_full, course: r.c }; };
+function frame(f) {                       // print.html 을 띄우고 준비되면 창을 돌려준다
+  return new Promise(ok => { if (f.dataset.ok && f.contentWindow && f.contentWindow.BANK_RENDER) return ok(f.contentWindow);
+    f.onload = () => { const w = f.contentWindow, t = setInterval(() => { if (!f.isConnected) clearInterval(t); else if (w.BANK_RENDER) { clearInterval(t); f.dataset.ok = 1; ok(w); } }, 50); };
+    f.src = 'print.html'; });
 }
 async function renderPv() {
-  const st = $('#pvst'), pv = $('#pv'); if (!pv) return;
-  if (pvBusy) { pvAgain = true; return; }
-  pvBusy = true;
+  const st = $('#pvst'), pv = $('#pv'); if (!pv || V.cv === 'cards') return;
+  if (pvBusy && pvBusy.isConnected) { pvAgain = true; return; }
+  pvBusy = pv;
   try {
-    if (!CART.length) { st.textContent = '담은 문항이 없어요'; const w = await frame(pv); w.document.getElementById('root').innerHTML = ''; return; }
-    st.textContent = '문항 받는 중…'; await need(CART);
-    st.textContent = '조판 중…';
-    const w = await frame(pv); w.BANK_ZOOM(PVZ);
-    const t0 = performance.now();
-    const res = await w.BANK_RENDER({ items: CART.map(itemOf), opt: OPT });
+    if (!CART.length) { st.textContent = ''; const w = await frame(pv); w.document.getElementById('root').innerHTML = ''; return; }
+    st.textContent = '그리는 중…'; await need(CART);
+    const w = await frame(pv), y = w.scrollY; w.BANK_ZOOM(1);            // 배율 1 에서 재고(높이 계산이 mm 기준) 끝난 뒤 줄인다
+    const res = await w.BANK_RENDER({ items: CART.map(itemOf), opt: Object.assign({}, OPT, { 제목: titleOf() }) });
+    w.BANK_ZOOM(PVZ); w.scrollTo(0, y);
     const bad = res.넘침.length + res.해설넘침 + res.수식오류;
-    st.innerHTML = `문제 ${res.표지 + res.문제 + res.정답}쪽 · 해설 ${res.해설표지 + res.해설}쪽 · ${((performance.now() - t0) / 1000).toFixed(1)}초`
-      + (bad ? ` · <span style="color:var(--u-bad)">⚠ ${res.넘침.length ? '넘친 칸 ' + res.넘침.join(',') + '번 ' : ''}${res.해설넘침 ? '해설 넘침 ' + res.해설넘침 + ' ' : ''}${res.수식오류 ? '수식 오류 ' + res.수식오류 : ''}</span>` : '');
+    st.innerHTML = `문제 ${res.표지 + res.문제 + res.정답}쪽${res.해설 ? ` · 해설 ${res.해설표지 + res.해설}쪽` : ''}`
+      + (bad ? ` · <span style="color:var(--u-bad)">${res.넘침.length ? res.넘침.join(',') + '번이 칸을 넘쳐요 ' : ''}${res.해설넘침 ? '해설 넘침 ' + res.해설넘침 + ' ' : ''}${res.수식오류 ? '수식 오류 ' + res.수식오류 : ''}</span>` : '');
   } catch (e) { st.textContent = '미리보기 실패: ' + e.message; console.error(e); }
-  finally { pvBusy = false; if (pvAgain) { pvAgain = false; renderPv(); } }
+  finally { if (pvBusy === pv) pvBusy = false; if (pvAgain) { pvAgain = false; renderPv(); } }
 }
 
-/* 비슷한 문항으로 바꾸기 — 같은 유형(같은 난이도 / 더 쉽게 / 더 어렵게) · 같은 소단원 */
-async function swap(i) {
-  const cur = BYID.get(CART[i]); if (!cur) return;
-  const cart = new Set(CART);
-  const base = ROWS.filter(r => r.c === cur.c && !cart.has(r.id) && (F.sealed || !(r.f & 2)) && (!EXCL_HIST || !HIST[r.id]) && r.g !== cur.g);
-  const tabs = [['same', '같은 유형·난이도', r => tkey(r) === tkey(cur) && r.d === cur.d],
-                ['easy', '같은 유형 · 더 쉽게', r => tkey(r) === tkey(cur) && r.d < cur.d],
-                ['hard', '같은 유형 · 더 어렵게', r => tkey(r) === tkey(cur) && r.d > cur.d],
-                ['sub', '같은 소단원 · 같은 난이도', r => r.u === cur.u && r.sn === cur.sn && r.d === cur.d && tkey(r) !== tkey(cur)]];
-  let tab = 'same', sel = 0, list = [];
-  const show = async () => {
-    list = shuffle(base.filter(tabs.find(t => t[0] === tab)[2])).slice(0, 60).sort((a, b) => a.d - b.d);
-    const m = modal({ title: `${i + 1}번 바꾸기 · ${cur.tn} (${LV[cur.d]})`, wide: true,
-      body: `<div class="u-acts" style="margin:0 0 8px">${tabs.map(t => `<button class="chip ${t[0] === tab ? 'on' : ''}" data-st="${t[0]}">${t[1]} <small>${base.filter(t[2]).length}</small></button>`).join('')}</div>
-        <div class="sw"><div class="lst">${list.map((r, j) => `<div data-j="${j}" class="${j === sel ? 'on' : ''}"><span class="lv lv${r.d}">${LV[r.d]}</span> ${E(r.tn)}<br><span class="u-muted" style="font-size:11px">${E(r.k)} ${E(r.s)} ${r.y || ''}</span></div>`).join('') || '<div class="u-muted">후보가 없어요</div>'}</div>
-        <iframe class="card-ifr" id="cf"></iframe></div>`,
-      ok: '이걸로 바꾸기', onOk: async () => { if (!list[sel]) return false; CART[i] = list[sel].id; save(); drawCart(); return true; } });
-    m.sheet.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { tab = b.dataset.st; sel = 0; show(); });
-    m.sheet.querySelectorAll('[data-j]').forEach(d => d.onclick = () => { sel = +d.dataset.j; m.sheet.querySelectorAll('[data-j]').forEach(x => x.classList.toggle('on', +x.dataset.j === sel)); card(); });
-    const cf = m.sheet.querySelector('#cf');
-    const card = async () => { if (!list[sel]) return; await need([list[sel].id, cur.id]); const w = await frame(cf); await w.BANK_CARDS([itemOf(list[sel].id)], { 해설: true }); };
-    card();
-  };
+/* 비슷한 문항 후보 — 같은 과목, 담은 것·나간 것·같은 원문항 빼고 */
+function simRows(cur) { const cart = new Set(CART); return ROWS.filter(r => r.c === cur.c && !cart.has(r.id) && (F.sealed || !(r.f & 2)) && (!EXCL_HIST || !HIST[r.id]) && r.g !== cur.g); }
+function redo(i) {                        // 같은 유형·난이도에서 바로 하나
+  const cur = BYID.get(CART[i]), used = new Set(cartRows().map(r => r.g)), xs = simRows(cur).filter(r => tkey(r) === tkey(cur) && r.d === cur.d && !used.has(r.g));
+  if (!xs.length) { toast('같은 유형·난이도에 남은 문항이 없어요 — 골라 바꾸기로 보세요'); return; }
+  mark(); CART[i] = xs[Math.floor(Math.random() * xs.length)].id; save(); cartChanged();
+}
+function swap(i, id0) {
+  const cur = BYID.get(id0 || CART[i]); if (!cur) return; const add = id0 != null, base = shuffle(simRows(cur));
+  const tabs = [['same', '같은 유형 · 같은 난이도', r => tkey(r) === tkey(cur) && r.d === cur.d], ['easy', '더 쉽게', r => tkey(r) === tkey(cur) && r.d < cur.d],
+                ['hard', '더 어렵게', r => tkey(r) === tkey(cur) && r.d > cur.d], ['sub', '같은 소단원 다른 유형', r => r.u === cur.u && r.sn === cur.sn && r.d === cur.d && tkey(r) !== tkey(cur)]];
+  let n = 12, tab = (tabs.find(t => base.some(t[2])) || tabs[0])[0];
+  const m = modal({ title: add ? '비슷한 문항' : `${i + 1}번 바꾸기`, wide: true, body: `<div class="swg"><div><div class="u-muted" style="font-size:13px;margin-bottom:8px">${add ? '기준 문항' : '지금 문항'}</div><div class="grid" id="s0" data-cols="1"></div></div><div><div class="chips" id="st" style="margin-bottom:10px"></div><div class="scroll" id="sbox"><div class="grid" id="s1" data-cols="0"></div><div class="more" id="sm"></div></div></div></div>` });
+  const sh = m.sheet; sh.classList.add('xl'); new MutationObserver((_, o) => { if (!sh.parentElement.classList.contains('on')) { sh.classList.remove('xl'); o.disconnect(); } }).observe(sh.parentElement, { attributes: true });
+  m.$('s0').innerHTML = cardHTML(cur, 'swap').replace(/<button class="mb" data-act="take".*?<\/button>/, '');
+  [m.$('s0'), m.$('s1')].forEach(g => { RO.observe(g); fit(g); });
+  const show = () => { const xs = base.filter(tabs.find(t => t[0] === tab)[2]);
+    m.$('st').innerHTML = tabs.map(t => `<button class="chip ${t[0] === tab ? 'on' : ''}" data-st="${t[0]}">${t[1]}<small>${base.filter(t[2]).length}</small></button>`).join('');
+    m.$('s1').innerHTML = xs.slice(0, n).map(r => cardHTML(r, add ? 'mini' : 'swap')).join('') || '<div class="u-muted">후보가 없어요</div>';
+    m.$('sm').innerHTML = xs.length > n ? `<button class="u-btn sm" id="smb">더 보기 (${xs.length - n})</button>` : ''; if (m.$('smb')) m.$('smb').onclick = () => { n += 12; show(); };
+    fill(sh); };
+  m.$('st').onclick = ev => { const b = ev.target.closest('[data-st]'); if (b) { tab = b.dataset.st; n = 12; show(); } };
+  m.$('s1').onclick = ev => { const c = ev.target.closest('.card'); if (!c) return;
+    if (add) { const a = (ev.target.closest('[data-act]') || {}).dataset; if (a && a.act === 'ans') return c.classList.toggle('ans'); if (a && a.act === 'see') { U.close(); return openDw([c.dataset.id], 0); } return toggleCart(c.dataset.id, !CART.includes(c.dataset.id)); }
+    mark(); CART[i] = c.dataset.id; save(); U.close(); cartChanged(); };
   show();
 }
+const similar = id => swap(-1, id);
 
-/* 학습지 설정(팝업) */
+/* 부제·시리즈(팝업) */
 function editOpt() {
-  const ck = (id, t, on) => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}>${t}</label>`;
-  modal({ title: '학습지 설정', ok: '적용',
-    body: '<div class="u-form">' + U.field('제목', `<input type="text" id="t" value="${E(OPT.제목)}" placeholder="예: 공수1 다항식 집중">`, 1)
-      + U.field('부제', `<input type="text" id="s" value="${E(OPT.부제)}" placeholder="예: 01~02 단원 · 20문항">`, 1)
-      + U.field('시리즈 이름', `<input type="text" id="sr" list="srl" value="${E(OPT.시리즈)}"><datalist id="srl">${SERIES.map(s => `<option>${s}</option>`).join('')}</datalist>`)
-      + U.field('배치', `<select id="ly">${[['auto', '단에 두 문항 (풀이 공간 반씩)'], ['one', '한 단에 한 문제 (풀이 공간 넓게)'], ['exam', '시험지형 (들어가는 만큼)']].map(([k, t]) => `<option value="${k}" ${OPT.배치 === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`)
-      + '</div><div class="row2">' + ck('cv', '표지', OPT.표지) + ck('tg', '[유형 · 난이도] 꼬리표', OPT.꼬리표) + ck('sc', '출처 표시', OPT.출처) + ck('nm', '머리에 이름 칸', OPT.이름칸) + ck('sl', '해설 같이', OPT.해설) + '</div>',
-    hint: 'PDF 는 세 벌로 나와요 — 전체(문제+해설) · 문제만 · 해설만',
-    onOk: async $ => { Object.assign(OPT, { 제목: $('t').value.trim(), 부제: $('s').value.trim(), 시리즈: $('sr').value.trim() || 'CUSTOM TRAINING', 배치: $('ly').value,
-      표지: $('cv').checked, 꼬리표: $('tg').checked, 출처: $('sc').checked, 이름칸: $('nm').checked, 해설: $('sl').checked }); save(); drawCart(); return true; } });
+  modal({ title: '부제·시리즈', ok: '적용', body: '<div class="u-form">' + U.field('부제 (표지·머리말)', `<input type="text" id="s" value="${E(OPT.부제)}" placeholder="예: 01~02 단원">`, 1)
+      + U.field('시리즈 이름', `<input type="text" id="sr" list="srl" value="${E(OPT.시리즈)}"><datalist id="srl">${SERIES.map(s => `<option>${s}</option>`).join('')}</datalist>`, 1) + '</div>',
+    onOk: async $ => { OPT.부제 = $('s').value.trim(); OPT.시리즈 = $('sr').value.trim() || 'CUSTOM TRAINING'; save(); saveState(); pvSoon(0); return true; } });
 }
 
 /* 대상 학생 — 고르면 이미 나간 문항을 빼고, PDF 는 그 학생 포털 과제 파일에도 뜬다 */
+async function loadStudents() { if (!STUDENTS) { const { data } = await sb.from('students').select('학생ID,이름,학교,학년,반,상태'); STUDENTS = data || []; } return STUDENTS; }
 async function pickTarget() {
-  if (!STUDENTS) { const { data } = await sb.from('students').select('학생ID,이름,학교,학년,반,상태'); STUDENTS = (data || []).filter(s => !/퇴원|휴원/.test(s.상태 || '')); }
-  const bans = [...new Set(STUDENTS.map(s => ((s.학년 || '') + (s.반 || '')).trim()).filter(Boolean))].sort();
-  const m = modal({ title: '대상 학생', wide: false,
-    body: `<div class="u-form">${U.field('학생 찾기', '<input type="search" id="sq" placeholder="이름">', 1)}${U.field('또는 반 전체(반 학생 누구에게든 나간 문항 빼기)', `<select id="sbn"><option value="">—</option>${bans.map(b => `<option ${TARGET && !TARGET.sid && TARGET.반 === b ? 'selected' : ''}>${E(b)}</option>`).join('')}</select>`, 1)}</div>
-      <div id="sl" style="max-height:300px;overflow:auto;margin-top:8px"></div>`,
-    hint: '학생을 고르고 PDF 를 만들면 그 학생 포털 「과제 파일」에도 떠요(보관함에서 끌 수 있어요). 반 전체는 이력 빼기만.',
-    danger: TARGET ? { label: '대상 없애기', fn: async () => { TARGET = null; HIST = {}; save(); draw(); return true; } } : null });
-  const lst = q => { const xs = STUDENTS.filter(s => !q || (s.이름 || '').includes(q)).slice(0, 40);
-    m.sheet.querySelector('#sl').innerHTML = xs.map(s => `<div class="ci" style="cursor:pointer" data-sid="${E(s.학생ID)}"><b>${E(s.이름)}</b><span class="u-muted">${E((s.학년 || '') + (s.반 || ''))} · ${E(s.학교 || '')}</span></div>`).join('');
-    m.sheet.querySelectorAll('[data-sid]').forEach(d => d.onclick = async () => { const s = STUDENTS.find(x => x.학생ID === d.dataset.sid);
-      TARGET = { sid: s.학생ID, 이름: s.이름, 반: ((s.학년 || '') + (s.반 || '')).trim() }; save(); U.close(); await loadHist(); draw(); }); };
-  m.sheet.querySelector('#sq').oninput = ev => lst(ev.target.value.trim()); lst('');
-  m.sheet.querySelector('#sbn').onchange = async ev => { if (!ev.target.value) return; TARGET = { 반: ev.target.value }; save(); U.close(); await loadHist(); draw(); };
+  const st = (await loadStudents()).filter(s => !/퇴원|휴원/.test(s.상태 || '')), banOf = s => ((s.학년 || '') + (s.반 || '')).trim();
+  const bans = [...new Set(st.map(banOf).filter(Boolean))].sort();
+  const done = async t => { TARGET = t; save(); U.close(); await loadHist(); draw(); };
+  const m = modal({ title: '대상 학생', body: `<div class="u-form">${U.field('학생 찾기', '<input type="search" id="sq" placeholder="이름">', 1)}${U.field('또는 반 전체 (반 학생 누구에게든 나간 문항 빼기)', `<select id="sbn"><option value="">—</option>${bans.map(b => `<option ${TARGET && !TARGET.sid && TARGET.반 === b ? 'selected' : ''}>${E(b)}</option>`).join('')}</select>`, 1)}</div><div id="sl" class="scroll" style="max-height:300px;margin-top:8px"></div>`,
+    hint: '학생을 고르고 PDF 를 만들면 그 학생 포털 「과제 파일」에도 떠요. 반 전체는 나간 문항 빼기만 해요.',
+    danger: TARGET ? { label: '대상 없애기', fn: async () => { await done(null); return true; } } : null });
+  const lst = q => { m.$('sl').innerHTML = st.filter(s => !q || (s.이름 || '').includes(q)).slice(0, 40).map(s => `<div class="stu" data-sid="${E(s.학생ID)}"><b>${E(s.이름)}</b><span class="u-muted">${E(banOf(s))} · ${E(s.학교 || '')}</span></div>`).join(''); };
+  m.$('sl').onclick = ev => { const d = ev.target.closest('[data-sid]'); if (!d) return; const s = st.find(x => x.학생ID === d.dataset.sid); done({ sid: s.학생ID, 이름: s.이름, 반: banOf(s) }); };
+  m.$('sq').oninput = ev => lst(ev.target.value.trim()); lst('');
+  m.$('sbn').onchange = ev => { if (ev.target.value) done({ 반: ev.target.value }); };
 }
 
 /* ── 보관함 · 제작 ── */
 async function saveSet(say) {
   if (!CART.length) { toast('담은 문항이 없어요'); return null; }
-  const row = { 제목: OPT.제목 || '문제은행 학습지', 부제: OPT.부제 || null, 옵션: OPT, 문항: CART, 학생ID: TARGET && TARGET.sid || null, 반: TARGET && TARGET.반 || null, 고친시각: new Date().toISOString() };
+  const at = stamp();
+  const row = { 제목: titleOf(), 부제: OPT.부제 || null, 옵션: Object.assign({}, OPT, { 제목: titleOf(), 자동제목: !OPT.제목 }), 문항: CART, 학생ID: TARGET && TARGET.sid || null, 반: TARGET && TARGET.반 || null, 고친시각: new Date().toISOString() };
   let r;
   if (SET_ID) r = await sb.from('bank_set').update(row).eq('id', SET_ID).select('id').maybeSingle();
   if (!SET_ID || (r && !r.error && !r.data)) r = await sb.from('bank_set').insert(row).select('id').single();
   if (r.error) { toast('저장 실패: ' + r.error.message); return null; }
-  SET_ID = r.data.id; save();
-  if (say) { toast(`보관함 #${SET_ID} 에 저장했어요`); drawCart(); }
+  SET_ID = r.data.id; SAVED = at; save(); saveState();
+  if (say) toast('보관함에 저장했어요');
   return SET_ID;
 }
 let JOB = LS.get('job', null), jobT = null;
 async function make() {
-  const id = await saveSet(false); if (!id) return;
-  const r = await U.rpc(sb, 'bank_make', { p_set: id }); if (!r) return;
-  JOB = r.잡; LS.set('job', JOB); toast('만들기 시작 — 1~3분'); drawCart();
+  const b = $('#o-make'); b.disabled = true;
+  try { const id = await saveSet(false); if (!id) return;
+    const r = await U.rpc(sb, 'bank_make', { p_set: id }); if (!r) return;
+    JOB = r.잡; LS.set('job', JOB); toast('만들기 시작 — 1~3분 걸려요'); showJob();
+  } finally { b.disabled = !CART.length; }
 }
 async function showJob() {
   clearTimeout(jobT); const box = $('#jobbox'); if (!box || !JOB) return;
   const { data: j } = await sb.from('job_queue').select('id,상태,메시지,결과,요청시각,완료시각,파라미터').eq('id', JOB).maybeSingle();
   if (!j || !document.body.contains(box)) return;
-  const p = j.파라미터 || {};
-  if (j.상태 === '완료') {
-    const u = ((j.결과 || {}).업로드 || [])[0] || {};
-    box.innerHTML = `<div class="u-hint">✓ #${j.id} 「${E(p.제목 || '')}」 완료 ${U.fmt(j.완료시각)} — <span class="jobs">${await links(u)}</span>${p.포털 ? ' · 포털 과제 파일에도 올라감' : ''} <button class="u-btn sm ghost" id="jx">닫기</button></div>`;
-    $('#jx').onclick = () => { JOB = null; LS.set('job', null); box.innerHTML = ''; };
-  } else if (j.상태 === '실패') {
-    box.innerHTML = `<div class="warn bad">✗ #${j.id} 실패 — ${E(j.메시지 || '')} <button class="u-btn sm ghost" id="jx">닫기</button></div>`;
-    $('#jx').onclick = () => { JOB = null; LS.set('job', null); box.innerHTML = ''; };
-  } else {
-    box.innerHTML = `<div class="u-hint">⏳ #${j.id} ${E(j.상태)} — ${E(j.메시지 || '서버가 집어 가기를 기다리는 중')} (요청 ${U.fmt(j.요청시각)})</div>`;
-    jobT = setTimeout(showJob, 5000);
-  }
+  const p = j.파라미터 || {}, x = '<button class="mb" id="jx">닫기</button>';
+  if (j.상태 === '완료') box.innerHTML = `「${E(p.제목 || '')}」 완성 ${U.fmt(j.완료시각)} <span class="jobs">${pdfBtns(j)}</span>${p.포털 ? '· 포털에도 올라감' : ''}${x}`;
+  else if (j.상태 === '실패') box.innerHTML = `<span class="warn bad">만들기 실패 — ${E(j.메시지 || '')}</span>${x}`;
+  else { box.innerHTML = `「${E(p.제목 || '')}」 만드는 중… ${E(j.메시지 || '차례를 기다려요')}`; jobT = setTimeout(showJob, 5000); return; }
+  $('#jx').onclick = () => { JOB = null; LS.set('job', null); box.innerHTML = ''; };
 }
-async function links(u) {
-  const keys = [['전체', u.키], ['문제', u.문제키], ['해설', u.해설키]].filter(x => x[1]);
-  if (!keys.length) return '파일 없음';
-  const { data } = await sb.storage.from('reports').createSignedUrls(keys.map(x => x[1]), 3600);
-  return keys.map((x, i) => data && data[i] && data[i].signedUrl ? `<a href="${data[i].signedUrl}" target="_blank" rel="noopener">${x[0]} PDF</a>` : '').join('');
-}
+const pdfBtns = j => { const u = ((j.결과 || {}).업로드 || [])[0] || {}; return [['전체', u.키], ['문제', u.문제키], ['해설', u.해설키]].filter(x => x[1]).map(x => `<button class="u-btn sm" data-pdf="${E(x[1])}">${x[0]}</button>`).join('') || '파일 없음'; };
+document.addEventListener('click', async ev => { const b = ev.target.closest('[data-pdf]'); if (!b) return; ev.stopPropagation();
+  const w = window.open('', '_blank'); const { data, error } = await sb.storage.from('reports').createSignedUrl(b.dataset.pdf, 3600);     // 누르는 순간 창을 열어야 팝업 차단에 안 걸린다
+  if (error || !data) { if (w) w.close(); toast('파일을 못 열었어요'); return; } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; });
+let SQ = '';
 async function drawSets() {
   $('#app').innerHTML = '<div class="empty">보관함 읽는 중…</div>';
   const { data, error } = await sb.from('bank_set').select('id,제목,부제,옵션,문항,학생ID,반,포털,만든이,고친시각,마지막잡').eq('보관', false).order('고친시각', { ascending: false }).limit(300);
-  if (error) { $('#app').innerHTML = `<div class="warn bad">보관함을 못 읽었어요: ${E(error.message)}</div>`; return; }
-  const sets = data || [];
-  const jids = sets.map(s => s.마지막잡).filter(Boolean);
-  const jobs = {};
+  if (TAB !== 'sets') return;
+  if (error) { $('#app').innerHTML = `<div class="empty">보관함을 못 읽었어요: ${E(error.message)}</div>`; return; }
+  const sets = data || [], jids = sets.map(s => s.마지막잡).filter(Boolean), jobs = {};
   if (jids.length) { const { data: js } = await sb.from('job_queue').select('id,상태,결과,완료시각').in('id', jids); (js || []).forEach(j => jobs[j.id] = j); }
-  const nm = {}; if (!STUDENTS) { const { data: st } = await sb.from('students').select('학생ID,이름,학교,학년,반,상태'); STUDENTS = st || []; }
-  STUDENTS.forEach(s => nm[s.학생ID] = s.이름);
+  const nm = {}; (await loadStudents()).forEach(s => nm[s.학생ID] = s.이름);
+  if (TAB !== 'sets') return;
+  sets.forEach(s => { s.rs = (s.문항 || []).map(id => BYID.get(id)).filter(Boolean); s.이름 = s.제목 === '문제은행 학습지' ? autoTitle(s.rs) : s.제목; });   // 이름 없이 저장한 옛 학습지도 알아보게
   const cols = [
-    { h: '제목', l: 1, v: s => s.제목, f: s => `<b>${E(s.제목)}</b> <span class="u-muted">${E(s.부제 || '')}</span>` },
+    { h: '제목', l: 1, v: s => s.이름, f: s => `<b>${E(s.이름)}</b> <span class="u-muted">${E(s.부제 || '')}</span>` },
     { h: '문항', num: 1, v: s => (s.문항 || []).length },
+    { h: '난이도', v: s => s.rs.length ? s.rs.reduce((a, r) => a + r.d, 0) / s.rs.length : 0, f: s => `<div style="width:110px" title="${E(distTxt(s.rs))}">${distBar(s.rs)}</div>` },
     { h: '대상', l: 1, v: s => s.학생ID ? nm[s.학생ID] || s.학생ID : s.반 || '', f: s => s.학생ID ? `${E(nm[s.학생ID] || s.학생ID)} <span class="u-muted">${E(s.반 || '')}</span>` : `<span class="u-muted">${E(s.반 ? s.반 + ' 전체' : '—')}</span>` },
     { h: '만든이', l: 1, v: s => s.만든이 || '', f: s => `<span class="u-muted">${E((s.만든이 || '').split('@')[0])}</span>` },
     { h: '고친 때', v: s => s.고친시각, f: s => U.fmt(s.고친시각) },
-    { h: 'PDF', ns: 1, v: () => 0, f: s => { const j = jobs[s.마지막잡]; return !j ? '<span class="u-muted">—</span>' : j.상태 === '완료' ? `<button class="u-btn sm" data-dl="${j.id}">받기</button>` : `<span class="u-tag ${j.상태 === '실패' ? 'bad' : 'warn'}">${E(j.상태)}</span>`; } },
-    { h: '', ns: 1, v: () => 0, f: s => `<button class="u-btn sm" data-ld="${s.id}">열기</button> <button class="u-btn sm ghost" data-cp="${s.id}">복제</button> <button class="u-btn sm ghost danger" data-hd="${s.id}">숨기기</button>` },
+    { h: 'PDF', ns: 1, v: () => 0, f: s => { const j = jobs[s.마지막잡]; return !j ? '<span class="u-muted">—</span>' : j.상태 === '완료' ? `<span class="jobs">${pdfBtns(j)}</span>` : `<span class="u-tag ${j.상태 === '실패' ? 'bad' : 'warn'}">${E(j.상태)}</span>`; } },
+    { h: '', ns: 1, v: () => 0, f: s => `<button class="u-btn sm ghost" data-cp="${s.id}">복제</button> <button class="u-btn sm ghost danger" data-hd="${s.id}">숨기기</button>` },
   ];
-  $('#app').innerHTML = `<div class="u-head"><div><h1>보관함</h1><div class="sub">관리자·조교가 만든 학습지 — 열면 「담은 문항」으로 불러와 고칠 수 있어요</div></div></div>`
-    + (sets.length ? U.table('sets', cols, sets, { redraw: drawSets }) : '<div class="empty">아직 저장한 학습지가 없어요</div>');
-  const get = id => sets.find(s => s.id === +id);
-  const load = (s, copy) => { CART = (s.문항 || []).filter(id => BYID.has(id)); Object.assign(OPT, s.옵션 || {}, copy ? { 제목: (s.제목 || '') + ' (복제)' } : {});
+  const load = (s, copy) => { mark(); CART = s.rs.map(r => r.id); const o = Object.assign({}, s.옵션 || {}), auto = o.자동제목 || s.제목 === '문제은행 학습지'; delete o.자동제목;
+    Object.assign(OPT, o, { 제목: auto ? '' : (s.제목 || '') + (copy ? ' (복제)' : ''), 부제: s.부제 || '' });
     TARGET = s.학생ID ? { sid: s.학생ID, 이름: nm[s.학생ID] || s.학생ID, 반: s.반 } : s.반 ? { 반: s.반 } : null;
-    SET_ID = copy ? null : s.id; JOB = copy ? null : s.마지막잡; LS.set('job', JOB); TAB = 'cart'; save();
-    const lost = (s.문항 || []).length - CART.length; if (lost) toast(`DB 에서 빠진 문항 ${lost}개는 뺐어요`);
-    loadHist().then(draw); };
-  document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => load(get(b.dataset.ld), false));
-  document.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => load(get(b.dataset.cp), true));
-  document.querySelectorAll('[data-hd]').forEach(b => sure(b, '숨길까요?', async () => { await sb.from('bank_set').update({ 보관: true }).eq('id', +b.dataset.hd); if (SET_ID === +b.dataset.hd) { SET_ID = null; save(); } drawSets(); }));
-  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { const j = jobs[+b.dataset.dl]; const u = ((j.결과 || {}).업로드 || [])[0] || {};
-    modal({ title: 'PDF 받기', body: `<div class="jobs" style="font-size:15px">${await links(u)}</div>`, hint: '링크는 1시간 동안 열려요' }); });
+    SET_ID = copy ? null : s.id; JOB = copy ? null : s.마지막잡; LS.set('job', JOB); SAVED = copy ? '' : stamp(); TAB = 'cart'; save();
+    const lost = (s.문항 || []).length - CART.length; if (lost) toast(`DB 에서 빠진 문항 ${lost}개는 뺐어요`); loadHist().then(draw); };
+  const paint = () => { const xs = sets.filter(s => !SQ || (s.이름 + ' ' + (s.부제 || '') + ' ' + (nm[s.학생ID] || '') + ' ' + (s.반 || '')).includes(SQ));
+    $('#stb').innerHTML = xs.length ? U.table('sets', cols, xs, { redraw: paint, rowAttr: s => `class="click" data-ld="${s.id}"` }) : `<div class="empty">${sets.length ? '찾는 학습지가 없어요' : '아직 저장한 학습지가 없어요'}</div>`;
+    $$('[data-cp]').forEach(b => b.onclick = ev => { ev.stopPropagation(); load(sets.find(s => s.id === +b.dataset.cp), true); });
+    $$('[data-hd]').forEach(b => sure(b, '숨길까요?', async () => { await sb.from('bank_set').update({ 보관: true }).eq('id', +b.dataset.hd); if (SET_ID === +b.dataset.hd) { SET_ID = null; save(); } drawSets(); }));
+    $$('tr[data-ld]').forEach(t => t.onclick = ev => { if (!ev.target.closest('button')) load(sets.find(s => s.id === +t.dataset.ld), false); }); };
+  $('#app').innerHTML = `<div class="page"><div class="in"><div class="u-head"><div><h1>보관함</h1><div class="sub">줄을 누르면 열려요</div></div><span class="sp"></span><input type="search" id="sq0" placeholder="제목·학생·반 찾기" value="${E(SQ)}"></div><div id="stb"></div></div></div>`;
+  $('#sq0').oninput = ev => { SQ = ev.target.value.trim(); paint(); }; paint();
 }
+window.addEventListener('resize', () => $$('.grid').forEach(fit));
 
 /* ── 시작 ── */
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { $('#app').innerHTML = '<div class="empty">로그인이 필요해요 — <a href="https://ukan.kr/dashboard/" target="_blank" rel="noopener">대시보드</a>에서 로그인한 뒤 새로고침</div>'; return; }
-  ME = session.user.email || '';
-  if (!(await loadIndex(false))) { $('#app').innerHTML = '<div class="warn bad">문항 색인을 못 받았어요 — 관리자·조교 계정인지, 동기화를 돌렸는지 확인해 주세요.</div>'; return; }
+  if (!session) { $('#app').innerHTML = '<div class="empty">로그인이 필요해요 — <a href="https://ukan.kr/dashboard/" target="_blank" rel="noopener" style="color:var(--u-accent)">대시보드</a>에서 로그인한 뒤 새로고침</div>'; return; }
+  if (!(await loadIndex(false))) { $('#app').innerHTML = '<div class="empty">문항을 못 받았어요 — 관리자·조교 계정인지, 동기화를 돌렸는지 확인해 주세요.</div>'; return; }
   if (F.q) await runSearch();
   await loadHist();
   draw();
