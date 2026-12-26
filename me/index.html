@@ -2328,9 +2328,10 @@ function mountCore(tok,fallback,finalCfg){
   f.src=CORE.url+'?t='+encodeURIComponent(tok)+'&embed=1';
   f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.title='CORE';
   f.style.cssText='position:absolute;left:-10px;top:-10px;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-  const done=(m,err)=>{ if(CORE.m||CORE.err) return; CORE.m=m||null; CORE.err=m?null:(err||'timeout'); drawCore(); };
+  const done=(m,err)=>{ if(CORE.re){ CORE.re=false; if(!m) return; } else if(CORE.m||CORE.err) return; if(m) CORE.cl=!!(m.supp&&m.supp.clinic); CORE.m=m||null; CORE.err=m?null:(err||'timeout'); drawCore(); };
   window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='core-summary') return; done(e.data.m,e.data.err); });
-  setTimeout(()=>done(null,'timeout'),20000);
+  setTimeout(()=>{ if(!CORE.m&&!CORE.err) done(null,'timeout'); },20000);
+  CORE.src=f.src;
   document.body.appendChild(f);   // 지우지 않는다 — core 가 못 보낸 기록·루프 세트를 서버로 보내는 중일 수 있다
 }
 function drawCore(){
@@ -2368,8 +2369,8 @@ function drawCore(){
 function drawSupp(m,go,md){
   const box=$('supp-card'); if(!box) return;
   const s=m.supp; if(!s){ box.innerHTML=''; return; }
-  if(V2ON()&&m.eta&&m.eta.exam&&String(m.eta.exam)<SEASON_START){ box.innerHTML=''; return; }   // (1221) 지난 시즌 세트 — 새 시즌 루프 세트가 들어오면 저절로 바뀐다
-  const e=m.eta||{}, w=!!s.behind&&!s.re;
+  if(!s.clinic&&V2ON()&&m.eta&&m.eta.exam&&String(m.eta.exam)<SEASON_START){   /* (1226) 클리닉에 도착한 학생은 늘 보인다 — 시험일이 지난 기말로 남은 고2·고3 이 전부 숨겨졌다 */  box.innerHTML=''; return; }   // (1221) 지난 시즌 세트 — 새 시즌 루프 세트가 들어오면 저절로 바뀐다
+  const e=m.eta||{}, w=!!s.behind&&!s.re&&!s.clinic;
   const goal=w&&(e.b2||e.b3)?`<div class="sup-g"><span>지금 속도<b>${e.mid?md(e.mid):'기말 뒤'}</b></span><i>→</i><span>보충 주 2회<b>${e.b2?md(e.b2):'—'}</b></span>${e.b3?`<span>주 3회<b>${md(e.b3)}</b></span>`:''}${e.exam?`<small>기말 ${md(e.exam)}</small>`:''}</div>`:'';
   const head=s.re?'기말 범위 루프 완성 · 감 유지하기':s.clinic?'클리닉 보완':w?'기말 전에 완성하려면':'졸업을 앞당기려면';   // (1130) s.re = 다 졸업 → 취약 루프 다시 풀기
   const body=`<span class="sup-k">${head}</span><b>${s.re?'취약 루프 다시 풀기':'보충 루프'}${s.can&&s.n?` · ${s.n}문항`:s.cls==='done'?' · 오늘 완료':''}</b><span class="sup-s">${s.sub}</span>${goal}`;
@@ -3326,7 +3327,18 @@ async function mountFix(tok){
   }
   if(location.hash==='#fix') setTimeout(fixJump,400);
 }
+/* (1226) 포털을 켜 둔 채 클리닉에 도착(또는 [완료])해도 보충 루프 카드가 바로 바뀌게 — 열림이 바뀐 때만 core 요약을 다시 받는다 */
+async function suppPull(){
+  if(!CORE.m||!CORE.src||CORE.re) return;
+  try{ const r=await sb.rpc('clinic_supp_open',{tok:CORE.tok}); if(!r||r.error||!r.data) return;
+    const on=!!r.data.열림; if(on===CORE.cl) return; CORE.cl=on; CORE.re=true;
+    const f=document.createElement('iframe'); f.src=CORE.src; f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.title='CORE';
+    f.style.cssText='position:absolute;left:-10px;top:-10px;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(f); setTimeout(()=>{ CORE.re=false; },20000);
+  }catch(e){}
+}
 async function fixPull(){
+  suppPull();
   try{ const r=await sb.rpc('hw_fix_get',{tok:FIX.tok}); if(r&&!r.error&&Array.isArray(r.data)){
     if(JSON.stringify(r.data)!==JSON.stringify(FIX.list)){ FIX.list=r.data; drawFix(); } } }catch(e){}
 }
