@@ -470,7 +470,7 @@ function hash(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Mat
 function tier(x){ return x.fix?(x.lvl||2):(x.lvl===1?1.5:0); }   // CORE 자체 = 0, 외부 = 난이도 1~3. (1110) CORE 하(벌4·5)는 평소엔 CORE·외부 하 뒤(1.5) — 경고 학생만 easyRank 로 맨 앞
 // (1110 유강 '경고 뜬 친구들 루프 난이도 낮추기') 완성 예상이 기말을 넘기는 학생은 하 → CORE 중 → 외부 중 → 중상(맨 뒤).
 //   근거: 경고 학생 확실+정답 CORE 중 72% · CORE 중상(벌3) 47% — 중상에서 틀리고 확인 문항이 붙어 세트가 불어났다. 다른 학생은 그대로.
-function lowMode(){ const e=etaInfo(); return !!(e&&e.behind) || (DEMO && P_LOW); }
+function lowMode(){ const e=etaInfo(true); return !!(e&&e.behind) || (DEMO && P_LOW); }
 function easyRank(x){ const lv=x.lvl||2; if(lv>=3) return 9; if(lv<=1) return 0; return x.fix?2:1; }
 function pickItems(k,n,exclude,seed){
   const LOW=!seed && k[0]==='T' && lowMode();
@@ -536,10 +536,11 @@ function buildReviewType(usedIds){
 //   · 대상 = 루프 전체 완성 예상이 기말을 넘기는 학생(loop_info, 내 상한 설정 기준)
 //   · 열림 = 이번 회차 정규 루프를 다 끝냈고 + 오늘 아직 루프를 안 푼 날(같은 날 두 번은 성공일이 안 늘어 효과가 없다) — 하루 한 번
 //   · 세트 = 지금 다시 볼 때가 된 칸 전부(상한 없음). 기록은 평소 루프와 같은 '루프' 행 — 졸업 규칙이 그대로 센다
-function etaInfo(){
+function etaInfo(old){
   const li=LINFO; if(!li||!li.예상) return null;
   const e=li.예상[String(LOOP_CAP||0)]||li.예상['0']; if(!e) return null;
   const ex=li.시험일?String(li.시험일).slice(0,10):'';
+  if(!old && ex && ex<TODAY) return null;   // (1226) 지난 시험 기준 예상은 안 쓴다 — 새 시즌에 '기말 전에…' 문구가 뜨고 포털이 보충 카드를 숨겼다
   const behind=!!ex && (!e.중앙 || e.완료비율<0.5 || e.중앙>=ex || (e.시험전!=null && e.시험전<0.5));
   // (1123 유강 "보충 몇 번 하면 시험 전에 완성 보여주기") 보충 주 2·3회 시나리오(loop_forecast '보충2'·'보충3')
   const b2=li.예상['보충2']||null, b3=li.예상['보충3']||null;
