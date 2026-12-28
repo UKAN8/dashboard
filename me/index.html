@@ -3977,13 +3977,17 @@ function wireReport(tok){
 }
 
 (async()=>{
-  const tok=new URLSearchParams(location.search).get('t');
+  let tok=new URLSearchParams(location.search).get('t');
   if(!tok) return say('링크가 올바르지 않습니다.',A2HS.home?'처음 한 번은 문자·카톡으로 받은 주소로 열어 주세요. 그다음부터 이 아이콘으로 바로 열려요.':'받으신 문자·카톡의 주소를 그대로 열어 주세요.');
   let data,err;
   try{ ({data,error:err}=await sb.rpc('portal_view',{tok})); }
   catch(e){ err=e; }
   if(err) return say('지금은 열 수 없습니다.','잠시 뒤 다시 열어 주세요. 계속 같으면 원장에게 알려 주세요.');
   if(!data){ A2HS.forget(tok); return say('만료되었거나 잘못된 링크입니다.','새 링크가 필요하면 원장에게 말씀해 주세요.'); }   // (1123) 이 폰에 저장된 옛 링크도 지운다
+  // (1228 유강 "모든 링크를 통합링크로") 예전에 나간 학부모용 링크로 열리면 같은 학생의 통합 링크로 갈아탄다 — 그 뒤 화면은 통합 링크와 똑같다. 실패하면 예전처럼 뜬다
+  if(data.대상==='학부모'){ try{ const r=await sb.rpc('portal_key',{tok}); if(r&&!r.error&&typeof r.data==='string'&&r.data.length>=16){
+    A2HS.forget(tok); tok=r.data; QP.set('t',tok); const q=new URLSearchParams(location.search); q.set('t',tok);
+    history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash); } }catch(e){} }
   // (0902) 오늘 기출 자기평가가 열려 있나 — 실패해도 포털은 그냥 뜬다. (학부모 토큰은 0902 폐기 → 분기 없음, 0906)
   try{ const r=await sb.rpc('gt_eval_open',{tok}); if(r&&r.data&&(r.data.문항||r.data.없음)){ data.자평=r.data; data.토큰=tok; } }catch(e){}
   try{ const r=await sb.rpc('mock_open',{tok}); if(r&&r.data){ data.모의=r.data; data.토큰=tok; } }catch(e){}   // (1112) 함수가 아직 없으면 조용히 넘어간다
