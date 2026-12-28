@@ -735,6 +735,19 @@ body.v2 .v2who button{font:inherit;font-size:13px;color:var(--tx2);background:va
 body.v2p{background:#f7f4ee;color:#1d1b18;--tx:#1d1b18;--tx2:#4f4a43;--dim:#746d63;--bd:rgba(29,27,24,.14);--card:#fff;--raised:#ebe6dc}
 .pv{margin-top:14px}.pvd{font-size:13px;color:var(--dim)}.pvh{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:26px;line-height:1.35;margin-top:6px}
 .pvt{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px}.pvt i{font-style:normal;font-size:13px;color:var(--dim);display:block}.pvt b{font-family:'Paperlogy',sans-serif;font-size:25px;line-height:1.35}.pvt b small{font-size:13px}
+/* (1228) 탭 5개 — 학습 탭 */
+.s5l{display:block;font-size:13px;color:var(--tx2);margin:12px 0 6px}.s5s{display:flex;gap:8px;margin-bottom:16px}
+.s5s input{flex:1;min-width:0;height:48px;background:var(--raised);border:1px solid rgba(237,237,237,.18);border-radius:12px;padding:0 14px;color:var(--tx);font:inherit;font-size:16px}.s5s input::-webkit-search-cancel-button{display:none}
+.s5s button{border:1px solid var(--bd);background:none;color:var(--tx2);border-radius:12px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.s5r{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:10px}.s5r>small{display:block;color:var(--acc);font-size:13px;font-weight:600}.s5r>b{display:block;font-size:18px;line-height:1.4}.s5r>span{display:block;font-size:13px;color:var(--tx2);line-height:1.5;margin-top:2px}
+.s5m{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin-top:10px;padding:8px 14px;border-radius:12px;background:var(--acc);color:#1a0d0d;font-size:15px;font-weight:600}.s5m small{font-weight:500;font-size:13px}.s5m.sp{justify-content:space-between}.s5m.ln{background:none;border:1px solid rgba(237,237,237,.22);color:var(--tx);margin-top:8px}.s5m.ln small{color:var(--tx2)}
+.s5t{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.s5p{display:flex;gap:8px;padding:0 0 12px}.s5p a{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid rgba(237,237,237,.16);border-radius:10px;font-size:13.5px;color:var(--tx)}.s5r .s5p{padding:6px 0 0}
+.s5u{border-top:1px solid var(--bd)}.s5h{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 2px;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.s5h b{font-size:16.5px}.s5h span{font-size:13px;color:var(--tx2);white-space:nowrap}
+.s5g{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:8px}.s5g a{background:var(--raised);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}.s5g small{display:block;font-size:12.5px;font-weight:400;color:var(--tx2)}
+.s5d{background:var(--card);border-radius:12px;margin-bottom:8px;padding:0 14px}.s5dh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 0;background:none;border:0;color:var(--tx);font:inherit;text-align:left}button.s5dh{cursor:pointer}.s5dh span{min-width:0}.s5dh b{display:block;font-size:15px;font-weight:600}.s5dh small{display:block;font-size:13px;color:var(--tx2);line-height:1.5}.s5dh em{flex:none;font-style:normal;font-size:13px;color:var(--acc)}
+.s5b{padding-bottom:12px}.s5go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:rgba(245,160,160,.14);color:#ffd9d9;font-size:14px;font-weight:600;margin-top:4px}.s5i{display:flex;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.5}.s5i i{flex:none;width:52px;font-style:normal;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.s5w{width:100%;text-align:left;font:inherit;color:var(--tx);border:0;cursor:pointer;margin-top:12px}#s5list,#s5hit,.s5r,.s5d{word-break:keep-all}
 body.v2p .card{background:#fff;border:1px solid var(--bd)!important}body.v2p .rpl1{background:#fff!important;color:#1d1b18!important;border:1px solid var(--bd)!important}
 </style></head>
 <body>
@@ -2042,6 +2055,7 @@ function goTab(k,keepScroll){
 function wireTabs(){
   document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
   const t=QP.get('tab')||'오늘';
+  if(T5ON()){ goTab(t==='자료'||t==='단원'?'학습':t,true); return; }   // (1228) 탭 5개
   if(V2ON()&&t==='과제'){ goTab('오늘',true); setTimeout(()=>openPage2('hw'),0); return; }   // (1221) 옛 알림 링크
   goTab(V2ON()&&t==='자료'?'단원':t,true);
 }
@@ -2647,7 +2661,7 @@ async function mountLib(host,ban,school,opt){
     LIB.mine=[];
     try{ const tk=new URLSearchParams(location.search).get('t')||'';
       if(tk&&typeof sb!=='undefined'){ const q=await sb.rpc('portal_hw_files',{tok:tk}); if(!q.error&&Array.isArray(q.data)) LIB.mine=q.data; } }catch(_){}
-  }catch(e){ host.innerHTML='<div class="none">자료 목록을 지금은 못 불러왔어요. 잠시 뒤 다시 열어 주세요.</div>'; return; }
+  }catch(e){ host.innerHTML='<div class="none">자료 목록을 지금은 못 불러왔어요. 잠시 뒤 다시 열어 주세요.</div>'; const s5=$('s5list'); if(s5) s5.innerHTML=host.innerHTML; return; }
   drawLib(host,host._opt);
   drawRvQuick();
 }
@@ -2692,6 +2706,7 @@ function drawLib(host,opt){
   if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>String(r.d)<opt.to));
   { const pins=rows.filter(r=>r.pin); if(pins.length&&!opt.to){ const rest=rows.filter(r=>!r.pin); rows.splice(0,rows.length,...pins,...rest); }   /* 고정 = 맨 위(기말 모드 날짜 필터와 무관) — '지난 자료' 접힘 목록엔 안 넣음 */
     else if(opt.to) rows.splice(0,rows.length,...rows.filter(r=>!r.pin)); }
+  if(opt.t5){ LIB.rows5=rows.slice(); rows.splice(0,rows.length,...rows.filter(r=>!r.book&&(!r.reg||r.ck)).map(r=>r.reg?{...r,t:r.t+' 써킷',vs:[],rv:''}:r)); if(!ST5.done) setTimeout(drawStudy5,0); }   // (1228) 과제 탭 = PDF 만, 영상·교재는 학습 탭
   const H=[];
   // (1010) 학교프린트 해부 루프 — 수업 자료 목록이 아니라 맨 위 카드(#hb-card)로. 내 학교·학년 것만.
   const sc=LIB.school.replace(/고$/,''), gr=ban.slice(0,2);
@@ -2738,7 +2753,7 @@ function drawLib(host,opt){
         +`<a class="${r.g.해설?'':'no'}" href="${r.g.해설?LIB_URL+r.g.해설:'#'}" target="_blank" rel="noopener">손풀이 해설 PDF</a>${vbtn}</div>${vix}</div>`;   /* (1117) 기출·모의 해설 영상 색인 패널 — 빠져 있어 버튼이 안 눌리던 것 */}).join(''));
     if(rows.length>n) H.push(`<button type="button" class="lib-more">더 보기 (${rows.length-n}개 남음)</button>`);
   }
-  H.push(`<div class="note">${E(ban)} 수업 영상 · 수업교재 · 써킷 과제 · 내 개별과제 · 수업에서 본 기출테스트 시험지·해설이 올라옵니다. 영상은 유튜브 '일부공개'라 이 링크로만 열립니다 — 공유하지 마세요.</div>`);
+  if(!opt.t5) H.push(`<div class="note">${E(ban)} 수업 영상 · 수업교재 · 써킷 과제 · 내 개별과제 · 수업에서 본 기출테스트 시험지·해설이 올라옵니다. 영상은 유튜브 '일부공개'라 이 링크로만 열립니다 — 공유하지 마세요.</div>`);
   host.innerHTML=H.join('');
   host.querySelectorAll('.vidx').forEach(b=>b.onclick=()=>{const p=document.getElementById(b.dataset.k); if(!p) return; const o=p.classList.toggle('open'); b.classList.toggle('on',o);});
   const m=host.querySelector('.lib-more'); if(m) m.onclick=()=>{LIB.showN+=20; drawLib(host,opt);};
@@ -3798,6 +3813,146 @@ const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path
   ['단원','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],
   ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
   ['기록','<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/>']];
+/* ── (1228 유강) 탭 5개 — 오늘 · 과제 · 학습 · 질문 · 기록. 지금은 주소에 &v=5 를 붙일 때만 열린다(미리보기). 시안 = claude 아티팩트 '포털 탭 5개 시안'
+ *   학습 = 찾기(교재 문항 번호·유형 → 영상 구간 + 코어 가이드) · 최근 수업 · 단원별(영상·강의노트·써킷·교재·코어 가이드)
+ *   과제 = 과제 체크가 숨은 화면이 아니라 탭. 써킷 PDF 는 과제·학습 양쪽에 둔다(유강 "양쪽 어디서든 찾게")
+ *   자료 행은 drawLib 이 거른 것(LIB.rows5)을 그대로 쓴다 — 시즌·과목·이전반 규칙을 두 번 쓰지 않으려고. */
+const T5ON=()=>QP.get('v')==='5';
+const TABS5=[TABS2[0],['과제','<path d="M9 4h6v3H9z"/><path d="M9 5H5v16h14V5h-4"/><path d="M8.5 14l2.5 2.5 4.5-5"/>'],
+  ['학습','<path d="M4 4h16v16H4z"/><path d="M10 8.5l6 3.5-6 3.5z"/>'],TABS2[2],TABS2[3]];
+const ST5={units:[],book:null,base:'',link:'',open:null,day:null,done:false};
+const st5Plain=s=>{ const up={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴',n:'ⁿ',x:'ˣ',y:'ʸ',k:'ᵏ',a:'ᵃ','+':'⁺','-':'⁻'};
+  return String(s||'').replace(/\\[()]/g,'').replace(/\\log_\{a\}\s*/g,'logₐ ').replace(/\^\{([^}]*)\}/g,(m,t)=>[...t].map(c=>up[c]||c).join('')).replace(/\\ /g,' '); };
+const st5Key=s=>st5Plain(s).replace(/[\s·,]/g,'').toLowerCase();
+const st5At=t=>{ t=+t; const h=Math.floor(t/3600), m=Math.floor(t%3600/60), x=String(t%60).padStart(2,'0'); return (h?h+':'+String(m).padStart(2,'0'):m)+':'+x; };
+const st5Day=s=>{ const x=new Date(String(s).slice(0,10)+'T00:00:00Z'); return `${x.getUTCMonth()+1}/${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]})`; };
+const st5Yt=(id,t)=>`https://youtu.be/${encodeURIComponent(id)}${+t?'?t='+(+t):''}`;
+const st5Nums=l=>/복습/.test(l)?[]:[...String(l).matchAll(/((?:\d+[·,]\s?)*\d+)번/g)].flatMap(m=>m[1].split(/[·,]\s?/).map(Number));
+const st5Book=name=>ST5.book?ST5.book.find(u=>u.name===name)||null:null;
+const st5Theme=(bu,n)=>bu?bu.themes.find(t=>t[2].includes(n))||null:null;
+const st5Guide=(bu,n)=>ST5.link+(bu&&n?`#/${bu.u}/${n}`:'');
+function st5Html(d,bkU){
+  return `<div class="t2big">학습</div><label class="s5l" for="s5q">영상 · 풀이 찾기</label>`
+    +`<div class="s5s"><input id="s5q" type="search" autocomplete="off" enterkeyhint="search" placeholder="교재 문항 번호나 유형 이름"><button type="button" id="s5x" hidden>지우기</button></div>`
+    +`<div id="s5hit" hidden></div><div id="s5list"><div class="none">수업 자료를 불러오는 중…</div></div>`;
+}
+async function mountStudy5(bkU){
+  ST5.link=bkU||''; ST5.base=bkU?bkU.split('?')[0]:'';
+  const q=$('s5q'), x=$('s5x');
+  let lg=0; q.oninput=()=>{ x.hidden=!q.value; st5Find(q.value); clearTimeout(lg); if(q.value.trim()) lg=setTimeout(()=>tabLog2('학습·찾기'),1500); };
+  x.onclick=()=>{ q.value=''; x.hidden=true; st5Find(''); q.focus(); };
+  if(ST5.base){ try{ const r=await fetch(ST5.base+'data/index.json',{cache:'no-cache'}); if(r.ok) ST5.book=(await r.json()).vols.flatMap(v=>v.units); }catch(e){} if(ST5.done) drawStudy5(); if(q.value) st5Find(q.value); }
+}
+/* drawLib 이 거른 행 → 단원별 수업. 책 단원 이름은 lib.json '단원'("04 복소수")의 번호를 뗀 것 = 코어 가이드 단원 이름 */
+function st5Build(rows){
+  const U=new Map(), un=s=>String(s||'').replace(/^\d+\s*/,'').trim();
+  const of=n=>{ if(!U.has(n)) U.set(n,{name:n,days:[],book:null}); return U.get(n); };
+  const X=[];
+  rows.forEach(r=>{
+    if(r.reg){ const t=String(r.t||''), m=t.match(/^(.*?)\s*DAY\s*(\d+)$/); const u=of(m?m[1].trim():'수업 안내'); u.days.push({...r,lab:m?'DAY '+m[2]:t}); }
+    else if(r.book){ const u=of(un(r.book.단원)); if(!u.book) u.book=r.book; }
+    else if(r.vs&&r.vs.length) X.push(r);
+  });
+  ST5.units=[...U.values()].map(u=>{ u.days.sort((a,b)=>String(b.d).localeCompare(String(a.d))); u.last=(u.days[0]||{}).d||(u.book||{}).날짜||''; return u; })
+    .sort((a,b)=>(a.name==='수업 안내')-(b.name==='수업 안내')||String(b.last).localeCompare(String(a.last)));
+  ST5.extra=X;
+}
+const st5Vs=r=>(r.vs||[]).slice().sort((a,b)=>String(a.부||'')<String(b.부||'')?1:-1);   // 전반부 → 후반부
+const st5Pdf=(ck)=>ck?`<div class="s5p">${ck.문제?`<a href="${E(LIB_URL+ck.문제)}" target="_blank" rel="noopener">써킷 문제</a>`:''}${ck.해설?`<a href="${E(LIB_URL+ck.해설)}" target="_blank" rel="noopener">써킷 해설</a>`:''}</div>`:'';
+function st5Label(l,bu){   // "THEME 13 · i의 거듭제곱 — 53번" → "53번 · i의 거듭제곱" · "54번" → "54번 · 유형 이름"
+  const m=String(l).match(/^THEME\s*\d+\s*·\s*(.+?)\s*—\s*(\S+번)$/); if(m) return `${m[2]} · ${m[1]}`;
+  const n=String(l).match(/^(\d+)번$/); if(n){ const t=st5Theme(bu,+n[1]); if(t) return `${l} · ${st5Plain(t[1])}`; }
+  return l; }
+function st5Topics(r,bu){   // 수업 한 줄에 뭘 했는지 — 다룬 THEME 이름 앞 2개 + 나머지 수
+  const T=[]; (r.vs||[]).forEach(v=>(v.색인||[]).forEach(c=>st5Nums(c[1]).forEach(n=>{ const t=st5Theme(bu,n); if(t&&!T.includes(t)) T.push(t); })));
+  T.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  return T.length?T.slice(0,2).map(t=>st5Plain(t[1])).join(', ')+(T.length>2?` 외 ${T.length-2}개 유형`:''):''; }
+const st5Len=r=>{ const s=(r.vs||[]).reduce((t,v)=>t+(+v.길이||0),0); return s?Math.round(s/60)+'분':''; };
+function st5Parts(r,bu){
+  return st5Vs(r).map(v=>`<a class="s5go" href="${E(st5Yt(v.id))}" target="_blank" rel="noopener">${v.부?E(v.부)+' ':''}처음부터 보기${+v.길이?` · ${Math.round(v.길이/60)}분`:''}</a>`
+    +(v.색인||[]).filter(c=>+c[0]>0).map(c=>`<a class="s5i" href="${E(st5Yt(v.id,c[0]))}" target="_blank" rel="noopener"><i>${st5At(c[0])}</i><span>${E(st5Label(c[1],bu))}</span></a>`).join('')).join(''); }
+const st5Has=r=>(r.vs||[]).some(v=>(v.색인||[]).length>2);
+function drawStudy5(){
+  const h=$('s5list'); if(!h) return;
+  if(!LIB.rows5){ return; }
+  if(!ST5.done){ st5Build(LIB.rows5); ST5.done=true; ST5.open=(ST5.units[0]||{}).name||null; }
+  const all=ST5.units.filter(u=>u.name!=='수업 안내').flatMap(u=>u.days.map(r=>({r,u}))).sort((a,b)=>String(b.r.d).localeCompare(String(a.r.d))), rec=all.find(x=>(x.r.vs||[]).length);
+  const H=[];
+  if(rec){ const {r,u}=rec, vs=st5Vs(r), tp=st5Topics(r,st5Book(u.name));
+    H.push(`<div class="s5r"><small>최근 수업 영상</small><b>${E(u.name)} ${E(r.lab)}</b><span>${[st5Day(r.d),st5Len(r),tp].filter(Boolean).map(E).join(' · ')}</span>`
+      +vs.map(v=>`<a class="s5m" href="${E(st5Yt(v.id))}" target="_blank" rel="noopener">${IC.play}${v.부?E(v.부)+' 보기':'처음부터 보기'}</a>`).join('')
+      +(st5Has(r)?`<button type="button" class="s5t" id="s5pick">문항 · 유형 골라서 보기</button>`:'')+st5Pdf(r.ck)+`</div>`); }
+  if(ST5.units.length) H.push(`<div class="t2sec">단원별로 보기</div>`);
+  ST5.units.forEach(u=>{ const bu=st5Book(u.name), op=ST5.open===u.name, nv=u.days.filter(r=>(r.vs||[]).length).length;
+    H.push(`<div class="s5u"><button type="button" class="s5h" data-u="${E(u.name)}" aria-expanded="${op}"><b>${E(u.name)}</b><span>${nv?`영상 ${nv}개 `:''}${op?'⌃':'⌄'}</span></button>`);
+    if(op){
+      const g=(bu?`<a href="${E(st5Guide(bu,1))}">코어 가이드<small>${bu.count}문항 풀이</small></a>`:'')
+        +(u.book&&u.book.문제?`<a href="${E(LIB_URL+u.book.문제)}" target="_blank" rel="noopener">수업교재<small>문제 PDF</small></a>`:'')+(u.book&&u.book.해설?`<a href="${E(LIB_URL+u.book.해설)}" target="_blank" rel="noopener">교재 해설<small>PDF</small></a>`:'');
+      if(g) H.push(`<div class="s5g">${g}</div>`);
+      u.days.forEach(r=>{ const id=u.name+'|'+r.d+'|'+r.lab, o=ST5.day===id, v=(r.vs||[]).length, tp=st5Topics(r,bu);
+        const tx=`<span><b>${E(r.lab)} · ${st5Day(r.d)}${st5Len(r)?' · '+st5Len(r):''}</b>${tp?`<small>${E(tp)}</small>`:v?'':'<small>영상은 올라오면 여기에 보여요</small>'}</span>`;
+        H.push(`<div class="s5d">`+(!v?`<div class="s5dh">${tx}</div>`:st5Has(r)?`<button type="button" class="s5dh" data-d="${E(id)}" aria-expanded="${o}">${tx}<em>${o?'접기':'영상 보기'}</em></button>`
+            :st5Vs(r).map(v=>`<a class="s5dh" href="${E(st5Yt(v.id))}" target="_blank" rel="noopener">${tx}<em>${v.부?E(v.부):'영상 보기'}</em></a>`).join(''))
+          +(o?`<div class="s5b">${st5Parts(r,bu)}</div>`:'')
+          +(r.rv?`<div class="s5p"><a href="${E(LIB_URL+r.rv)}" target="_blank" rel="noopener">강의노트 · 복습</a></div>`:'')+st5Pdf(r.ck)+`</div>`); });
+    }
+    H.push(`</div>`); });
+  if(ST5.extra.length){ const o=ST5.open==='#x'; H.push(`<div class="s5u"><button type="button" class="s5h" data-u="#x" aria-expanded="${o}"><b>기출 · 프린트 해설 영상</b><span>${o?'⌃':'⌄'}</span></button>`
+    +(o?ST5.extra.map(r=>`<div class="s5d"><div class="s5dh"><span><b>${E(r.t)}</b><small>${E(r.sub||'')}</small></span></div><div class="s5b">${st5Parts(r,null)}</div></div>`).join(''):'')+`</div>`); }
+  if(!ST5.units.length&&!ST5.extra.length) H.push(ST5.link?`<div class="none">새 단원 수업 영상이 올라오면 여기에 모여요.</div><div class="s5g"><a href="${E(ST5.link)}">코어 가이드<small>교재 문항 풀이</small></a></div>`:`<div class="none">수업 영상이 올라오면 여기에 모여요.</div>`);
+  H.push(`<div class="note">영상은 이 링크로만 열려요. 다른 사람에게 공유하지 마세요.</div>`);
+  h.innerHTML=H.join('');
+  h.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ ST5.open=ST5.open===b.dataset.u?null:b.dataset.u; ST5.day=null; drawStudy5(); });
+  h.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ ST5.day=ST5.day===b.dataset.d?null:b.dataset.d; drawStudy5(); });
+  h.querySelectorAll('a[href*="youtu.be"]').forEach(a=>a.addEventListener('click',()=>tabLog2('학습·영상')));
+  const p=$('s5pick'); if(p&&rec) p.onclick=()=>{ ST5.open=rec.u.name; ST5.day=rec.u.name+'|'+rec.r.d+'|'+rec.r.lab; drawStudy5(); const o=h.querySelector('[data-d][aria-expanded="true"]'); if(o) o.scrollIntoView({block:'start'}); };
+  const t=$('s5today'); if(t) t.innerHTML=rec?`<div class="t2sec">최근 수업</div><button type="button" class="t2row t2fold" id="s5tb"><span>${E(rec.u.name)} ${E(rec.r.lab)} 영상<small>${st5Day(rec.r.d)} 수업</small></span><em>보기 →</em></button>`:'';
+  const tb=$('s5tb'); if(tb) tb.onclick=()=>goTab('학습');
+}
+/* 찾기 — 번호면 배운 단원마다 한 장, 글자면 단원·유형·색인 이름. 아직 안 배운 단원은 '이차방정식 53' 처럼 단원을 같이 쳐야 나온다 */
+function st5Seg(uname,test){ const u=ST5.units.find(x=>x.name===uname); if(!u) return null;
+  for(const r of u.days) for(const v of st5Vs(r)) for(const c of (v.색인||[])) if(st5Nums(c[1]).some(test)) return {r,v,s:c[0]};
+  return null; }
+function st5Search(raw){
+  const q=String(raw||'').trim(), out=[], B=ST5.book||[], taught=n=>ST5.units.some(u=>u.name===n&&u.days.length);
+  const card=(t,s,seg,g,none)=>out.push({t,s,seg,g,none});
+  const m=q.match(/^(.*?)\s*[-\s]?\s*(\d{1,3})\s*번?$/);
+  if(m){ const n=+m[2], w=st5Key(m[1]).replace(/단원$/,'');
+    const L=B.filter(u=>n>=1&&n<=u.count&&(w?(/^\d+$/.test(w)?+w===+u.u:st5Key(u.name).includes(w)):taught(u.name)));
+    const ord=u=>{ const i=ST5.units.findIndex(x=>x.name===u.name); return (st5Key(u.name)===w?-100:0)+(i<0?99:i); }; L.sort((a,b)=>ord(a)-ord(b));   // 이름이 딱 맞는 단원 → 최근에 배운 단원 → 아직 안 배운 단원
+    L.forEach(u=>{ const t=st5Theme(u,n), seg=st5Seg(u.name,x=>x===n); card(`${u.name} ${n}번`,t?`THEME ${t[0]} · ${st5Plain(t[1])}`:'',seg,st5Guide(u,n),taught(u.name)?'수업 영상에서 따로 다루지 않은 문항이에요':'아직 수업 전이라 영상이 없어요'); });
+    if(L.length||!w) return out;
+  }
+  const k=st5Key(q); if(!k) return out;
+  B.filter(u=>st5Key(u.name)===k||u.themes.some(t=>st5Key(t[1]).includes(k))).forEach(u=>u.themes.forEach(t=>{ if(st5Key(u.name)!==k&&!st5Key(t[1]).includes(k)) return;
+    const a=t[2][0], b=t[2][t[2].length-1]; card(st5Plain(t[1]),`${u.name} · 교재 ${a}~${b}번`,st5Seg(u.name,x=>t[2].includes(x)),st5Guide(u,a),taught(u.name)?'이 유형은 영상에서 따로 다루지 않았어요':'아직 수업 전이라 영상이 없어요'); }));
+  ST5.units.forEach(u=>u.days.forEach(r=>st5Vs(r).forEach(v=>(v.색인||[]).forEach(c=>{ if(/^THEME/.test(c[1])||!st5Key(c[1]).includes(k)) return; const n=st5Nums(c[1])[0], bu=st5Book(u.name);
+    card(c[1],`${u.name} ${r.lab}`,{r,v,s:c[0]},bu&&n?st5Guide(bu,n):'',''); }))));
+  return out; }
+function st5Find(raw){
+  const h=$('s5hit'), l=$('s5list'); if(!h) return; const on=!!String(raw||'').trim(); h.hidden=!on; l.hidden=on; if(!on){ h.innerHTML=''; return; }
+  const R=st5Search(raw), L=R.slice(0,20);
+  h.innerHTML=(R.length?`<div class="t2sec">${R.length}개 찾았어요${R.length>20?' · 앞의 20개만 보여요':''}</div>`:`<div class="none">찾는 게 없어요. 번호(53)나 유형 이름(켤레복소수)으로 찾아보세요. 아직 안 배운 단원은 '이차방정식 53'처럼 단원도 같이 적어 주세요.</div>`)
+    +L.map(x=>`<div class="s5r"><b>${E(x.t)}</b><span>${E(x.s)}</span>`
+      +(x.seg?`<a class="s5m sp" href="${E(st5Yt(x.seg.v.id,x.seg.s))}" target="_blank" rel="noopener"><span>수업 영상 보기</span><small>${E(x.seg.r.lab)}${x.seg.v.부?' '+E(x.seg.v.부):''} · ${st5At(x.seg.s)}부터</small></a>`:x.none?`<span>${E(x.none)}</span>`:'')
+      +(x.g?`<a class="s5m sp ln" href="${E(x.g)}"><span>코어 가이드</span><small>힌트부터 한 단계씩</small></a>`:'')+`</div>`).join('');
+  h.querySelectorAll('a[href*="youtu.be"]').forEach(a=>a.addEventListener('click',()=>tabLog2('학습·영상')));
+}
+function go5Find(){ goTab('학습'); const q=$('s5q'); if(q) q.focus(); }
+/* 다섯 탭 내용 — 과제 체크·질문·기록 그리기 함수는 v2 그대로(칸 id 만 옮긴다) */
+function tabs5(d,P,bkU){
+  const S={오늘:[],과제:[],학습:[],질문:[],기록:[]}, cu=E(clinicUrl(d));
+  S.오늘.push(`<div id="t2-head"></div><div id="t2-list"></div><div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div><div id="s5today"></div>`
+    +`<div class="t2sec">예약</div><a class="t2row" href="${cu}" target="_blank" rel="noopener"><span>주간고사 · 클리닉 예약</span><em>열기 →</em></a>`);
+  S.과제.push(`<div class="t2big" style="margin-bottom:14px">과제</div><div id="fix-host"></div><div id="hw-host"></div><div id="sm-host"></div><div class="none" id="hw-empty" style="display:none">지금 열려 있는 과제가 없어요.</div>`
+    +(bkU?`<button type="button" class="t2tip s5w" id="s5ask"><b>교재 문항에서 막혔나요?</b><span>번호로 수업 영상과 코어 가이드 찾기 →</span></button>`:'')
+    +`<div class="t2sec">더 하고 싶으면</div><div id="supp-card"></div><button type="button" class="t2row t2fold" id="wr-tog" hidden><span>틀렸던 문제 다시 풀기<small>리플레이 트레이닝 · 원하는 만큼만</small></span><em>열기 ⌄</em></button><div id="wr-host" hidden></div><div class="t2none" id="t2-more-none">지금은 보충할 게 없어요.</div>`,
+    drillCard(d), `<h2>과제 자료<small>써킷 · 내 개별과제 · 프린트 · 기출 PDF</small></h2><div class="card" id="lib-host"><div class="none">자료 목록을 불러오는 중…</div></div><div class="card" id="hb-card" style="display:none"></div>`);
+  S.학습.push(st5Html());
+  S.질문.push(`<div class="t2big">어디서 막혔어요?</div><div class="t2q"><button type="button" id="s5ask2">번호로 찾아보기<small>수업 영상 · 코어 가이드</small></button><button type="button" id="t2-ask">질문 올리기<small>과제 체크에서 ⑤를 누르면 돼요</small></button></div>`
+    +`<div id="ans-host"></div><a class="t2row" href="${cu}" target="_blank" rel="noopener"><span>클리닉에서 물어보기 · 예약<small>과제에서 ⑤를 누르고 '클리닉에서'를 고르면, 예약할 때 그 문항이 맨 위에 골라져 있어요 · 평일 18–22시 · 토 12–16시 · 일 14–18시</small></span><em>열기 →</em></a><div id="myq-host"></div>`, P.report);
+  S.기록.push(`<div class="hk" id="hero-core"></div><div id="ach-rec"></div>`, `<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, `<div id="wr-rec"></div>`, P.reports, `<div id="pr-host" style="display:none"></div>`);
+  return S; }
 const V2={d:null,who:'학생',items:[]};
 function who2(){ const q=QP.get('who'); if(q==='p') return '학부모'; if(q==='s') return '학생'; try{ const w=localStorage.getItem('mt_who'); return w==='학부모'?'학부모':w==='학생'?'학생':''; }catch(e){ return '학생'; } }
 /* (1221 유강 "초기에 학부모나 학생으로 선택 후 모드 변경할 수 있어야") 처음 연 폰은 고르는 화면부터 — 고른 값은 그 폰(mt_who)에 남고 방문 기록(visit_who)에도 반영. 위쪽 [바꾸기]로 언제든 바꾼다 */
@@ -3830,7 +3985,7 @@ function render2(d){
     if(P.core) mountCore(tok,P.core,null); else drawWeak2();
     $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`; return;
   }
-  TABS=TABS2;
+  const t5=T5ON(); TABS=t5?TABS5:TABS2;
   const bk=bookCard(d), bkU=(bk.match(/href="([^"]+)"/)||[])[1];
   const S={오늘:[],단원:[],질문:[],기록:[]};
   S.오늘.push(`<div id="t2-main"><div id="t2-head"></div><div id="t2-list"></div>`
@@ -3845,14 +4000,15 @@ function render2(d){
     +`<div id="ans-host"></div><a class="t2row" href="${E(clinicUrl(d))}" target="_blank" rel="noopener"><span>클리닉에서 물어보기 · 예약<small>과제에서 ⑤를 누르고 '클리닉에서'를 고르면, 예약할 때 그 문항이 맨 위에 골라져 있어요 · 평일 18–22시 · 토 12–16시 · 일 14–18시</small></span><em>열기 →</em></a>`
     +`<div id="myq-host"></div>`, P.report);
   S.기록.push(`<div class="hk" id="hero-core"></div>`, `<div id="trend-host"><div class="none">기록을 불러오는 중…</div></div>`, `<div id="wr-rec"></div>`, P.reports, `<div id="pr-host" style="display:none"></div>`);
-  $('app').innerHTML=P.head+sw+tabsHTML(S)+P.foot;
-  MQ.open=true;
+  $('app').innerHTML=P.head+sw+tabsHTML(t5?tabs5(d,P,bkU):S)+P.foot;
+  MQ.open=true; if(t5) LIB.showN=6;
   $('v2-who').onclick=()=>setWho2('학부모');
   wireTabs(); wireReports(); wireReport(tok);
-  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,subjStart(ban)?{from:subjStart(ban),season:1}:undefined);
+  mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,{...(subjStart(ban)?{from:subjStart(ban),season:1}:{}),...(t5?{t5:1}:{})});
+  if(t5){ mountStudy5(bkU); ['s5ask','s5ask2'].forEach(i=>{ const b=$(i); if(b) b.onclick=go5Find; }); }
   mountTasks(tok); mountSW(tok); mountMP(tok);
   if(P.core) mountCore(tok,P.core,null);
-  $('t2-back').onclick=()=>closePage2();
+  if($('t2-back')) $('t2-back').onclick=()=>closePage2();
   $('wr-tog').onclick=()=>{ const h=$('wr-host'), o=h.hidden; h.hidden=!o; $('wr-tog').querySelector('em').textContent=o?'접기 ⌃':'열기 ⌄'; if(o) tabLog2('리플레이'); };
   $('t2-ask').onclick=()=>openPage2('hw');
   drawToday2();
@@ -3860,7 +4016,7 @@ function render2(d){
 }
 function openPage2(g){
   tabLog2(g==='fix'?'보완체크':'과제화면');
-  goTab('오늘',true); $('t2-main').hidden=true; $('t2-page').hidden=false;
+  if(T5ON()) goTab('과제',true); else { goTab('오늘',true); $('t2-main').hidden=true; $('t2-page').hidden=false; }
   if(g&&g.startsWith('hw:')){ HW.open=g.slice(3); drawHW(); const f=$('hw-f'+HW.open); if(f){ const c=f.closest('.card'); if(c){ c.scrollIntoView({block:'start'}); return; } } }
   if(g==='fix'){ const c=$('fix-host'); if(c){ c.scrollIntoView({block:'start'}); return; } }
   window.scrollTo(0,0);
@@ -3895,6 +4051,7 @@ function drawToday2(){
   L.innerHTML=V2.items.map((x,i)=>`<button type="button" class="t2i${x.done?' dn':i===0?' fst':''}" data-i="${i}"><i class="o"></i><span><b>${E(x.b)}</b><small>${E(x.s||'')}</small></span><em>${x.done?'완료':E(x.e||'')}</em></button>`).join('');
   L.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const x=V2.items[+b.dataset.i]; if(x.href) location.href=x.href; else if(x.page) openPage2(x.page); else if(x.tab) goTab(x.tab); });
   const bd=document.querySelector('[data-bdg="오늘"]'); if(bd){ bd.textContent=I.length>9?'9+':String(I.length); bd.classList.toggle('on',I.length>0); }
+  const bh=document.querySelector('[data-bdg="과제"]'); if(bh){ const n=I.filter(x=>x.page).length; bh.textContent=String(n); bh.classList.toggle('on',n>0); const em=$('hw-empty'); if(em) em.style.display=((HW.list||[]).length||(FIX.list||[]).length)?'none':''; }   // (1228) 탭 5개
   const bq=document.querySelector('[data-bdg="질문"]'); if(bq){ bq.textContent=String(an); bq.classList.toggle('on',an>0); }
   const wt=$('wr-tog'), wh=$('wr-host'); if(wt&&wh) wt.hidden=!(wh.innerHTML||'').trim();
   const mn=$('t2-more-none'); if(mn) mn.style.display=(($('supp-card')||{}).innerHTML||'').trim()||(wh&&(wh.innerHTML||'').trim())?'none':'';
