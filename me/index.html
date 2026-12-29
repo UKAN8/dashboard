@@ -713,6 +713,17 @@ body.v2 .t2row em{flex:none;white-space:nowrap}.t2fold{width:100%;font:inherit;c
 .pvold{margin-top:6px;font-size:13.5px;color:var(--tx2)}.pvold summary{cursor:pointer;color:var(--dim);font-size:13px;padding:6px 0}.pvold div{padding:8px 0;border-top:1px solid var(--bd)}.pvold small{display:block;color:var(--dim);font-size:12px}
 .pvhome{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:#fff;border:1px dashed rgba(29,27,24,.3);border-radius:14px;padding:13px 15px;margin-top:14px;cursor:pointer}.pvhome b{display:block;font-size:14.5px}.pvhome span{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
 body.v2p .mkg .oa,body.v2p .mkc.oa,body.v2p .mkq .tag.oa,body.v2p .mkr-ch .oa,body.v2p .mkg .og,body.v2p .mkc.og,body.v2p .mkq .tag.og,body.v2p .mkr-ch .og{color:#7a5a00;background:rgba(214,170,40,.2)}body.v2p .mkr-ch .mi,body.v2p .mkq .tag.mi,body.v2p .mkg .mi{color:#9a4a10;background:rgba(240,140,70,.2)}body.v2p .mkg .ok,body.v2p .mkq .tag.ok{color:#1d6b42;background:rgba(80,190,130,.2)}body.v2p .mkg .nk,body.v2p .mkg .nx,body.v2p .mkq .tag.nk,body.v2p .mkq .tag.nx{color:#a3264b;background:rgba(255,92,138,.16)}body.v2p .good{color:#1d6b42}body.v2p .bad{color:#b3264b}
+/* (1229) 새 기능 소개 */
+#newfeat{position:fixed;inset:0;z-index:990;background:var(--bg);display:flex;justify-content:center;animation:askf .2s ease-out}
+#newfeat .in{display:flex;flex-direction:column;width:100%;max-width:520px;height:100%;padding:0 24px calc(20px + env(safe-area-inset-bottom))}
+#newfeat .bd{flex:1;min-height:0;overflow-y:auto;padding:calc(48px + env(safe-area-inset-top)) 0 20px}
+#newfeat h1{font-family:'Paperlogy','Pretendard Variable',sans-serif;font-weight:600;font-size:28px;line-height:1.3;margin:0}
+#newfeat p{margin:6px 0 32px;color:var(--tx2);font-size:15px}
+#newfeat .nf{display:flex;gap:16px;margin-bottom:24px}#newfeat .nf>div{flex:1;min-width:0}
+#newfeat .nf svg{flex:none;width:32px;height:32px;margin-top:2px;stroke:var(--acc);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#newfeat .nf small{display:block;font-size:12.5px;color:var(--acc)}#newfeat .nf b{display:block;font-size:16.5px;line-height:1.4}
+#newfeat .nf span{display:block;font-size:14px;line-height:1.55;color:var(--tx2);margin-top:2px;word-break:keep-all}
+#nf-go{flex:none;width:100%;border:0;border-radius:14px;background:var(--acc);color:#1a0d0d;font:inherit;font-size:16px;font-weight:600;padding:15px;cursor:pointer}
 body.v2 #mt-who{display:none!important}
 body.v2 .v2who{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 2px;font-size:13px;color:var(--dim)}
 body.v2 .v2who button{font:inherit;font-size:13px;color:var(--tx2);background:var(--raised);border:1px solid var(--bd);border-radius:9px;padding:7px 12px;min-height:36px;cursor:pointer}
@@ -3813,11 +3824,11 @@ const TABS2=[['오늘','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path
   ['단원','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],
   ['질문','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
   ['기록','<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/>']];
-/* ── (1228 유강) 탭 5개 — 오늘 · 과제 · 학습 · 질문 · 기록. 지금은 주소에 &v=5 를 붙일 때만 열린다(미리보기). 시안 = claude 아티팩트 '포털 탭 5개 시안'
+/* ── (1228 유강) 탭 5개 — 오늘 · 과제 · 학습 · 질문 · 기록. (1229 유강 "지금 다 바꾸고") 전 반 기본. 지난 탭 4개 화면은 &v=4, 더 옛 화면은 &v=1. 시안 = claude 아티팩트 '포털 탭 5개 시안'
  *   학습 = 찾기(교재 문항 번호·유형 → 영상 구간 + 코어 가이드) · 최근 수업 · 단원별(영상·강의노트·써킷·교재·코어 가이드)
  *   과제 = 과제 체크가 숨은 화면이 아니라 탭. 써킷 PDF 는 과제·학습 양쪽에 둔다(유강 "양쪽 어디서든 찾게")
  *   자료 행은 drawLib 이 거른 것(LIB.rows5)을 그대로 쓴다 — 시즌·과목·이전반 규칙을 두 번 쓰지 않으려고. */
-const T5ON=()=>QP.get('v')==='5';
+const T5ON=()=>V2ON()&&QP.get('v')!=='4';
 const TABS5=[TABS2[0],['과제','<path d="M9 4h6v3H9z"/><path d="M9 5H5v16h14V5h-4"/><path d="M8.5 14l2.5 2.5 4.5-5"/>'],
   ['학습','<path d="M4 4h16v16H4z"/><path d="M10 8.5l6 3.5-6 3.5z"/>'],TABS2[2],TABS2[3]];
 const ST5={units:[],book:null,base:'',link:'',open:null,day:null,done:false};
@@ -3939,6 +3950,28 @@ function st5Find(raw){
   h.querySelectorAll('a[href*="youtu.be"]').forEach(a=>a.addEventListener('click',()=>tabLog2('학습·영상')));
 }
 function go5Find(){ goTab('학습'); const q=$('s5q'); if(q) q.focus(); }
+/* ── (1229 유강 "핸드폰 업데이트되면 새로운 기능 추가됐다고 뜨는 페이지") 새 기능 소개 — 학생 화면을 처음 열 때 한 번.
+ *   [시작하기]를 눌러야 본 것으로 친다(폰마다 localStorage mt_new). 다음에 또 소개할 게 생기면 NEW_VER 와 내용만 바꾼다.
+ *   학부모 보기·직원 '학생 화면 보기'(액자)에는 안 뜬다. 다시 보기 = 주소 뒤 &new=1 */
+const NEW_VER='t5';
+function showNew(){
+  const force=QP.get('new')==='1';
+  try{ if(!force&&(window.top!==window||localStorage.getItem('mt_new')===NEW_VER)) return; }catch(e){ return; }   // 저장이 막힌 폰은 매번 뜨게 되니 안 띄운다
+  if($('newfeat')) return;
+  const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${(TABS5.find(t=>t[0]===k)||[])[1]||''}</svg>`;
+  const L=[['과제','과제 탭이 생겼어요','과제 체크와 써킷·프린트 PDF가 한곳에 있어요. 틀렸던 문제 다시 풀기도 여기로 옮겼어요.'],
+    ['학습','수업 영상을 번호로 찾아요','교재 문항 번호나 유형 이름을 치면, 그 문항을 다룬 영상 부분과 코어 가이드 풀이를 찾아 줘요. 단원 탭에 있던 영상과 강의노트도 여기 있어요.'],
+    ['오늘','최근 수업으로 바로 가요','오늘 할 일 아래에서 지난 수업 영상을 바로 열 수 있어요.'],
+    ['기록','단원 성취도는 기록에서 봐요','단원 탭에 있던 성취도 표를 성적 기록과 같이 모았어요.']];
+  const d=document.createElement('div'); d.id='newfeat'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','nf-t');
+  d.innerHTML=`<div class="in"><div class="bd"><h1 id="nf-t">포털이 새로워졌어요</h1><p>아래쪽 탭이 5개로 바뀌었어요.</p>`
+    +L.map(([k,t,s])=>`<div class="nf">${ic(k)}<div><small>${k} 탭</small><b>${t}</b><span>${s}</span></div></div>`).join('')
+    +`</div><button type="button" id="nf-go">시작하기</button></div>`;
+  document.body.appendChild(d); document.body.classList.add('noscroll');
+  const go=d.querySelector('#nf-go');
+  go.onclick=()=>{ try{ localStorage.setItem('mt_new',NEW_VER); }catch(e){} d.remove(); document.body.classList.remove('noscroll'); };
+  go.focus({preventScroll:true});
+}
 /* 다섯 탭 내용 — 과제 체크·질문·기록 그리기 함수는 v2 그대로(칸 id 만 옮긴다) */
 function tabs5(d,P,bkU){
   const S={오늘:[],과제:[],학습:[],질문:[],기록:[]}, cu=E(clinicUrl(d));
@@ -4013,6 +4046,7 @@ function render2(d){
   $('t2-ask').onclick=()=>openPage2('hw');
   drawToday2();
   $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
+  if(t5) try{ showNew(); }catch(e){}
 }
 function openPage2(g){
   tabLog2(g==='fix'?'보완체크':'과제화면');
