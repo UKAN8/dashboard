@@ -4311,7 +4311,7 @@ function showNew5(opt){
 /* 다섯 탭 내용 — 과제 체크·질문·기록 그리기 함수는 v2 그대로(칸 id 만 옮긴다) */
 function tabs5(d,P,bkU){
   const S={오늘:[],과제:[],학습:[],질문:[],기록:[]}, cu=E(clinicUrl(d));
-  S.오늘.push(`<div id="t2-head"></div><div id="t2-list"></div><div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div><div id="s5today"></div>`
+  S.오늘.push(`<div id="uc-host"></div><div id="t2-head"></div><div id="t2-list"></div><div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div><div id="s5today"></div>`
     +`<div class="t2sec">예약</div><a class="t2row" href="${cu}" target="_blank" rel="noopener"><span>주간고사 · 클리닉 예약</span><em>열기 →</em></a>`);
   S.과제.push(`<div class="t2big" style="margin-bottom:14px">과제</div><div id="fix-host"></div><div id="hw-host"></div><div id="sm-host"></div><div class="none" id="hw-empty" style="display:none">지금 열려 있는 과제가 없어요.</div>`
     +(bkU?`<button type="button" class="t2tip s5w" id="s5ask"><b>교재 문항에서 막혔나요?</b><span>번호로 수업 영상과 코어 가이드 찾기 →</span></button>`:'')
@@ -4357,7 +4357,7 @@ function render2(d){
   const t5=T5ON(); TABS=t5?TABS5:TABS2;
   const bk=bookCard(d), bkU=(bk.match(/href="([^"]+)"/)||[])[1];
   const S={오늘:[],단원:[],질문:[],기록:[]};
-  S.오늘.push(`<div id="t2-main"><div id="t2-head"></div><div id="t2-list"></div>`
+  S.오늘.push(`<div id="t2-main"><div id="uc-host"></div><div id="t2-head"></div><div id="t2-list"></div>`
     +`<div id="fc-host"></div><div id="sw-host"></div><div id="mp-host"></div><div id="core-today" hidden></div>`
     +`<div class="t2sec">더 하고 싶으면</div><div id="supp-card"></div><button type="button" class="t2row t2fold" id="wr-tog" hidden><span>틀렸던 문제 다시 풀기<small>리플레이 트레이닝 · 원하는 만큼만</small></span><em>열기 ⌄</em></button><div id="wr-host" hidden></div><div class="t2none" id="t2-more-none">지금은 더 할 게 없어요. 수업 뒤 보충 루프가 열리면 여기에 떠요.</div>`
     +`<div class="t2sec">예약</div><a class="t2row" href="${E(clinicUrl(d))}" target="_blank" rel="noopener"><span>주간고사 · 클리닉 예약</span><em>열기 →</em></a></div>`
@@ -4375,7 +4375,7 @@ function render2(d){
   wireTabs(); wireReports(); wireReport(tok);
   mountTrend(tok,P._rp,finalCfg(ban),ban); mountLib($('lib-host'),ban,school,{...(subjStart(ban)?{from:subjStart(ban),season:1}:{}),...(t5?{t5:1}:{})});
   if(t5){ mountStudy5(bkU); ['s5ask','s5ask2'].forEach(i=>{ const b=$(i); if(b) b.onclick=go5Find; }); }
-  mountTasks(tok); mountSW(tok); mountMP(tok);
+  mountTasks(tok); mountSW(tok); mountMP(tok); mountUC(tok,ban);
   if(P.core) mountCore(tok,P.core,null);
   if($('t2-back')) $('t2-back').onclick=()=>closePage2();
   $('wr-tog').onclick=()=>{ const h=$('wr-host'), o=h.hidden; h.hidden=!o; $('wr-tog').querySelector('em').textContent=o?'접기 ⌃':'열기 ⌄'; if(o) tabLog2('리플레이'); };
@@ -4383,6 +4383,19 @@ function render2(d){
   drawToday2();
   $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
   if(t5) try{ showNew(); }catch(e){}
+}
+/* (1230 유강) YUBI 지수 테스트 — 고2S·고2A·고2T 학생 화면에만, 오늘 밤 12시까지. 서버(unit-check-my)가 열려 있을 때만 카드가 뜬다:
+   서버 값 UC_MY_ON 이 test 면 학생에게 안 보이고, 1 이면 보인다(포털을 다시 배포하지 않아도 됨). 미리 보기 = 주소 뒤 &ucpv=미리보기코드 */
+const UC_END=Date.parse('2026-12-31T00:00:00+09:00');
+async function mountUC(tok,ban){
+  const h=$('uc-host'); if(!h||!tok||!/^고2[SAT]$/.test(ban)||Date.now()>=UC_END) return;
+  const pv=QP.get('ucpv')||'';
+  try{
+    const r=await fetch(SB_URL+'/functions/v1/unit-check-my',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+SB_ANON},body:JSON.stringify({op:'open',t:tok,...(pv?{pv}:{})})});
+    if(!r.ok||!h.isConnected||Date.now()>=UC_END) return;
+    h.innerHTML=`<a class="ttc" style="margin-top:14px" href="/dashboard/unit-check-my/#${E(new URLSearchParams({t:tok,...(pv?{pv}:{})}).toString())}"><span class="ttc-k">마감 · 오늘 밤 12시${pv?' · 미리 보기':''}</span><b>YUBI 지수 테스트</b><span class="ttc-s">YUBI와 지수 개념을 이야기해요 · 다섯 가지 · 10~15분</span><em>시작 →</em></a>`;
+    setTimeout(()=>{ h.innerHTML=''; },Math.min(UC_END-Date.now(),2e9));
+  }catch(e){}
 }
 function openPage2(g){
   tabLog2(g==='fix'?'보완체크':'과제화면');
