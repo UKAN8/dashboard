@@ -760,6 +760,8 @@ body.v2p{background:#f7f4ee;color:#1d1b18;--tx:#1d1b18;--tx2:#4f4a43;--dim:#746d
 .s5b{padding-bottom:12px}.s5go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:rgba(245,160,160,.14);color:#ffd9d9;font-size:14px;font-weight:600;margin-top:4px}.s5i{display:flex;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.5}.s5i i{flex:none;width:52px;font-style:normal;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .s5w{width:100%;text-align:left;font:inherit;color:var(--tx);border:0;cursor:pointer;margin-top:12px}#s5list,#s5hit,.s5r,.s5d{word-break:keep-all}
 body.v2p .card{background:#fff;border:1px solid var(--bd)!important}body.v2p .rpl1{background:#fff!important;color:#1d1b18!important;border:1px solid var(--bd)!important}
+/* (1230 유강) 빠르게 연달아 눌러도 화면이 확대되지 않게 */
+html{touch-action:manipulation}button,a,label,input,.grid{touch-action:manipulation}
 </style></head>
 <body>
 <div id="msg"><div class="logo">수학은유강</div><div class="dim">불러오는 중…</div></div>
@@ -3056,28 +3058,38 @@ function drawHW(){
   });
 }
 // (1108) 다시 그려도 누른 버튼이 화면에서 같은 자리에 있게 — 위쪽 높이가 바뀌어도 화면이 안 튄다
+function hwLive(b){ return b.isConnected?b:document.querySelector(`#hw-host .grid button[data-a="${b.dataset.a}"][data-n="${b.dataset.n}"]`); }   // 다시 그려져 사라진 버튼이면 지금 화면의 같은 번호
 function hwRedrawKeep(b){
-  const ai=b.dataset.a, n=b.dataset.n, y0=b.getBoundingClientRect().top;
+  const ai=b.dataset.a, n=b.dataset.n, v=hwLive(b), y0=v?v.getBoundingClientRect().top:null;
   drawHW();
   const nb=document.querySelector(`#hw-host .grid button[data-a="${ai}"][data-n="${n}"]`);
-  if(nb){ const dy=nb.getBoundingClientRect().top-y0; if(Math.abs(dy)>1) window.scrollBy(0,dy); }
+  if(nb&&y0!=null){ const dy=nb.getBoundingClientRect().top-y0; if(Math.abs(dy)>1) window.scrollBy(0,dy); }
 }
-async function hwTap(b){
-  const a=HW.list[+b.dataset.a], no=+b.dataset.n, cur=(a.체크||{})[no]||0;
+/* (1230 유강 "번호를 빠르게 이어 누를 때") 저장될 때마다 격자를 새로 그리면 그 사이 누른 번호가 씹히고 화면이 튀었다.
+   누른 번호는 그 버튼 색만 바로 바꾸고, 손이 0.5초 쉬고 저장이 다 끝나면 한 번만 다시 그린다. 같은 번호는 누른 순서대로 저장. */
+const HWQ={n:0,t:0,b:null,e:0,m:{}};
+function hwSettle(b){ if(b) HWQ.b=b; clearTimeout(HWQ.t); HWQ.t=setTimeout(()=>{ HWQ.t=0; if(HWQ.n||!HWQ.b) return; const x=HWQ.b, er=HWQ.e&&document.querySelector('#hw-host .hwerr'); HWQ.b=null; HWQ.e=0; hwRedrawKeep(x); if(er) $('hw-host').prepend(er); },500); }   // 저장 실패 안내는 남긴다
+document.addEventListener('pointerdown',e=>{ if(HWQ.t&&e.target.closest&&e.target.closest('#hw-host')) hwSettle(); },true);   // 누르는 도중에는 안 그린다
+function hwTap(b){
+  const a=HW.list[+b.dataset.a], no=+b.dataset.n, pen=HW.pen;
   if(a.지남){ alertHW('마감이 지나 체크를 바꿀 수 없어요.'); return; }
   if(!hwOkd(a)){ hwConfirm(a,()=>hwTap(b)); return; }   // (1112) 이 과제 첫 체크면 과제 이름 확인
-  const st=cur===HW.pen?0:HW.pen;
-  if(st===5){ askSheet(a,no); return; }   // (1108) ⑤ = 방문 질문 / 온라인 질답 고르기
-  b.classList.add('busy');
+  if(pen===5&&((a.체크||{})[no]||0)!==5){ askSheet(a,no); return; }   // (1108) ⑤ = 방문 질문 / 온라인 질답 고르기
+  const k=a.id+':'+no; HWQ.n++;
+  HWQ.m[k]=(HWQ.m[k]||Promise.resolve()).then(()=>hwSave(b,a,no,pen)).finally(()=>{ HWQ.n--; hwSettle(b); });
+}
+async function hwSave(b,a,no,pen){
+  const cur=(a.체크||{})[no]||0, st=cur===pen?0:pen, v0=hwLive(b); if(v0) v0.classList.add('busy');
+  const undo=()=>{ HWQ.e=1; const v=hwLive(b); if(v) v.classList.remove('busy'); };
   try{
     const r=await sb.rpc('hw_mark',{tok:HW.tok,aid:a.id,no,st});
-    if(r.error||!r.data||r.data.오류){ b.classList.remove('busy'); if(r.data&&r.data.지남){ a.지남=true; drawHW(); } alertHW(r.data&&r.data.오류); return; }
+    if(r.error||!r.data||r.data.오류){ undo(); if(r.data&&r.data.지남) a.지남=true; alertHW(r.data&&r.data.오류); return; }
     a.체크=a.체크||{}; if(st) a.체크[no]=st; else delete a.체크[no];
     a.질문=a.질문||{};
     if(st===5){ if(!a.질문[no]||!['대기','답변'].includes(a.질문[no].상태)) a.질문[no]={상태:'대기'}; }
     else if(cur===5&&a.질문[no]&&['대기','답변'].includes(a.질문[no].상태)){ if(st===4) a.질문[no].상태='해결'; else delete a.질문[no]; }
-    hwRedrawKeep(b);
-  }catch(e){ b.classList.remove('busy'); alertHW(); }
+    const v=hwLive(b); if(v) v.className=st?'s'+st:'';
+  }catch(e){ undo(); alertHW(); }
 }
 /* ── 서술형 대비 (1112 유강 "서술형 대비를 포털에 카드로. 문제를 풀고 풀이를 찍어 올리면 채점하고 피드백") ──
  *  학교별 세트(sw_set) — 문항을 보고 종이에 풀어 사진 1~3장 → AI 1차 채점(예약 작업) → 조교 확인 → 공개.

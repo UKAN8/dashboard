@@ -229,6 +229,8 @@ body.sess.sndloop #sndb{display:flex}
 /* (1110 유강) 로고 '수학은유강' = 페이퍼로지 고정 */
 @font-face{font-family:'PaperlogyLogo';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:block}
 .brand{font-family:'PaperlogyLogo',sans-serif!important;font-weight:600!important;letter-spacing:0}
+/* (1230 유강) 빠르게 연달아 눌러도 화면이 확대되지 않게 */
+html{touch-action:manipulation}button,a,label,input,.grid{touch-action:manipulation}
 </style></head>
 <body><main>
 <div id="msg" class="msg">불러오는 중…</div>
@@ -873,13 +875,13 @@ function r2Draw(){
       +`<div class="conf show" id="conf"><p>이 답, 얼마나 확실해요?</p><div class="row4">${RV2_CF.map(([c,t])=>`<button data-c="${c}" class="${v.c===c?'on':''} ${c==='확실'?'sure':c==='안풂'?'skip':'unsure'}">${t}</button>`).join('')}</div></div>`
       +`<div class="btns r2nav"><button class="s" id="pv" ${R2.i?'':'disabled'}>이전</button><button class="p" id="nx2">${R2.i+1<n?'다음':'답 확인하고 제출'}</button></div></div></div>`;
     tex($('app'));
-    const setA=a=>{ R2.ans[x.sk]={...(R2.ans[x.sk]||{}),a}; if((R2.ans[x.sk].c)==='안풂') delete R2.ans[x.sk].c; r2Save(); };
+    const setA=a=>{ R2.ans[x.sk]={...(R2.ans[x.sk]||{}),a}; if((R2.ans[x.sk].c)==='안풂'){ delete R2.ans[x.sk].c; $('conf').querySelectorAll('button').forEach(z=>z.classList.remove('on')); } r2Save(); };
     if(x.k==='num'){ const inp=$('numIn'); inp.oninput=()=>setA(inp.value.trim()); $('ans').querySelectorAll('.k').forEach(b=>b.onclick=()=>{ inp.value+=b.dataset.k; setA(inp.value.trim()); inp.focus(); }); }
     else $('ans').querySelectorAll('button').forEach(b=>b.onclick=()=>{ setA(b.dataset.a); $('ans').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b)); });
     $('conf').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; const cur=R2.ans[x.sk]||{};
       if(c!=='안풂' && (cur.a==null||cur.a==='')) { $('conf').querySelector('p').textContent='먼저 답을 넣어요 (모르면 [안 풀었어요])'; return; }
       R2.ans[x.sk]=c==='안풂'?{c:'안풂'}:{...cur,c}; r2Save();
-      $('conf').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b)); if(c==='안풂'&&$('numIn')) $('numIn').value=''; });
+      $('conf').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b)); if(c==='안풂'){ if($('numIn')) $('numIn').value=''; else $('ans').querySelectorAll('button').forEach(z=>z.classList.remove('on')); } });
     $('pv').onclick=()=>{ if(R2.i){ R2.i--; r2Draw(); } };
     $('nx2').onclick=()=>{ if(!(R2.ans[x.sk]||{}).c){ $('conf').querySelector('p').textContent='확실한 정도를 골라야 넘어가요'; return; } if(R2.i+1<n){ R2.i++; r2Draw(); } else { R2.step='sum'; r2Draw(); } };
     $('bk').onclick=()=>{ document.body.classList.remove('sess'); R2=null; drawHome(); };
@@ -1098,7 +1100,7 @@ function grade(conf,dunno){
   r.innerHTML=`<div class="h">${dunno?'괜찮아요 — 정답과 해설을 보고 넘어가요. 다음 루프에 다시 와요':succ?'맞았어요':(ok&&guess)?'찍어서 맞힌 건 맞힌 걸로 안 세요 — 해설 보고 다음 루프에 다시 와요':ok?'맞았지만 애매 — 다음 루프에 한 번 더 확인해요':conf==='확실'?'틀렸어요 — 확실하다고 했는데 틀렸어요':'틀렸어요'}</div>`
     +(ok?'':`<div class="w" style="margin-bottom:6px">정답: <b>${x.k==='ox'?x.a:T(x.a)}</b>${x.k==='num'&&!dunno?` · 내 답 ${E(S.pick)}`:''}</div>`)
     +`<div class="w">${T(x.w)}</div>`
-    +(ask?`<div class="why" id="why"><p>${ok?'어땠어요?':'왜 틀렸어요?'} <span style="color:var(--gold)">— 하나 고르면 [다음] 버튼이 나와요</span></p><div class="wb">${ask.map(([v,t])=>`<button data-w="${v}">${t}</button>`).join('')}</div></div>`:'')
+    +(ask?`<div class="why" id="why"><p>${ok?'어땠어요?':'왜 틀렸어요?'} <span style="color:var(--gold)">— 하나 고르면 [다음] 버튼이 나와요. 누르기 전까지 바꿀 수 있어요</span></p><div class="wb">${ask.map(([v,t])=>`<button data-w="${v}">${t}</button>`).join('')}</div></div>`:'')
     +`<div class="btn2"><button class="cardbtn" id="cb">개념 정리 보기</button>${themeOf(x)&&themeOf(x).book?'<button class="cardbtn bk" id="bb">교재 예제 보기</button>':''}</div>`;
   const c=cOf(x), th=themeOf(x);
   $('cb').onclick=()=>{ $('cbx').innerHTML=$('cbx').innerHTML?'':cardHTML(c); tex($('cbx')); };
@@ -1119,10 +1121,12 @@ function grade(conf,dunno){
   queue([row]);
   if(ask){
     $('why').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-      if($('why').dataset.lock) return; $('why').dataset.lock='1';
-      const w=b.dataset.w; b.classList.add('on'); $('why').querySelectorAll('button').forEach(z=>z.disabled=true);
+      // (1230 유강 "한 번 누르면 고정돼서 안 고쳐진다") [다음]을 누를 때까지 이유를 바꿀 수 있다 — 서버는 같은 uid 를 다시 안 받으니 보내는 건 [다음]·나가기 때
+      const Q0=lget('queue',[]); if(!DEMO&&!Q0.some(q=>q.u===row.u)){ $('why').querySelectorAll('button').forEach(z=>z.disabled=true); return; }   // 이미 보낸 기록
+      const w=b.dataset.w; $('why').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));
       lrow[6]=w; rres.w=w;
-      lset('queue',lget('queue',[]).map(q=>q.u===row.u?(({p,...o})=>({...o,w}))(q):q)); flush();
+      lset('queue',Q0.map(q=>q.u===row.u?{...q,w,p:Date.now()}:q)); if(DEMO) flush();
+      const od=$('why').querySelector('.wt'); if(od) od.remove();
       const tip=WHY_TIP[w]; if(tip){ const d=document.createElement('div'); d.className='wt'; d.innerHTML=tip; $('why').appendChild(d); }
       // 조건 놓침·떠올리지 못함 → 그 유형의 시선(교재)을 펼쳐 둔다
       if((w==='조건'||w==='떠올림') && th && th.book){ if(!$('bbx').innerHTML){ $('bbx').innerHTML=bookHTML(th); tex($('bbx')); } $('bbx').scrollIntoView({block:'nearest',behavior:'smooth'}); }
@@ -1145,7 +1149,9 @@ function grade(conf,dunno){
   if(!ask){ $('nx').classList.add('show'); $('nx').scrollIntoView({block:'nearest',behavior:'smooth'}); }
   else $('why').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-function next(){ S.i++; if(S.nextNote){ S.note=S.nextNote; S.nextNote=null; } if(S.i<S.q.length) drawItem(); else finish(false); }
+function relq(){ const q=lget('queue',[]); if(q.some(r=>r.p)) lset('queue',q.map(({p,...o})=>o)); }   // (1230) 이유 고르기 끝 — 붙잡아 둔 기록을 놓아 준다
+addEventListener('pagehide',()=>{ if(!EMBED&&S){ relq(); flush(); } });
+function next(){ relq(); flush(); S.i++; if(S.nextNote){ S.note=S.nextNote; S.nextNote=null; } if(S.i<S.q.length) drawItem(); else finish(false); }
 
 async function finish(early){
   document.body.classList.remove('sess');
