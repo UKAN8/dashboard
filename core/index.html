@@ -794,9 +794,13 @@ function rv2Model(){
   const set=rv2Set(), sub=rv2Sub(), fin=!!(sub&&(sub.완료시각||sub.완료)), open=inClass();
   const can=!!set && (sub ? true : open);
   return {cls:fin?'done':can?'act':'s', can, title:'리뷰테스트'+(fin?' · 오늘 완료':sub?' · 틀린 문항 확인':''),
-    sub:!set?'오늘은 리뷰테스트가 없어요':fin?'점수·해설을 다시 볼 수 있어요':sub?'제출했어요 — 틀린 문항 확인과 과제 고르기를 끝내요':!open?classText():`${set.범위} · 개념 확인 + 4문항 · 약 14분 · 연습지에 풀고 답만`,
+    sub:!set?'오늘은 리뷰테스트가 없어요':fin?'점수·해설을 다시 볼 수 있어요':sub?(r2Made()?'제출했어요 — 틀린 문항 확인을 끝내요':'제출했어요 — 틀린 문항 확인과 과제 고르기를 끝내요'):!open?classText():`${set.범위} · 개념 확인 + 4문항 · 약 14분 · 연습지에 풀고 답만`,
     tap:can?(fin?'보기':sub?'이어서 →':'시작 →'):''};
 }
+/* (1230 유강) 수업 30분이 지나 추천 과제가 이미 만들어졌으면(review2_get.판, schema_v139) 과제 고르기 대신 안내만 — 골라도 판에 안 들어간다 */
+async function r2Fresh(){ if(DEMO) return; try{ const r=await sb.rpc('review2_get',{tok:TOK}); if(r&&r.data) RV2_SRV={...r.data,오늘:r.data.오늘||(RV2_SRV&&RV2_SRV.오늘)}; }catch(e){} }
+function r2Made(){ return !!(RV2_SRV&&RV2_SRV.판); }
+async function r2ToOpt(){ const go=$('go'); if(go) go.disabled=true; await r2Fresh(); if(!R2) return; R2.step='opt'; r2Draw(); }
 function r2Items(set){ return set.개념.map((x,j)=>({...x,lab:`1번 개념 확인 · ${j+1}/4`,sk:'c'+(j+1)})).concat(set.문항.map((x,j)=>({...x,lab:`${j+2}번`+(x.lvl===3?' · 중상':' · 중'),sk:'p'+(j+1)}))); }
 function r2Save(){ lset('rv2d_'+TODAY,R2.ans); }
 function startR2(){
@@ -908,12 +912,19 @@ function r2Draw(){
     const left=W.filter(x=>!(R2.rev[x.sk]||{}).r).length;
     $('app').innerHTML=`<div class="top"><div class="fname"><b>리뷰테스트</b> · 틀린 문항 확인 (2/3)</div></div>`
       +`<div class="done" style="margin-bottom:10px"><b>점수 ${R2.res.score}점</b><p>틀린 문항이 왜 틀렸는지 골라요. 고르면 해설이 열려요.</p></div>${L}`
-      +`<div class="btns"><button class="p" id="go" ${left?'disabled':''}>${left?`${left}개 더 골라요`:'다음 — 과제 고르기'}</button></div>`;
+      +`<div class="btns"><button class="p" id="go" ${left?'disabled':''}>${left?`${left}개 더 골라요`:r2Made()?'다음':'다음 — 과제 고르기'}</button></div>`;
     tex($('app'));
     $('app').querySelectorAll('.r2w').forEach(box=>{ const sk=box.dataset.s, skip=(R2.ans[sk]||{}).c==='안풂';
       box.querySelectorAll('.k button').forEach(b=>b.onclick=()=>{ R2.rev[sk]={k:b.dataset.k}; r2Draw(); });
       box.querySelectorAll('.r button').forEach(b=>b.onclick=()=>{ R2.rev[sk]={k:skip?(b.dataset.r==='시간 부족'?'시간':'못댐'):(R2.rev[sk]||{}).k,r:b.dataset.r}; r2Draw(); }); });
-    $('go').onclick=()=>{ R2.step='opt'; r2Draw(); }; return;
+    $('go').onclick=r2ToOpt; return;
+  }
+  if(s==='opt' && r2Made()){
+    R2.late=true; R2.opt='추천'; R2.calc=false;
+    $('app').innerHTML=`<div class="top"><div class="fname"><b>리뷰테스트</b> · 개별과제 (3/3)</div></div>`
+      +`<div class="done"><b>과제는 추천으로 이미 만들어졌어요</b><p>오늘은 과제를 따로 고르지 않아도 돼요.</p></div>`
+      +`<p class="r2msg" id="msg"></p><div class="btns"><button class="p" id="go">점수·해설 보기</button></div>`;
+    $('go').onclick=r2Finish; window.scrollTo(0,0); return;
   }
   if(s==='opt'){
     const rec=r2Rec(), crec=r2CalcRec(); if(R2.calc===null) R2.calc=false;
@@ -932,7 +943,7 @@ function r2Draw(){
     const W=R2.items.filter(x=>!R2.res.ok[x.sk]).map(x=>x.lab.split(' ·')[0]+(x.sk[0]==='c'?' '+x.lab.split('· ')[1]:''));
     const L=R2.items.map(x=>r2Card(x,R2.ans[x.sk]||{},R2.res.ok[x.sk])).join('');
     $('app').innerHTML=`<div class="done"><b>리뷰테스트 ${R2.res.score}점</b><p>확실하게 맞힌 것 ${R2.res.sure}/${R2.items.length}${W.length?` · 틀린 것 ${E(W.join(', '))}`:' · 전부 맞았어요'}</p>`
-      +`<p>다음 개별과제: <b>${E(R2.opt||'추천')}</b>${R2.calc?' + 연산 연습':''} · 틀린 개념·유형은 다음 루프에 먼저 나와요</p></div><div class="r2end">${L}</div>`
+      +`<p>${R2.late?'과제는 <b>추천</b>으로 이미 만들어졌어요':`다음 개별과제: <b>${E(R2.opt||'추천')}</b>${R2.calc?' + 연산 연습':''}`} · 틀린 개념·유형은 다음 루프에 먼저 나와요</p></div><div class="r2end">${L}</div>`
       +`<div class="btns">${DEMO?'':'<button class="p" id="toP">포털로 돌아가기</button>'}<button class="${DEMO?'p':'s'}" id="home">CORE 첫 화면</button></div>`;
     tex($('app')); $('home').onclick=()=>{ document.body.classList.remove('sess'); R2=null; drawHome(); }; if($('toP')) $('toP').onclick=()=>{ location.href=PORTAL_URL(); }; window.scrollTo(0,0); return;
   }
@@ -954,10 +965,12 @@ async function r2Submit(){
     const row={k:x.key,i:x.id,m:'리뷰',a:String(v.a==null?'':v.a).slice(0,40),o:!!o,c,ms:0,t,u:uid()}; if(w) row.w=w;
     rows.push(row); LOG.push([x.key,x.id,!!o,c,'리뷰',t,w]); });
   if(rows.length && !DEMO) queue(rows);
+  await r2Fresh(); if(!R2) return;
   R2.step=r2Wrong().length?'rev':'opt'; r2Draw();
 }
 async function r2Finish(){
   const go=$('go'); go.disabled=true; go.textContent='저장하는 중…';
+  if(!R2.late){ await r2Fresh(); if(!R2) return; if(r2Made()){ r2Draw(); return; } }   // 고르는 사이에 만들어졌으면 안내로
   const p={복기:R2.rev, 옵션:R2.opt, 연산:!!R2.calc};
   if(!DEMO){ let r=null; try{ r=(await sb.rpc('review2_finish',{tok:TOK,p})).data; }catch(e){}
     if(!r||!r.ok){ go.disabled=false; go.textContent='다시 저장하기'; $('msg').textContent='저장이 안 됐어요 — 다시 눌러요'; return; }
