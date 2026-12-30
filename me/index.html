@@ -4387,9 +4387,12 @@ function render2(d){
 /* (1230 유강) YUBI 지수 테스트 — 고2S·고2A·고2T 학생 화면에만, 오늘 밤 12시까지. 서버(unit-check-my)가 열려 있을 때만 카드가 뜬다:
    서버 값 UC_MY_ON 이 test 면 학생에게 안 보이고, 1 이면 보인다(포털을 다시 배포하지 않아도 됨). 미리 보기 = 주소 뒤 &ucpv=미리보기코드 */
 const UC_END=Date.parse('2026-12-31T00:00:00+09:00');
+let UC_LAST=null;
 async function mountUC(tok,ban){
+  UC_LAST=[tok,ban];
   const h=$('uc-host'); if(!h||!tok||!/^고2[SAT]$/.test(ban)||Date.now()>=UC_END) return;
   const pv=QP.get('ucpv')||'';
+  if(!pv) try{ const d=await sb.rpc('unit_check_done',{tok}); if(d&&d.data===true){ h.innerHTML=''; return; } }catch(e){}   // (1230 유강) 오늘 끝까지 마친 학생에겐 카드를 다시 안 띄운다(schema_v140). 확인이 안 되면 전처럼 띄운다
   try{
     const r=await fetch(SB_URL+'/functions/v1/unit-check-my',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+SB_ANON},body:JSON.stringify({op:'open',t:tok,...(pv?{pv}:{})})});
     if(!r.ok||!h.isConnected||Date.now()>=UC_END) return;
@@ -4397,6 +4400,7 @@ async function mountUC(tok,ban){
     setTimeout(()=>{ h.innerHTML=''; },Math.min(UC_END-Date.now(),2e9));
   }catch(e){}
 }
+addEventListener('pageshow',e=>{ if(e.persisted&&$('uc-host')&&UC_LAST) mountUC(...UC_LAST); });   // 테스트를 마치고 뒤로 가기로 돌아온 화면도 다시 확인
 function openPage2(g){
   tabLog2(g==='fix'?'보완체크':'과제화면');
   if(T5ON()) goTab('과제',true); else { goTab('오늘',true); $('t2-main').hidden=true; $('t2-page').hidden=false; }
