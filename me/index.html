@@ -4384,19 +4384,19 @@ function render2(d){
   $('msg').style.display='none'; $('app').style.display=''; document.title=`${d.학생.이름} · 수학은유강`;
   if(t5) try{ showNew(); }catch(e){}
 }
-/* (1230 유강) YUBI 지수 테스트 — 고2S·고2A·고2T 학생 화면에만, 오늘 밤 12시까지. 서버(unit-check-my)가 열려 있을 때만 카드가 뜬다:
+/* (1230 유강) YUBI 지수 테스트 — 고2S·고2A·고2T 학생 화면에만, 1월 3일(일) 밤 12시까지. 서버(unit-check-my)가 열려 있을 때만 카드가 뜬다:
    서버 값 UC_MY_ON 이 test 면 학생에게 안 보이고, 1 이면 보인다(포털을 다시 배포하지 않아도 됨). 미리 보기 = 주소 뒤 &ucpv=미리보기코드 */
-const UC_END=Date.parse('2026-12-31T00:00:00+09:00');
+const UC_END=Date.parse('2027-01-04T00:00:00+09:00');   // (1231 유강) 마감 연장
 let UC_LAST=null;
 async function mountUC(tok,ban){
   UC_LAST=[tok,ban];
   const h=$('uc-host'); if(!h||!tok||!/^고2[SAT]$/.test(ban)||Date.now()>=UC_END) return;
   const pv=QP.get('ucpv')||'';
-  if(!pv) try{ const d=await sb.rpc('unit_check_done',{tok}); if(d&&d.data===true){ h.innerHTML=''; return; } }catch(e){}   // (1230 유강) 오늘 끝까지 마친 학생에겐 카드를 다시 안 띄운다(schema_v140). 확인이 안 되면 전처럼 띄운다
+  if(!pv) try{ const d=await sb.rpc('unit_check_done',{tok}); if(d&&d.data===true){ h.innerHTML=''; return; } }catch(e){}   // (1230 유강) 한 번이라도 끝까지 마친 학생에겐 카드를 다시 안 띄운다(schema_v140). 확인이 안 되면 전처럼 띄운다
   try{
     const r=await fetch(SB_URL+'/functions/v1/unit-check-my',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+SB_ANON},body:JSON.stringify({op:'open',t:tok,...(pv?{pv}:{})})});
     if(!r.ok||!h.isConnected||Date.now()>=UC_END) return;
-    h.innerHTML=`<a class="ttc" style="margin-top:14px" href="/dashboard/unit-check-my/#${E(new URLSearchParams({t:tok,...(pv?{pv}:{})}).toString())}"><span class="ttc-k">마감 · 오늘 밤 12시${pv?' · 미리 보기':''}</span><b>YUBI 지수 테스트</b><span class="ttc-s">YUBI와 지수 개념을 이야기해요 · 다섯 가지 · 10~15분</span><em>시작 →</em></a>`;
+    h.innerHTML=`<a class="ttc" style="margin-top:14px" href="/dashboard/unit-check-my/#${E(new URLSearchParams({t:tok,...(pv?{pv}:{})}).toString())}"><span class="ttc-k">마감 · 1월 3일(일) 밤 12시${pv?' · 미리 보기':''}</span><b>YUBI 지수 테스트</b><span class="ttc-s">YUBI와 지수 개념을 이야기해요 · 다섯 가지 · 10~15분</span><em>시작 →</em></a>`;
     setTimeout(()=>{ h.innerHTML=''; },Math.min(UC_END-Date.now(),2e9));
   }catch(e){}
 }
