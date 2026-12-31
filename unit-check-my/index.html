@@ -75,7 +75,7 @@ const $=i=>document.getElementById(i);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const X=(s,live)=>{let p=String(s).split('$');if(p.length%2===0){if(live)p=p.slice(0,-1);else{const z=p.pop();p[p.length-1]+='$'+z}}
   return p.map((x,i)=>{if(!(i%2))return E(x).replace(/\n/g,'<br>');try{return self.katex?katex.renderToString(x,{throwOnError:false}):E(x)}catch(e){return E(x)}}).join('')};
-const S0=()=>({msgs:[],end:false,stop:false,find:null,memo:false,draft:'',sid:'',pick:[],info:null,result:null});
+const S0=()=>({msgs:[],end:false,stop:false,late:false,find:null,memo:false,draft:'',sid:'',pick:[],info:null,result:null});
 let S=S0(),busy='',live={},err='',note='',seq=0;
 let shot=null,shotUrl='',hear='',micAsk=false,micOff='',voiced=false;const pics={};
 const store=opt.trial?localStorage:sessionStorage;
@@ -127,11 +127,11 @@ function draw(down){
     if(engine.state==='ok'&&S.info)o+=`<button class="b p big" data-a="start">${S.info.name?'네, 시작할게요':'시작하기'}</button>${S.info.name?`<p class="tip">${E(S.info.name)} 학생이 아니면 이 창을 닫고 자기 포털에서 다시 열어 주세요.</p>`:''}`;
     else if(engine.state==='wait'||(engine.state==='ok'&&!err))o+='<p>기록을 살펴보고 있어요…</p>';
   }else if(S.end){
-    o=S.stop?'<p>대화는 여기서 멈췄어요.</p>':ending();
+    o=S.stop?'<p>대화는 여기서 멈췄어요.</p>':S.late?'<p class="big2">시간이 다 됐어요</p><p>끝까지 하기 전에 시간이 넘어서 대화가 닫혔어요. 마지막에 보낸 답은 들어가지 않았고, 그 앞까지 한 말은 남아 있어요.</p><p>다시 하려면 이 창을 닫고 포털을 새로 열어 주세요. 처음부터 새로 시작해요.</p>':ending();
     if(S.sid)o+=`<p>대화 번호 ${E(S.sid.slice(0,4).toUpperCase())}. 할 말이 있으면 선생님께 이 번호를 말해 주세요.</p>`;
   }else o=answer();
   if(err)o=`<p class="err" role="alert">${E(err)}</p>${S.end||(S.info&&(!S.msgs.length||S.msgs.at(-1).r==='ai'))?'':`<button class="b" data-a="${S.info?'retry':'open'}">다시 시도</button>`}`+o;
-  $('chat').innerHTML=`<header><b>YUBI의 테스트</b><span>${S.end?'끝':k?`${k} / ${N}`:'대수 · 지수'}</span><div class="pr" style="grid-template-columns:repeat(${N},1fr)">${Array.from({length:N},(_,i)=>`<i class="${S.end||i<k-1?'d':i===k-1?'n':''}"></i>`).join('')}</div></header><div class="log" aria-live="polite">${log}</div><div class="op">${o}</div>`;
+  $('chat').innerHTML=`<header><b>YUBI의 테스트</b><span>${S.late?'시간 끝':S.end?'끝':k?`${k} / ${N}`:'대수 · 지수'}</span><div class="pr" style="grid-template-columns:repeat(${N},1fr)">${Array.from({length:N},(_,i)=>`<i class="${S.end&&!S.late||i<k-1?'d':i===k-1?'n':''}"></i>`).join('')}</div></header><div class="log" aria-live="polite">${log}</div><div class="op">${o}</div>`;
   if(opt.trial)side();
   save();if(had)$('ans')?.focus({preventScroll:true});
   const lm=S.msgs.at(-1),fresh=!busy&&!err&&lm?.r==='ai'&&!S.end?$(lm.show?'card'+lm.card:lm.next?'tp'+lm.card:''):null;
@@ -176,7 +176,7 @@ async function ask(){
     const me=S.msgs.at(-1);if(t.read&&me?.via==='photo')me.read=t.read;
     S.msgs.push({r:'ai',t:t.say,...(t.show?{show:t.show}:{}),...(t.next?{next:t.next}:{}),card:t.card,open:!!t.open,ans:t.ans||{type:'short'},memo:t.memo,st:t.st,raw:t.raw});S.pick=[];last=null;busy='';
     if(t.result)S.result=t.result;if(t.st.stop){S.stop=S.end=true}else if(t.st.done){S.end=true;if(engine.final){draw(1);return final()}}
-  }catch(e){if(q!==seq)return;busy='';err=why(e);if((e?.code==='refuse'||e?.code==='photo'||e?.code==='photos')&&S.msgs.at(-1)?.r==='me'){last=null;S.draft=S.msgs.pop().t;if($('ans'))$('ans').value=S.draft}if(e?.code==='over'){S.end=true}}
+  }catch(e){if(q!==seq)return;busy='';err=why(e);if((e?.code==='refuse'||e?.code==='photo'||e?.code==='photos')&&S.msgs.at(-1)?.r==='me'){last=null;S.draft=S.msgs.pop().t;if($('ans'))$('ans').value=S.draft}if(e?.code==='over'){S.end=true;if(e.late){S.late=true;err=''}}}
   draw(1);
 }
 async function final(){
@@ -227,7 +227,7 @@ if(TK||PV)try{history.replaceState(null,'',location.pathname)}catch(e){}
 const FN_URL='https://bkgerndnwukvuuqdgnxt.supabase.co/functions/v1/unit-check-my',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrZ2VybmRud3VrdnV1cWRnbnh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjA3MzgsImV4cCI6MjEwMTgzNjczOH0.VcfcTc9QkecKWFPUiYVXKGEXLxmVp8ugfiF6EV5_kjk';
 const call=async b=>{let r,j={};
   try{r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify(b),signal:AbortSignal.timeout?.(75000)})}catch(e){throw{code:'net'}}
-  try{j=await r.json()}catch(e){}if(!r.ok)throw{code:j.code||'server'};return j};
+  try{j=await r.json()}catch(e){}if(!r.ok)throw{code:j.code||'server',late:j.late===true};return j};
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 const mic=webMic({off:'이 화면에서는 말하기가 안 돼요. 글 칸을 누르고 키보드의 마이크로 말해 주세요.',net:'말소리를 글로 못 바꿨어요. 다시 눌러 주세요.',fail:'말하기를 켜지 못했어요. 글로 써 주세요.'});
 const eng={state:'ok',
